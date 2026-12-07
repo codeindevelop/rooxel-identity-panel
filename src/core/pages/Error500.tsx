@@ -4,7 +4,7 @@ import * as React from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/core/ui/button';
 import { useTranslation } from 'react-i18next';
-import { Home, RefreshCw, AlertTriangle } from 'lucide-react';
+import { Home, Refresh, WarningCircle } from '@solar-icons/react';
 
 export function Error500() {
   const { t } = useTranslation();
@@ -21,7 +21,7 @@ export function Error500() {
         </div>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Button variant="outline" size="lg" onClick={() => window.location.reload()}>
-            <RefreshCw className="mr-2 h-4 w-4" />
+            <Refresh className="mr-2 h-4 w-4" />
             {t('common.retry')}
           </Button>
           <Button asChild size="lg">
@@ -32,7 +32,7 @@ export function Error500() {
           </Button>
         </div>
         <p className="text-sm text-muted-foreground">
-          <AlertTriangle className="inline h-4 w-4 mr-1" /> 
+          <WarningCircle className="inline h-4 w-4 mr-1" />
           If this persists, please{' '}
           <Button variant="ghost" size="sm" asChild>
             <Link to="/contact">Contact Support</Link>

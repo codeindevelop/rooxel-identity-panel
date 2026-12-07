@@ -4,7 +4,7 @@ import * as React from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/core/ui/button';
 import { useTranslation } from 'react-i18next';
-import { Home, Search, RefreshCw } from 'lucide-react';
+import { Home, Search, Refresh } from '@solar-icons/react';
 
 export function Error404() {
   const { t } = useTranslation();
@@ -37,7 +37,7 @@ export function Error404() {
           Think this is a mistake?{' '}
           <Button variant="ghost" size="sm" asChild>
             <Link to="/contact">
-              <RefreshCw className="mr-1 h-3 w-3" />
+              <Refresh className="mr-1 h-3 w-3" />
               Contact Support
             </Link>
           </Button>
