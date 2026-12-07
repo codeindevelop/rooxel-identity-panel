@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Outlet, NavLink, useLocation } from 'react-router';
+import { Outlet, NavLink, Link, useLocation } from 'react-router';
 import { cn } from '@/core/utils/cn';
 import { Button } from '@/core/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/core/ui/avatar';
@@ -9,23 +9,21 @@ import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel,
 import { Separator } from '@/core/ui/separator';
 import { useUIStore, useAuthStore } from '@/store';
 import { useTranslation } from 'react-i18next';
-import {
-  LayoutDashboard,
-  User,
-  Settings as SettingsIcon,
-  Shield,
-  LogOut,
-} from '@solar-icons/react';
+import { LayoutListIcon } from '@solar-icons/react/line-duotone/layout-list';
+import { UserIcon } from '@solar-icons/react/line-duotone/user';
+import { SettingsIcon } from '@solar-icons/react/line-duotone/settings';
+import { ShieldIcon } from '@solar-icons/react/line-duotone/shield';
+import { LogoutIcon } from '@solar-icons/react/line-duotone/logout';
 import { getLocaleDirection } from '@/i18n';
 import i18n from '@/i18n';
-import { Cog } from '@solar-icons/react';
+import { CogIcon } from '@solar-icons/react/line-duotone/cog';
 
 const navigation = [
-  { name: 'navigation.dashboard', href: '/dashboard', icon: LayoutDashboard },
-  { name: 'navigation.profile', href: '/profile', icon: User },
+  { name: 'navigation.dashboard', href: '/dashboard', icon: LayoutListIcon },
+  { name: 'navigation.profile', href: '/profile', icon: UserIcon },
   { name: 'navigation.account', href: '/account', icon: SettingsIcon },
-  { name: 'navigation.security', href: '/security', icon: Shield },
-  { name: 'navigation.settings', href: '/settings', icon: Cog },
+  { name: 'navigation.security', href: '/security', icon: ShieldIcon },
+  { name: 'navigation.settings', href: '/settings', icon: CogIcon },
 ];
 
 export function MainLayout() {
@@ -96,7 +94,7 @@ export function MainLayout() {
               </DropdownMenuItem>
               <DropdownMenuItem onClick={() => useAuthStore.getState().clearAuth()}>
                 <span className="flex items-center gap-2">
-                  <LogOut className="w-4 h-4" />
+                  <LogoutIcon className="w-4 h-4" />
                   <span>{t('auth.signOut')}</span>
                 </span>
               </DropdownMenuItem>

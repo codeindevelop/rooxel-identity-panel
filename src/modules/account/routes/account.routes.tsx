@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { AccountSettings } from '../AccountSettings';
 import { RouteConfig } from '@/routes/types';
-import { Settings } from '@solar-icons/react';
+import { SettingsIcon } from '@solar-icons/react/line-duotone/settings';
 
 /**
  * Account module routes
@@ -15,7 +15,7 @@ export const accountRoutes: RouteConfig[] = [
     element: <AccountSettings />,
     id: 'account.index',
     label: 'navigation.account',
-    icon: Settings,
+    icon: SettingsIcon,
     layout: 'main',
     requiresAuth: true,
     meta: {

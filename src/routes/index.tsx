@@ -11,7 +11,6 @@ import { securityRoutes } from '@/modules/security/routes/security.routes';
 import { settingsRoutes } from '@/modules/settings/routes/settings.routes';
 import { coreRoutes } from './core.routes';
 import { RouteConfig } from './types';
-import { Home } from '@solar-icons/react';
 
 /**
  * Register all module routes with the central registry

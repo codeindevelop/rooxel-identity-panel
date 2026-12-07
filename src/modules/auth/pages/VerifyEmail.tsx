@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { authService } from '../services/auth.service';
 import { verifyEmailSchema, type VerifyEmailFormData } from '../types';
 import { toast } from 'sonner';
-import { Mail, CheckCircle, AlertCircle, Loader2, ArrowLeft } from 'lucide-react';
+import { MailIcon, CheckCircleIcon, DangerIcon, RefreshIcon, ArrowLeftIcon } from "@/core/icons"
 
 export function VerifyEmail() {
   const { t } = useTranslation();
@@ -81,14 +81,14 @@ export function VerifyEmail() {
       <div className="w-full max-w-md mx-auto">
         <Card>
           <CardHeader className="text-center">
-            <CheckCircle className="h-12 w-12 text-success mx-auto mb-4" />
+            <CheckCircleIcon className="h-12 w-12 text-success mx-auto mb-4" />
             <CardTitle>{t('auth.emailVerified')}</CardTitle>
             <CardDescription>{t('auth.emailVerifiedDescription') || 'Your email has been verified successfully. You can now sign in to your account.'}</CardDescription>
           </CardHeader>
           <CardContent>
             <Button asChild className="w-full">
               <Link to="/signin">
-                <ArrowLeft className="mr-2 h-4 w-4" />
+                <ArrowLeftIcon className="mr-2 h-4 w-4" />
                 {t('auth.signIn')}
               </Link>
             </Button>
@@ -114,7 +114,7 @@ export function VerifyEmail() {
         <CardContent className="pt-0">
           {status === 'error' && (
             <div className="mb-4 p-3 rounded-md bg-destructive/10 border border-destructive/20 flex items-center gap-2 text-destructive text-sm">
-              <AlertCircle className="h-4 w-4 flex-shrink-0" />
+              <DangerIcon className="h-4 w-4 flex-shrink-0" />
               <span>{errorMessage}</span>
             </div>
           )}
@@ -132,7 +132,7 @@ export function VerifyEmail() {
                   type="text"
                   placeholder={t('auth.enterVerificationCode')}
                   error={errors.token?.message}
-                  icon={<Mail className="h-4 w-4" />}
+                  icon={<MailIcon className="h-4 w-4" />}
                   {...register('token')}
                   disabled={isLoading}
                   autoComplete="one-time-code"
@@ -146,7 +146,7 @@ export function VerifyEmail() {
             <Button type="submit" className="w-full" size="lg" loading={isLoading || status === 'verifying'}>
               {status === 'verifying' ? (
                 <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  <RefreshIcon className="mr-2 h-4 w-4 animate-spin" />
                   {t('auth.verifying')}
                 </>
               ) : (
@@ -163,7 +163,7 @@ export function VerifyEmail() {
 
           <div className="text-center mt-4">
             <Link to="/signin" className="text-sm text-primary hover:underline">
-              <ArrowLeft className="inline h-3 w-3 mr-1" />
+              <ArrowLeftIcon className="inline h-3 w-3 mr-1" />
               {t('auth.backToSignIn')}
             </Link>
           </div>

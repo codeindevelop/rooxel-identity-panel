@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { Profile } from '../Profile';
 import { RouteConfig } from '@/routes/types';
-import { User } from '@solar-icons/react';
+import { UserIcon } from '@solar-icons/react/line-duotone/user';
 
 /**
  * Profile module routes
@@ -15,7 +15,7 @@ export const profileRoutes: RouteConfig[] = [
     element: <Profile />,
     id: 'profile.index',
     label: 'navigation.profile',
-    icon: User,
+    icon: UserIcon,
     layout: 'main',
     requiresAuth: true,
     meta: {

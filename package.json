@@ -7,6 +7,12 @@
     "dev": "vite",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
+    "lint:icons": "node scripts/validate-solar-icons.js",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "format": "prettier --write .",
+    "check": "tsc --noEmit && npm run lint",
     "preview": "vite preview"
   },
   "dependencies": {

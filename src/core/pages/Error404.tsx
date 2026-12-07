@@ -4,7 +4,9 @@ import * as React from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/core/ui/button';
 import { useTranslation } from 'react-i18next';
-import { Home, Search, Refresh } from '@solar-icons/react';
+import { HomeIcon } from '@solar-icons/react/line-duotone/home';
+import { SearchIcon } from '@solar-icons/react/line-duotone/search';
+import { RefreshIcon } from '@solar-icons/react/line-duotone/refresh';
 
 export function Error404() {
   const { t } = useTranslation();
@@ -22,13 +24,13 @@ export function Error404() {
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Button asChild size="lg">
             <Link to="/dashboard">
-              <Home className="mr-2 h-4 w-4" />
+              <HomeIcon className="mr-2 h-4 w-4" />
               {t('common.back')} to Dashboard
             </Link>
           </Button>
           <Button variant="outline" asChild size="lg">
             <Link to="/">
-              <Search className="mr-2 h-4 w-4" />
+              <SearchIcon className="mr-2 h-4 w-4" />
               Go Home
             </Link>
           </Button>
@@ -37,7 +39,7 @@ export function Error404() {
           Think this is a mistake?{' '}
           <Button variant="ghost" size="sm" asChild>
             <Link to="/contact">
-              <Refresh className="mr-1 h-3 w-3" />
+              <RefreshIcon className="mr-1 h-3 w-3" />
               Contact Support
             </Link>
           </Button>

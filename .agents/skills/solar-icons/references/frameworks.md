@@ -19,6 +19,21 @@
 
 Also: `@solar-icons/core` (private, source of truth), `@solar-icons/codemod` (V2 migration, conservative AST).
 
+## React export naming convention
+
+For `@solar-icons/react` v2:
+
+| Import Path Style | Export Name Pattern | Example |
+|-------------------|---------------------|---------|
+| `line-duotone/<name>` | `{IconName}Icon` | `import { HomeIcon } from '@solar-icons/react/line-duotone/home'` |
+| `bold/<name>` | `{IconName}BoldIcon` | `import { HomeBoldIcon } from '@solar-icons/react/bold/home'` |
+| `linear/<name>` | `{IconName}LinearIcon` | `import { HomeLinearIcon } from '@solar-icons/react/linear/home'` |
+| `outline/<name>` | `{IconName}OutlineIcon` | `import { HomeOutlineIcon } from '@solar-icons/react/outline/home'` |
+| `broken/<name>` | `{IconName}BrokenIcon` | `import { HomeBrokenIcon } from '@solar-icons/react/broken/home'` |
+| `duotone/<name>` | `{IconName}DuotoneIcon` | `import { HomeDuotoneIcon } from '@solar-icons/react/duotone/home'` |
+
+⚠️ For the Identity Panel, use `line-duotone` style with `Icon` suffix exports: `import { HomeIcon } from '@solar-icons/react/line-duotone/home'`.
+
 ## Solid 1 vs Solid 2 detection
 
 - `solid-js` `2.x` (or `@solidjs/web` present in `package.json`) → install `@solar-icons/solid-v2` (and pass `--framework solid-v2` in `@solar-icons/cli`).

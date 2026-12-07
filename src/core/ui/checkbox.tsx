@@ -2,7 +2,7 @@
 
 import * as React from 'react';
 import * as CheckboxPrimitive from '@radix-ui/react-checkbox';
-import { CheckCircle } from '@solar-icons/react';
+import { CheckCircleIcon } from '@solar-icons/react/line-duotone/check-circle';
 import { cn } from '@/core/utils/cn';
 
 const Checkbox = React.forwardRef<
@@ -18,7 +18,7 @@ const Checkbox = React.forwardRef<
     {...props}
   >
     <CheckboxPrimitive.Indicator className={cn('flex items-center justify-center text-current')}>
-      <CheckCircle className="h-4 w-4" />
+      <CheckCircleIcon className="h-4 w-4" />
     </CheckboxPrimitive.Indicator>
   </CheckboxPrimitive.Root>
 ));

@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { Settings as SettingsComponent } from '../Settings';
 import { RouteConfig } from '@/routes/types';
-import { Cog } from '@solar-icons/react';
+import { CogIcon } from '@solar-icons/react/line-duotone/cog';
 
 /**
  * Settings module routes
@@ -15,7 +15,7 @@ export const settingsRoutes: RouteConfig[] = [
     element: <SettingsComponent />,
     id: 'settings.index',
     label: 'navigation.settings',
-    icon: Cog,
+    icon: CogIcon,
     layout: 'main',
     requiresAuth: true,
     meta: {

@@ -15,7 +15,7 @@ import { authService } from '../services/auth.service';
 import { signInSchema, type SignInFormData } from '../types';
 import { useAuthStore } from '@/store';
 import { toast } from 'sonner';
-import { Mail, Lock, Eye, EyeOff, Github, Chrome } from 'lucide-react';
+import { MailIcon, LockIcon, EyeIcon, EyeOffIcon, GithubIcon, ChromeIcon } from "@/core/icons"
 
 export function SignIn() {
   const { t } = useTranslation();
@@ -79,7 +79,7 @@ export function SignIn() {
                 type="email"
                 placeholder={t('auth.enterEmail')}
                 error={errors.email?.message}
-                icon={<Mail className="h-4 w-4" />}
+                icon={<MailIcon className="h-4 w-4" />}
                 {...register('email')}
                 disabled={isLoading}
                 autoComplete="email"
@@ -99,7 +99,7 @@ export function SignIn() {
                 type={showPassword ? 'text' : 'password'}
                 placeholder={t('auth.enterPassword')}
                 error={errors.password?.message}
-                icon={<Lock className="h-4 w-4" />}
+                icon={<LockIcon className="h-4 w-4" />}
                 {...register('password')}
                 disabled={isLoading}
                 autoComplete="current-password"
@@ -122,11 +122,11 @@ export function SignIn() {
 
           <div className="space-y-3">
             <Button variant="outline" className="w-full" onClick={() => handleOAuthSignIn('google')} disabled={isLoading}>
-              <Chrome className="mr-2 h-4 w-4" />
+              <ChromeIcon className="mr-2 h-4 w-4" />
               {t('auth.signInWithGoogle')}
             </Button>
             <Button variant="outline" className="w-full" onClick={() => handleOAuthSignIn('github')} disabled={isLoading}>
-              <Github className="mr-2 h-4 w-4" />
+              <GithubIcon className="mr-2 h-4 w-4" />
               {t('auth.signInWithGitHub')}
             </Button>
           </div>

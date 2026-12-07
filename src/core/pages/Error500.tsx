@@ -4,7 +4,9 @@ import * as React from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/core/ui/button';
 import { useTranslation } from 'react-i18next';
-import { Home, Refresh, WarningCircle } from '@solar-icons/react';
+import { HomeIcon } from '@solar-icons/react/line-duotone/home';
+import { RefreshIcon } from '@solar-icons/react/line-duotone/refresh';
+import { DangerIcon } from '@solar-icons/react/line-duotone/danger';
 
 export function Error500() {
   const { t } = useTranslation();
@@ -21,18 +23,18 @@ export function Error500() {
         </div>
         <div className="flex flex-col sm:flex-row items-center justify-center gap-4">
           <Button variant="outline" size="lg" onClick={() => window.location.reload()}>
-            <Refresh className="mr-2 h-4 w-4" />
+            <RefreshIcon className="mr-2 h-4 w-4" />
             {t('common.retry')}
           </Button>
           <Button asChild size="lg">
             <Link to="/dashboard">
-              <Home className="mr-2 h-4 w-4" />
+              <HomeIcon className="mr-2 h-4 w-4" />
               {t('common.back')} to Dashboard
             </Link>
           </Button>
         </div>
         <p className="text-sm text-muted-foreground">
-          <WarningCircle className="inline h-4 w-4 mr-1" />
+          <DangerIcon className="inline h-4 w-4 mr-1" />
           If this persists, please{' '}
           <Button variant="ghost" size="sm" asChild>
             <Link to="/contact">Contact Support</Link>

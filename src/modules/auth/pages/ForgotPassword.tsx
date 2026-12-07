@@ -11,7 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { authService } from '../services/auth.service';
 import { forgotPasswordSchema, type ForgotPasswordFormData } from '../types';
 import { toast } from 'sonner';
-import { Mail, ArrowLeft } from 'lucide-react';
+import { MailIcon, ArrowLeftIcon } from "@/core/icons"
 
 export function ForgotPassword() {
   const { t } = useTranslation();
@@ -49,7 +49,7 @@ export function ForgotPassword() {
       <div className="w-full max-w-md mx-auto">
         <Card>
           <CardHeader className="text-center">
-            <Mail className="h-12 w-12 text-success mx-auto mb-4" />
+            <MailIcon className="h-12 w-12 text-success mx-auto mb-4" />
             <CardTitle>{t('auth.resetEmailSent')}</CardTitle>
             <CardDescription>{t('auth.checkYourEmailDescription') || 'We\'ve sent a password reset link to your email address.'}</CardDescription>
           </CardHeader>
@@ -91,7 +91,7 @@ export function ForgotPassword() {
                 type="email"
                 placeholder={t('auth.enterEmail')}
                 error={errors.email?.message}
-                icon={<Mail className="h-4 w-4" />}
+                icon={<MailIcon className="h-4 w-4" />}
                 {...register('email')}
                 disabled={isLoading}
                 autoComplete="email"

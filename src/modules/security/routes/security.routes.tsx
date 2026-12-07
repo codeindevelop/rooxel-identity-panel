@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { SecuritySettings } from '../SecuritySettings';
 import { RouteConfig } from '@/routes/types';
-import { Shield } from '@solar-icons/react';
+import { ShieldIcon } from '@solar-icons/react/line-duotone/shield';
 
 /**
  * Security module routes
@@ -15,7 +15,7 @@ export const securityRoutes: RouteConfig[] = [
     element: <SecuritySettings />,
     id: 'security.index',
     label: 'navigation.security',
-    icon: Shield,
+    icon: ShieldIcon,
     layout: 'main',
     requiresAuth: true,
     meta: {

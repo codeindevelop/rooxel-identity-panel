@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { Dashboard } from '../Dashboard';
 import { RouteConfig } from '@/routes/types';
-import { LayoutDashboard } from '@solar-icons/react';
+import { LayoutListIcon } from '@solar-icons/react/line-duotone/layout-list';
 
 /**
  * Dashboard module routes
@@ -15,7 +15,7 @@ export const dashboardRoutes: RouteConfig[] = [
     element: <Dashboard />,
     id: 'dashboard.index',
     label: 'navigation.dashboard',
-    icon: LayoutDashboard,
+    icon: LayoutListIcon,
     layout: 'main',
     requiresAuth: true,
     meta: {
