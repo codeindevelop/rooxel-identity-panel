@@ -1,0 +1,16 @@
+{
+  "$schema": "https://ui.shadcn.com/schema/components.json",
+  "pattern": "@/core/ui/components/*.{tsx,ts}",
+  "path": "./src/core/ui",
+  "artifacts": "./src/core/ui",
+  "features": {
+    "tailwindcss": true,
+    "typescript": true,
+    "componentLibrary": "react",
+    "rsc": false,
+    "linter": "eslint",
+    "accessibility": true,
+    "defaultVariant": "default"
+  },
+  "schemaVersion": 2
+}
