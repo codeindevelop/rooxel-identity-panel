@@ -1,0 +1,141 @@
+import { api, ApiError } from '@/lib/api';
+import { useAuthStore } from '@/store';
+import type { SignInFormData, SignUpFormData, ForgotPasswordFormData, ResetPasswordFormData, MFASetupFormData, VerifyEmailFormData } from '../types';
+
+export interface AuthTokens {
+  accessToken: string;
+  refreshToken: string;
+  expiresIn: number;
+  refreshExpiresIn: number;
+}
+
+export interface User {
+  id: string;
+  email: string;
+  username?: string;
+  displayName?: string;
+  avatarUrl?: string;
+  roles: string[];
+  permissions: string[];
+  locale: string;
+  timezone: string;
+  emailVerified: boolean;
+  phoneVerified: boolean;
+  mfaEnabled: boolean;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface MFASetupResponse {
+  secret: string;
+  qrCodeUrl: string;
+  backupCodes: string[];
+}
+
+export const authService = {
+  async signIn(data: SignInFormData): Promise<{ tokens: AuthTokens; user: User }> {
+    const response = await api.post<{ tokens: AuthTokens; user: User }>('/auth/signin', {
+      identifier: data.email,
+      password: data.password,
+      rememberMe: data.rememberMe,
+    });
+    return response;
+  },
+
+  async signUp(data: SignUpFormData): Promise<{ user: User; requiresVerification: boolean }> {
+    const response = await api.post<{ user: User; requiresVerification: boolean }>('/auth/signup', {
+      email: data.email,
+      username: data.username,
+      password: data.password,
+      displayName: data.displayName,
+    });
+    return response;
+  },
+
+  async signOut(): Promise<void> {
+    const { refreshToken } = useAuthStore.getState();
+    if (refreshToken) {
+      await api.post('/auth/signout', { refreshToken });
+    }
+  },
+
+  async refreshTokens(): Promise<AuthTokens> {
+    const { refreshToken } = useAuthStore.getState();
+    if (!refreshToken) {
+      throw new ApiError('No refresh token available', 401);
+    }
+    const response = await api.post<AuthTokens>('/auth/refresh', { refreshToken });
+    return response;
+  },
+
+  async forgotPassword(data: ForgotPasswordFormData): Promise<void> {
+    await api.post('/auth/password/reset/request', { email: data.email });
+  },
+
+  async resetPassword(data: ResetPasswordFormData): Promise<void> {
+    await api.post('/auth/password/reset/confirm', {
+      token: data.token,
+      password: data.password,
+    });
+  },
+
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    await api.post('/auth/password/change', { currentPassword, newPassword });
+  },
+
+  async verifyEmail(data: VerifyEmailFormData): Promise<void> {
+    await api.post('/auth/email/verify', { token: data.token });
+  },
+
+  async resendVerificationEmail(): Promise<void> {
+    await api.post('/auth/email/verify/resend');
+  },
+
+  async setupMFA(): Promise<MFASetupResponse> {
+    const response = await api.post<MFASetupResponse>('/auth/mfa/setup');
+    return response;
+  },
+
+  async enableMFA(data: MFASetupFormData): Promise<{ backupCodes: string[] }> {
+    const response = await api.post<{ backupCodes: string[] }>('/auth/mfa/enable', { code: data.code });
+    return response;
+  },
+
+  async disableMFA(password: string): Promise<void> {
+    await api.post('/auth/mfa/disable', { password });
+  },
+
+  async getMe(): Promise<User> {
+    const response = await api.get<User>('/auth/me');
+    return response;
+  },
+
+  async updateProfile(data: Partial<User>): Promise<User> {
+    const response = await api.patch<User>('/auth/me', data);
+    return response;
+  },
+
+  async uploadAvatar(file: File): Promise<{ avatarUrl: string }> {
+    const formData = new FormData();
+    formData.append('avatar', file);
+    
+    const { accessToken } = useAuthStore.getState();
+    const response = await fetch('/api/auth/me/avatar', {
+      method: 'POST',
+      headers: {
+        ...(accessToken && { Authorization: `Bearer ${accessToken}` }),
+      },
+      body: formData,
+    });
+
+    if (!response.ok) {
+      throw new ApiError('Failed to upload avatar', response.status);
+    }
+
+    return response.json();
+  },
+
+  async deleteAvatar(): Promise<void> {
+    await api.delete('/auth/me/avatar');
+  },
+};
