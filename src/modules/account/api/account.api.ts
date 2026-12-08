@@ -1,8 +1,8 @@
-import { api } from '@/lib/api';
-import { ACCOUNT_ENDPOINTS } from '../constants/account.constants';
+import { unwrapActionResult } from '@/lib/server-api/action-result';
+import { resendVerificationEmailAction } from '../actions/account.actions';
 
 export const accountApi = {
-  resendVerificationEmail(): Promise<void> {
-    return api.post<void>(ACCOUNT_ENDPOINTS.resendVerification);
+  async resendVerificationEmail(): Promise<void> {
+    return unwrapActionResult(await resendVerificationEmailAction());
   },
 };

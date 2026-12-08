@@ -1,24 +1,28 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
-import { isApiError } from '@/lib/api';
-import { ArrowLeftIcon, CheckCircleIcon, DangerIcon, RefreshIcon } from '@/core/icons';
+import { useSearchParams } from 'next/navigation';
+import { useTranslations } from 'next-intl';
+import { AppIcon } from '@/core/icons';
+import { Alert, AlertDescription, AlertTitle } from '@/core/ui/alert';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
 import { InputOTP, InputOTPGroup, InputOTPSlot } from '@/core/ui/input-otp';
+import { Link, useRouter } from '@/i18n/navigation';
+import { normalizeDigits } from '@/lib/persian-digits';
+import { isClientActionError } from '@/lib/server-api/action-result';
+import { toast } from '@/lib/toast';
+import { useConnectivity } from '@/providers';
 import { AUTH_POLICY } from '../constants/auth.constants';
 import { useEmailVerification } from '../hooks/use-email-verification';
 import { useAuthFlowStore } from '../store/auth-flow.store';
 import { AuthBrandHeader } from '../components/AuthBrandHeader';
 
 export function VerifyEmailView() {
-  const { t } = useTranslation();
+  const t = useTranslations();
   const router = useRouter();
   const searchParams = useSearchParams();
+  const { apiConfigured } = useConnectivity();
   const queryToken = searchParams?.get('token') ?? null;
 
   const [code, setCode] = React.useState(queryToken || '');
@@ -40,7 +44,8 @@ export function VerifyEmailView() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    const tokenValue = (queryToken ?? code).trim();
+    if (!apiConfigured) return;
+    const tokenValue = normalizeDigits(queryToken ?? code).trim();
     if (!tokenValue) {
       setStatus('error');
       setErrorMessage(t('auth.invalidToken'));
@@ -53,8 +58,8 @@ export function VerifyEmailView() {
       toast.success(t('auth.emailVerified'));
       window.setTimeout(() => router.replace('/signin'), 1500);
     } catch (error) {
-      const msg = isApiError(error)
-        ? error.firstMessage
+      const msg = isClientActionError(error)
+        ? error.message
         : error instanceof Error
           ? error.message
           : t('auth.verificationFailed');
@@ -65,12 +70,13 @@ export function VerifyEmailView() {
   };
 
   const handleResend = async () => {
+    if (!apiConfigured) return;
     try {
       await resendMutation.mutateAsync(undefined);
       toast.success(t('auth.verificationEmailSent'));
     } catch (error) {
-      const msg = isApiError(error)
-        ? error.firstMessage
+      const msg = isClientActionError(error)
+        ? error.message
         : error instanceof Error
           ? error.message
           : t('auth.resendFailed');
@@ -83,14 +89,17 @@ export function VerifyEmailView() {
       <div className="w-full">
         <Card>
           <CardHeader className="text-center">
-            <CheckCircleIcon className="mx-auto mb-4 h-12 w-12 text-success" />
+            <AppIcon
+              name="checkCircle"
+              className="mx-auto mb-4 size-12 text-teal-600 dark:text-teal-400"
+            />
             <CardTitle>{t('auth.emailVerified')}</CardTitle>
             <CardDescription>{t('auth.emailVerifiedDescription')}</CardDescription>
           </CardHeader>
           <CardContent>
             <Button asChild className="w-full">
               <Link href="/signin">
-                <ArrowLeftIcon className="me-2 h-4 w-4 rtl:rotate-180" />
+                <AppIcon name="arrowLeft" className="me-2 size-4 rtl:rotate-180" />
                 {t('auth.signIn')}
               </Link>
             </Button>
@@ -109,16 +118,21 @@ export function VerifyEmailView() {
         }
       />
 
+      {!apiConfigured ? (
+        <Alert data-tone="warning" className="mb-4">
+          <AppIcon name="shieldWarning" className="size-4" />
+          <AlertTitle>{t('connectivity.apiUnconfiguredTitle')}</AlertTitle>
+          <AlertDescription>{t('auth.apiUnconfiguredNotice')}</AlertDescription>
+        </Alert>
+      ) : null}
+
       <Card>
         <CardContent className="space-y-4 pt-6">
           {status === 'error' ? (
-            <div
-              role="alert"
-              className="flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
-            >
-              <DangerIcon className="h-4 w-4 shrink-0" />
-              <span>{errorMessage}</span>
-            </div>
+            <Alert data-tone="error" role="alert">
+              <AppIcon name="dangerCircle" className="size-4" />
+              <AlertDescription>{errorMessage}</AlertDescription>
+            </Alert>
           ) : null}
 
           <form onSubmit={handleSubmit} className="space-y-4">
@@ -127,8 +141,14 @@ export function VerifyEmailView() {
                 <InputOTP
                   maxLength={AUTH_POLICY.otpLength}
                   value={code}
-                  onChange={setCode}
-                  disabled={verifyMutation.isPending}
+                  onChange={(raw) =>
+                    setCode(
+                      normalizeDigits(raw)
+                        .replace(/\D+/g, '')
+                        .slice(0, AUTH_POLICY.otpLength)
+                    )
+                  }
+                  disabled={!apiConfigured || verifyMutation.isPending}
                   aria-label={t('auth.verificationCode')}
                 >
                   <InputOTPGroup dir="ltr">
@@ -147,6 +167,7 @@ export function VerifyEmailView() {
               type="submit"
               className="w-full"
               size="lg"
+              disabled={!apiConfigured}
               loading={verifyMutation.isPending}
             >
               {verifyMutation.isPending ? t('auth.verifying') : t('auth.verify')}
@@ -158,10 +179,11 @@ export function VerifyEmailView() {
               variant="ghost"
               size="sm"
               onClick={handleResend}
-              disabled={resendMutation.isPending || resendSecondsLeft > 0}
+              disabled={!apiConfigured || resendMutation.isPending || resendSecondsLeft > 0}
             >
-              <RefreshIcon
-                className={`me-1.5 h-3.5 w-3.5 ${resendMutation.isPending ? 'animate-spin' : ''}`}
+              <AppIcon
+                name="refresh"
+                className={`me-1.5 size-3.5 ${resendMutation.isPending ? 'animate-spin' : ''}`}
               />
               {resendSecondsLeft > 0
                 ? t('auth.resendInSeconds', { seconds: resendSecondsLeft })
@@ -170,8 +192,11 @@ export function VerifyEmailView() {
           </div>
 
           <div className="text-center">
-            <Link href="/signin" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
-              <ArrowLeftIcon className="h-3.5 w-3.5 rtl:rotate-180" />
+            <Link
+              href="/signin"
+              className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+            >
+              <AppIcon name="arrowLeft" className="size-3.5 rtl:rotate-180" />
               <span>{t('auth.backToSignIn')}</span>
             </Link>
           </div>

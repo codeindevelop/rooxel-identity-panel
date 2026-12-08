@@ -1,23 +1,31 @@
 'use client';
 
 import * as React from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useTranslation } from 'react-i18next';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useTranslations } from 'next-intl';
+import { useForm, type Resolver } from 'react-hook-form';
+import { AppIcon } from '@/core/icons';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
 import { Input } from '@/core/ui/input';
 import { Label } from '@/core/ui/label';
-import { EyeClosedIcon, EyeIcon, LockIcon } from '@/core/icons';
 import { useChangePassword } from '../hooks/use-security';
-import { passwordChangeSchema, type PasswordChangeFormData } from '../types/security.types';
+import {
+  createPasswordChangeSchema,
+  type PasswordChangeFormData,
+} from '../types/security.types';
 
 export function PasswordChangeCard() {
-  const { t } = useTranslation();
+  const t = useTranslations();
   const changePassword = useChangePassword();
   const [showCurrent, setShowCurrent] = React.useState(false);
   const [showNext, setShowNext] = React.useState(false);
   const [showConfirm, setShowConfirm] = React.useState(false);
+
+  const schema = React.useMemo(
+    () => createPasswordChangeSchema((key, values) => t(key, values)),
+    [t]
+  );
 
   const {
     register,
@@ -25,7 +33,7 @@ export function PasswordChangeCard() {
     reset,
     formState: { errors },
   } = useForm<PasswordChangeFormData>({
-    resolver: zodResolver(passwordChangeSchema),
+    resolver: yupResolver(schema) as unknown as Resolver<PasswordChangeFormData>,
     defaultValues: {
       currentPassword: '',
       newPassword: '',
@@ -44,7 +52,7 @@ export function PasswordChangeCard() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <LockIcon className="h-5 w-5" aria-hidden />
+          <AppIcon name="lock" className="h-5 w-5" />
           {t('security.changePassword')}
         </CardTitle>
         <CardDescription>{t('security.changePasswordDescription')}</CardDescription>
@@ -58,11 +66,7 @@ export function PasswordChangeCard() {
                 id="security-current-password"
                 type={showCurrent ? 'text' : 'password'}
                 placeholder={t('auth.enterPassword')}
-                error={
-                  errors.currentPassword?.message
-                    ? t(errors.currentPassword.message)
-                    : undefined
-                }
+                error={errors.currentPassword?.message}
                 {...register('currentPassword')}
                 disabled={changePassword.isPending}
                 autoComplete="current-password"
@@ -76,7 +80,7 @@ export function PasswordChangeCard() {
                 onClick={() => setShowCurrent((prev) => !prev)}
                 aria-label={showCurrent ? t('auth.hidePassword') : t('auth.showPassword')}
               >
-                {showCurrent ? <EyeClosedIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
+                <AppIcon name={showCurrent ? 'eyeOff' : 'eye'} className="h-4 w-4" />
               </Button>
             </div>
           </div>
@@ -88,7 +92,7 @@ export function PasswordChangeCard() {
                 id="security-new-password"
                 type={showNext ? 'text' : 'password'}
                 placeholder={t('security.enterNewPassword')}
-                error={errors.newPassword?.message ? t(errors.newPassword.message) : undefined}
+                error={errors.newPassword?.message}
                 {...register('newPassword')}
                 disabled={changePassword.isPending}
                 autoComplete="new-password"
@@ -102,7 +106,7 @@ export function PasswordChangeCard() {
                 onClick={() => setShowNext((prev) => !prev)}
                 aria-label={showNext ? t('auth.hidePassword') : t('auth.showPassword')}
               >
-                {showNext ? <EyeClosedIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
+                <AppIcon name={showNext ? 'eyeOff' : 'eye'} className="h-4 w-4" />
               </Button>
             </div>
             <p className="text-xs text-muted-foreground">{t('security.passwordRequirements')}</p>
@@ -115,11 +119,7 @@ export function PasswordChangeCard() {
                 id="security-confirm-password"
                 type={showConfirm ? 'text' : 'password'}
                 placeholder={t('security.confirmNewPassword')}
-                error={
-                  errors.confirmPassword?.message
-                    ? t(errors.confirmPassword.message)
-                    : undefined
-                }
+                error={errors.confirmPassword?.message}
                 {...register('confirmPassword')}
                 disabled={changePassword.isPending}
                 autoComplete="new-password"
@@ -133,7 +133,7 @@ export function PasswordChangeCard() {
                 onClick={() => setShowConfirm((prev) => !prev)}
                 aria-label={showConfirm ? t('auth.hidePassword') : t('auth.showPassword')}
               >
-                {showConfirm ? <EyeClosedIcon className="h-4 w-4" /> : <EyeIcon className="h-4 w-4" />}
+                <AppIcon name={showConfirm ? 'eyeOff' : 'eye'} className="h-4 w-4" />
               </Button>
             </div>
           </div>

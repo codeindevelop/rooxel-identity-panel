@@ -1,59 +1,60 @@
-import { api, type Paginated } from '@/lib/api';
-import { SECURITY_ENDPOINTS } from '../constants/security.constants';
+import { unwrapActionResult } from '@/lib/server-api/action-result';
+import {
+  changePasswordAction,
+  disableMfaAction,
+  getDevicesAction,
+  getPasskeysAction,
+  getSecurityEventsAction,
+  registerPasskeyAction,
+  removeDeviceAction,
+  setupMfaAction,
+  verifyMfaAction,
+} from '../actions/security.actions';
 import type {
   DeviceItem,
   MfaSetupPayload,
+  PaginatedSecurityEvents,
   PasskeyItem,
-  SecurityEventItem,
 } from '../types/security.types';
 
 export const securityApi = {
-  changePassword(currentPassword: string, newPassword: string): Promise<void> {
-    return api.post<void>(SECURITY_ENDPOINTS.changePassword, {
-      currentPassword,
-      newPassword,
-    });
+  async changePassword(currentPassword: string, newPassword: string): Promise<void> {
+    return unwrapActionResult(await changePasswordAction(currentPassword, newPassword));
   },
 
-  setupMfa(): Promise<MfaSetupPayload> {
-    return api.post<MfaSetupPayload>(SECURITY_ENDPOINTS.mfaSetup);
+  async setupMfa(): Promise<MfaSetupPayload> {
+    return unwrapActionResult(await setupMfaAction());
   },
 
-  verifyMfa(code: string): Promise<{ backupCodes?: string[] }> {
-    return api.post<{ backupCodes?: string[] }>(SECURITY_ENDPOINTS.mfaVerify, {
-      code: code.trim(),
-    });
+  async verifyMfa(code: string): Promise<{ backupCodes?: string[] }> {
+    return unwrapActionResult(await verifyMfaAction(code));
   },
 
-  disableMfa(code = ''): Promise<void> {
-    return api.post<void>(SECURITY_ENDPOINTS.mfaDisable, {
-      code: code.trim(),
-    });
+  async disableMfa(code = ''): Promise<void> {
+    return unwrapActionResult(await disableMfaAction(code));
   },
 
-  getDevices(signal?: AbortSignal): Promise<DeviceItem[]> {
-    return api.get<DeviceItem[]>(SECURITY_ENDPOINTS.devices, { signal });
+  async getDevices(): Promise<DeviceItem[]> {
+    return unwrapActionResult(await getDevicesAction());
   },
 
-  removeDevice(deviceId: string): Promise<void> {
-    return api.delete<void>(SECURITY_ENDPOINTS.removeDevice(deviceId));
+  async removeDevice(deviceId: string): Promise<void> {
+    return unwrapActionResult(await removeDeviceAction(deviceId));
   },
 
-  getPasskeys(signal?: AbortSignal): Promise<PasskeyItem[]> {
-    return api.get<PasskeyItem[]>(SECURITY_ENDPOINTS.passkeys, { signal });
+  async getPasskeys(): Promise<PasskeyItem[]> {
+    return unwrapActionResult(await getPasskeysAction());
   },
 
-  registerPasskey(): Promise<PasskeyItem> {
-    return api.post<PasskeyItem>(SECURITY_ENDPOINTS.passkeys);
+  async registerPasskey(): Promise<PasskeyItem> {
+    return unwrapActionResult(await registerPasskeyAction());
   },
 
-  getSecurityEvents(
-    params: { page: number; limit: number; eventType?: string },
-    signal?: AbortSignal
-  ): Promise<Paginated<SecurityEventItem>> {
-    return api.get<Paginated<SecurityEventItem>>(SECURITY_ENDPOINTS.events, {
-      query: params,
-      signal,
-    });
+  async getSecurityEvents(params: {
+    page: number;
+    limit: number;
+    eventType?: string;
+  }): Promise<PaginatedSecurityEvents> {
+    return unwrapActionResult(await getSecurityEventsAction(params));
   },
 };

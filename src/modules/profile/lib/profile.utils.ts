@@ -1,4 +1,7 @@
-import type { CurrentUser } from '@/store';
+import type { QueryClient } from '@tanstack/react-query';
+import { DEFAULT_LOCALE } from '@/i18n';
+import { queryKeys } from '@/lib/query';
+import { useAuthStore, type CurrentUser } from '@/store';
 import type { ProfileFormData, UpdateProfilePayload } from '../types/profile.types';
 
 export function normalizeProfileUser(raw: CurrentUser): CurrentUser {
@@ -11,6 +14,21 @@ export function normalizeProfileUser(raw: CurrentUser): CurrentUser {
     givenName: firstName,
     familyName: lastName,
   };
+}
+
+export function syncProfileUser(queryClient: QueryClient, user: CurrentUser): void {
+  useAuthStore.getState().setUser(user);
+  queryClient.setQueryData(queryKeys.auth.me(), user);
+}
+
+export function syncAvatarUrl(
+  queryClient: QueryClient,
+  avatarUrl: string | null
+): void {
+  const current = useAuthStore.getState().user;
+  if (!current) return;
+  const nextUser: CurrentUser = { ...current, avatarUrl };
+  syncProfileUser(queryClient, nextUser);
 }
 
 export function mapUserToProfileFormValues(user: CurrentUser | null | undefined): ProfileFormData {
@@ -32,7 +50,7 @@ export function mapUserToProfileFormValues(user: CurrentUser | null | undefined)
     twitter: user?.twitter ?? '',
     linkedin: user?.linkedin ?? '',
     github: user?.github ?? '',
-    locale: user?.locale || 'en',
+    locale: user?.locale || DEFAULT_LOCALE,
     timezone: user?.timezone || 'UTC',
   };
 }

@@ -1,36 +1,29 @@
 'use client';
 
-import { useTranslation } from 'react-i18next';
+import { useLocale, useTranslations } from 'next-intl';
+import { AppIcon, type SolarIconName } from '@/core/icons';
 import { Badge } from '@/core/ui/badge';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
 import { Skeleton } from '@/core/ui/skeleton';
-import {
-  CheckIcon,
-  DangerTriangleIcon,
-  DevicesIcon,
-  MonitorIcon,
-  RefreshIcon,
-  SmartphoneIcon,
-  TabletIcon,
-  TrashBinMinimalisticIcon,
-} from '@/core/icons';
-import { isApiError } from '@/lib/api';
+import { formatDateTime } from '@/lib/jalali-datetime';
+import { isClientActionError } from '@/lib/server-api/action-result';
 import { useRemoveDevice, useSecurityDevices } from '../hooks/use-security';
 
-function renderDeviceIcon(type: string) {
+function resolveDeviceIconName(type: string): SolarIconName {
   switch (type) {
     case 'mobile':
-      return <SmartphoneIcon className="h-5 w-5" aria-hidden />;
+      return 'smartphone';
     case 'tablet':
-      return <TabletIcon className="h-5 w-5" aria-hidden />;
+      return 'tablet';
     default:
-      return <MonitorIcon className="h-5 w-5" aria-hidden />;
+      return 'monitor';
   }
 }
 
 export function TrustedDevicesCard() {
-  const { t } = useTranslation();
+  const t = useTranslations();
+  const locale = useLocale();
   const devicesQuery = useSecurityDevices();
   const removeDevice = useRemoveDevice();
   const devices = devicesQuery.data ?? [];
@@ -39,7 +32,7 @@ export function TrustedDevicesCard() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <DevicesIcon className="h-5 w-5" aria-hidden />
+          <AppIcon name="devices" className="h-5 w-5" />
           {t('security.trustedDevices')}
         </CardTitle>
         <CardDescription>{t('security.trustedDevicesDescription')}</CardDescription>
@@ -51,13 +44,13 @@ export function TrustedDevicesCard() {
             <Skeleton className="h-20 w-full" />
           </div>
         ) : devicesQuery.isError ? (
-          <div className="rounded-lg border border-dashed p-6 text-center space-y-3">
-            <DangerTriangleIcon className="h-8 w-8 mx-auto text-muted-foreground" aria-hidden />
+          <div className="space-y-3 rounded-lg border border-dashed p-6 text-center">
+            <AppIcon name="alertTriangle" className="mx-auto h-8 w-8 text-muted-foreground" />
             <div className="space-y-1">
               <p className="font-medium">{t('security.devicesUnavailableTitle')}</p>
               <p className="text-sm text-muted-foreground">
-                {isApiError(devicesQuery.error)
-                  ? devicesQuery.error.firstMessage
+                {isClientActionError(devicesQuery.error)
+                  ? devicesQuery.error.message
                   : t('security.devicesUnavailableDescription')}
               </p>
             </div>
@@ -67,13 +60,13 @@ export function TrustedDevicesCard() {
               size="sm"
               onClick={() => devicesQuery.refetch()}
             >
-              <RefreshIcon className="me-2 h-4 w-4" aria-hidden />
+              <AppIcon name="refresh" className="me-2 h-4 w-4" />
               {t('common.retry')}
             </Button>
           </div>
         ) : devices.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground">
-            <DevicesIcon className="h-10 w-10 mx-auto mb-3 opacity-50" aria-hidden />
+          <div className="py-8 text-center text-muted-foreground">
+            <AppIcon name="devices" className="mx-auto mb-3 h-10 w-10 opacity-50" />
             <p>{t('security.noTrustedDevices')}</p>
           </div>
         ) : (
@@ -81,24 +74,25 @@ export function TrustedDevicesCard() {
             {devices.map((device) => (
               <div
                 key={device.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-lg border"
+                className="flex flex-col justify-between gap-4 rounded-lg border p-4 sm:flex-row sm:items-center"
               >
                 <div className="flex items-center gap-4">
-                  <div className="w-11 h-11 rounded-lg bg-muted flex items-center justify-center">
-                    {renderDeviceIcon(device.type)}
+                  <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-muted">
+                    <AppIcon name={resolveDeviceIconName(device.type)} className="h-5 w-5" />
                   </div>
                   <div>
                     <div className="flex items-center gap-2">
                       <span className="font-medium">{device.name}</span>
                       {device.trusted && (
                         <Badge variant="secondary" className="gap-1">
-                          <CheckIcon className="h-3 w-3" aria-hidden />
+                          <AppIcon name="check" className="h-3 w-3" />
                           {t('security.trusted')}
                         </Badge>
                       )}
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      {t('security.lastActive')} {new Date(device.lastActive).toLocaleString()}
+                      {t('security.lastActive')}{' '}
+                      {formatDateTime(device.lastActive, { locale })}
                     </p>
                   </div>
                 </div>
@@ -109,7 +103,7 @@ export function TrustedDevicesCard() {
                   onClick={() => removeDevice.mutate(device.id)}
                   loading={removeDevice.isPending}
                 >
-                  <TrashBinMinimalisticIcon className="me-2 h-4 w-4" aria-hidden />
+                  <AppIcon name="trash" className="me-2 h-4 w-4" />
                   {t('security.remove')}
                 </Button>
               </div>

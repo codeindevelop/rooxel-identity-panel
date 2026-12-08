@@ -1,17 +1,21 @@
-import { api } from '@/lib/api';
-import { SESSIONS_ENDPOINTS } from '../constants/sessions.constants';
+import { unwrapActionResult } from '@/lib/server-api/action-result';
+import {
+  getSessionsAction,
+  revokeAllOtherSessionsAction,
+  revokeSessionAction,
+} from '../actions/sessions.actions';
 import type { SessionItem } from '../types/sessions.types';
 
 export const sessionsApi = {
-  getSessions(signal?: AbortSignal): Promise<SessionItem[]> {
-    return api.get<SessionItem[]>(SESSIONS_ENDPOINTS.list, { signal });
+  async getSessions(): Promise<SessionItem[]> {
+    return unwrapActionResult(await getSessionsAction());
   },
 
-  revokeSession(sessionId: string): Promise<void> {
-    return api.post<void>(SESSIONS_ENDPOINTS.revoke(sessionId));
+  async revokeSession(sessionId: string): Promise<void> {
+    return unwrapActionResult(await revokeSessionAction(sessionId));
   },
 
-  revokeAllOtherSessions(): Promise<void> {
-    return api.post<void>(SESSIONS_ENDPOINTS.revokeAllOther);
+  async revokeAllOtherSessions(): Promise<void> {
+    return unwrapActionResult(await revokeAllOtherSessionsAction());
   },
 };

@@ -1,8 +1,9 @@
 'use client';
 
-import { useTranslation } from 'react-i18next';
-import { CheckIcon } from '@/core/icons';
+import { useLocale, useTranslations } from 'next-intl';
+import { AppIcon } from '@/core/icons';
 import { cn } from '@/core/utils/cn';
+import { formatLocaleNumber } from '@/lib/format-locale-number';
 import type { SignUpStep } from '../store/auth-flow.store';
 
 interface RegistrationStepperProps {
@@ -10,16 +11,17 @@ interface RegistrationStepperProps {
 }
 
 export function RegistrationStepper({ currentStep }: RegistrationStepperProps) {
-  const { t } = useTranslation();
+  const t = useTranslations('auth');
+  const locale = useLocale();
 
   const steps: Array<{ step: SignUpStep; label: string }> = [
-    { step: 1, label: t('auth.stepAccountInfo') },
-    { step: 2, label: t('auth.stepSecurity') },
-    { step: 3, label: t('auth.stepVerify') },
+    { step: 1, label: t('stepAccountInfo') },
+    { step: 2, label: t('stepSecurity') },
+    { step: 3, label: t('stepVerify') },
   ];
 
   return (
-    <nav aria-label={t('auth.registrationProgress')} className="mb-6">
+    <nav aria-label={t('registrationProgress')} className="mb-6">
       <ol className="grid grid-cols-3 gap-2">
         {steps.map(({ step, label }) => {
           const isDone = currentStep > step;
@@ -28,14 +30,18 @@ export function RegistrationStepper({ currentStep }: RegistrationStepperProps) {
             <li key={step} className="flex flex-col items-center gap-1.5 text-center">
               <div
                 className={cn(
-                  'flex h-7 w-7 items-center justify-center rounded-full border text-xs font-semibold transition-colors',
-                  isDone && 'border-success bg-success text-success-foreground',
+                  'flex size-7 items-center justify-center rounded-full border text-xs font-semibold transition-colors',
+                  isDone && 'border-teal-500 bg-teal-500 text-white',
                   isActive && 'border-primary bg-primary text-primary-foreground',
                   !isDone && !isActive && 'border-border bg-muted text-muted-foreground'
                 )}
                 aria-current={isActive ? 'step' : undefined}
               >
-                {isDone ? <CheckIcon className="h-3.5 w-3.5" aria-hidden="true" /> : step}
+                {isDone ? (
+                  <AppIcon name="check" className="size-3.5" />
+                ) : (
+                  formatLocaleNumber(step, { locale })
+                )}
               </div>
               <span
                 className={cn(

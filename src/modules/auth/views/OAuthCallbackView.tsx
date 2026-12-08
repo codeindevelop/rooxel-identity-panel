@@ -1,22 +1,23 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
-import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
-import { isApiError } from '@/lib/api';
-import { sanitizeCallbackUrl } from '@/lib/navigation/redirect';
-import { ArrowLeftIcon, CheckCircleIcon, DangerIcon, RefreshIcon } from '@/core/icons';
+import { useRouter as useNextRouter, useSearchParams } from 'next/navigation';
+import { useLocale, useTranslations } from 'next-intl';
+import { AppIcon } from '@/core/icons';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
+import { Link } from '@/i18n/navigation';
+import { resolveLocalizedCallbackUrl } from '@/lib/navigation/redirect';
+import { isClientActionError } from '@/lib/server-api/action-result';
+import { toast } from '@/lib/toast';
 import { readAndClearStoredOAuthState, useOAuth } from '../hooks/use-oauth';
 import type { OAuthProvider } from '../types/auth.types';
 import { AuthBrandHeader } from '../components/AuthBrandHeader';
 
 export function OAuthCallbackView() {
-  const { t } = useTranslation();
-  const router = useRouter();
+  const t = useTranslations();
+  const locale = useLocale();
+  const router = useNextRouter();
   const searchParams = useSearchParams();
   const { completeOAuthMutation } = useOAuth();
 
@@ -54,7 +55,7 @@ export function OAuthCallbackView() {
     if (validationError || !code || processedRef.current) return;
     processedRef.current = true;
 
-    const targetUrl = sanitizeCallbackUrl(storedOAuth?.callbackUrl, '/dashboard');
+    const targetUrl = resolveLocalizedCallbackUrl(storedOAuth?.callbackUrl, locale, '/dashboard');
 
     completeOAuthMutation
       .mutateAsync({
@@ -66,12 +67,13 @@ export function OAuthCallbackView() {
         setAsyncStatus({ state: 'success', message: '' });
         toast.success(t('auth.signIn'), { description: t('common.welcome') });
         router.replace(targetUrl);
+        router.refresh();
       })
       .catch((error) => {
-        const msg = isApiError(error)
+        const msg = isClientActionError(error)
           ? error.status === 404 || error.status === 501
             ? t('auth.oauthProviderUnavailable')
-            : error.firstMessage
+            : error.message
           : error instanceof Error
             ? error.message
             : t('auth.oauthFailed');
@@ -84,6 +86,7 @@ export function OAuthCallbackView() {
     returnedState,
     storedOAuth,
     completeOAuthMutation,
+    locale,
     router,
     t,
   ]);
@@ -102,7 +105,7 @@ export function OAuthCallbackView() {
         <CardHeader className="text-center">
           {status === 'processing' ? (
             <>
-              <RefreshIcon className="mx-auto mb-4 h-12 w-12 animate-spin text-primary" />
+              <AppIcon name="refresh" className="mx-auto mb-4 size-12 animate-spin text-primary" />
               <CardTitle>{t('auth.completingSignIn')}</CardTitle>
               <CardDescription>{t('auth.pleaseWait')}</CardDescription>
             </>
@@ -110,7 +113,10 @@ export function OAuthCallbackView() {
 
           {status === 'success' ? (
             <>
-              <CheckCircleIcon className="mx-auto mb-4 h-12 w-12 text-success" />
+              <AppIcon
+                name="checkCircle"
+                className="mx-auto mb-4 size-12 text-teal-600 dark:text-teal-400"
+              />
               <CardTitle>{t('auth.signIn')}</CardTitle>
               <CardDescription>{t('auth.redirectingToDashboard')}</CardDescription>
             </>
@@ -118,7 +124,7 @@ export function OAuthCallbackView() {
 
           {status === 'error' ? (
             <>
-              <DangerIcon className="mx-auto mb-4 h-12 w-12 text-destructive" />
+              <AppIcon name="dangerCircle" className="mx-auto mb-4 size-12 text-destructive" />
               <CardTitle>{t('auth.oauthFailedTitle')}</CardTitle>
               <CardDescription className="text-destructive">{errorMessage}</CardDescription>
             </>
@@ -129,7 +135,7 @@ export function OAuthCallbackView() {
           <CardContent className="space-y-3">
             <Button asChild className="w-full">
               <Link href="/signin">
-                <ArrowLeftIcon className="me-2 h-4 w-4 rtl:rotate-180" />
+                <AppIcon name="arrowLeft" className="me-2 size-4 rtl:rotate-180" />
                 <span>{t('auth.backToSignIn')}</span>
               </Link>
             </Button>

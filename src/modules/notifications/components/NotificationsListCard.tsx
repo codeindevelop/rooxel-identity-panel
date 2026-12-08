@@ -1,21 +1,15 @@
 'use client';
 
-import { formatDistanceToNow } from 'date-fns';
-import Link from 'next/link';
-import { useTranslation } from 'react-i18next';
+import { useLocale, useTranslations } from 'next-intl';
+import { AppIcon, type SolarIconName } from '@/core/icons';
 import { Badge } from '@/core/ui/badge';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
-import {
-  BellIcon,
-  CheckCircleIcon,
-  CheckIcon,
-  CloseIcon,
-  DangerTriangleIcon,
-  InfoCircleIcon,
-  TrashBinMinimalisticIcon,
-} from '@/core/icons';
 import { cn } from '@/core/utils/cn';
+import { Link } from '@/i18n/navigation';
+import { formatLocaleNumber } from '@/lib/format-locale-number';
+import { formatRelativeTime } from '@/lib/jalali-datetime';
+import type { CanonicalPathname } from '@/i18n';
 import type { AppNotification } from '@/store';
 import type { NotificationFilter } from '../types/notifications.types';
 
@@ -31,16 +25,19 @@ interface NotificationsListCardProps {
   onClearAll: () => void;
 }
 
-function getNotificationIcon(type: AppNotification['type']) {
+function getNotificationMeta(type: AppNotification['type']): {
+  icon: SolarIconName;
+  iconClass: string;
+} {
   switch (type) {
     case 'success':
-      return <CheckCircleIcon className="h-5 w-5 text-emerald-600 dark:text-emerald-400" aria-hidden />;
+      return { icon: 'checkCircle', iconClass: 'text-teal-600 dark:text-teal-400' };
     case 'error':
-      return <DangerTriangleIcon className="h-5 w-5 text-destructive" aria-hidden />;
+      return { icon: 'dangerCircle', iconClass: 'text-destructive' };
     case 'warning':
-      return <DangerTriangleIcon className="h-5 w-5 text-amber-600 dark:text-amber-400" aria-hidden />;
+      return { icon: 'alertTriangle', iconClass: 'text-amber-600 dark:text-[#FFC000]' };
     default:
-      return <InfoCircleIcon className="h-5 w-5 text-primary" aria-hidden />;
+      return { icon: 'info', iconClass: 'text-primary' };
   }
 }
 
@@ -55,16 +52,19 @@ export function NotificationsListCard({
   onRemove,
   onClearAll,
 }: NotificationsListCardProps) {
-  const { t } = useTranslation();
+  const t = useTranslations();
+  const locale = useLocale();
 
   return (
     <Card>
-      <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <CardTitle className="flex items-center gap-2">
-            <BellIcon className="h-5 w-5" aria-hidden />
+            <AppIcon name="bell" className="size-5" />
             {t('navigation.notifications')}
-            {unreadCount > 0 && <Badge variant="secondary">{unreadCount}</Badge>}
+            {unreadCount > 0 ? (
+              <Badge variant="secondary">{formatLocaleNumber(unreadCount, { locale })}</Badge>
+            ) : null}
           </CardTitle>
           <CardDescription>{t('notifications.description')}</CardDescription>
         </div>
@@ -76,7 +76,7 @@ export function NotificationsListCard({
             size="sm"
             onClick={() => onFilterChange('all')}
           >
-            {t('common.all')} ({totalCount})
+            {t('common.all')} ({formatLocaleNumber(totalCount, { locale })})
           </Button>
           <Button
             type="button"
@@ -84,90 +84,97 @@ export function NotificationsListCard({
             size="sm"
             onClick={() => onFilterChange('unread')}
           >
-            {t('notifications.unread')} ({unreadCount})
+            {t('notifications.unread')} ({formatLocaleNumber(unreadCount, { locale })})
           </Button>
-          {unreadCount > 0 && (
+          {unreadCount > 0 ? (
             <Button type="button" variant="outline" size="sm" onClick={onMarkAllRead}>
-              <CheckIcon className="me-1.5 h-3.5 w-3.5" aria-hidden />
+              <AppIcon name="check" className="me-1.5 size-3.5" />
               {t('notifications.markAllRead')}
             </Button>
-          )}
-          {totalCount > 0 && (
+          ) : null}
+          {totalCount > 0 ? (
             <Button type="button" variant="ghost" size="sm" onClick={onClearAll}>
-              <TrashBinMinimalisticIcon className="me-1.5 h-3.5 w-3.5" aria-hidden />
+              <AppIcon name="trash" className="me-1.5 size-3.5" />
               {t('common.clear')}
             </Button>
-          )}
+          ) : null}
         </div>
       </CardHeader>
 
       <CardContent>
         {notifications.length === 0 ? (
-          <div className="rounded-lg border border-dashed p-8 text-center space-y-3">
-            <BellIcon className="h-10 w-10 mx-auto text-muted-foreground opacity-60" aria-hidden />
-            <div className="space-y-1 max-w-md mx-auto">
+          <div className="space-y-3 rounded-lg border border-dashed p-8 text-center">
+            <AppIcon name="bell" className="mx-auto size-10 text-muted-foreground opacity-60" />
+            <div className="mx-auto max-w-md space-y-1">
               <p className="font-medium">{t('notifications.emptyTitle')}</p>
               <p className="text-sm text-muted-foreground">{t('notifications.emptyDescription')}</p>
             </div>
           </div>
         ) : (
           <div className="space-y-3">
-            {notifications.map((item) => (
-              <div
-                key={item.id}
-                className={cn(
-                  'flex items-start justify-between gap-4 p-4 rounded-lg border transition-colors',
-                  !item.read && 'bg-primary/5 border-primary/25'
-                )}
-              >
-                <div className="flex items-start gap-3 min-w-0">
-                  <div className="mt-0.5 shrink-0">{getNotificationIcon(item.type)}</div>
-                  <div className="space-y-1 min-w-0">
-                    <div className="flex items-center gap-2">
-                      <p className="font-medium truncate">{item.title}</p>
-                      {!item.read && <Badge variant="secondary">{t('notifications.new')}</Badge>}
+            {notifications.map((item) => {
+              const meta = getNotificationMeta(item.type);
+              return (
+                <div
+                  key={item.id}
+                  className={cn(
+                    'flex items-start justify-between gap-4 rounded-xl border p-4 transition-colors',
+                    !item.read && 'border-primary/25 bg-primary/5'
+                  )}
+                >
+                  <div className="flex min-w-0 items-start gap-3">
+                    <div className="mt-0.5 shrink-0">
+                      <AppIcon name={meta.icon} className={cn('size-5', meta.iconClass)} />
                     </div>
-                    {item.message && (
-                      <p className="text-sm text-muted-foreground">{item.message}</p>
-                    )}
-                    <div className="flex items-center gap-3 text-xs text-muted-foreground">
-                      <span>{formatDistanceToNow(item.timestamp, { addSuffix: true })}</span>
-                      {item.action?.href && (
-                        <Link
-                          href={item.action.href}
-                          className="text-primary hover:underline font-medium"
-                        >
-                          {item.action.label}
-                        </Link>
-                      )}
+                    <div className="min-w-0 space-y-1">
+                      <div className="flex items-center gap-2">
+                        <p className="truncate font-medium">{item.title}</p>
+                        {!item.read ? (
+                          <Badge variant="secondary">{t('notifications.new')}</Badge>
+                        ) : null}
+                      </div>
+                      {item.message ? (
+                        <p className="text-sm text-muted-foreground">{item.message}</p>
+                      ) : null}
+                      <div className="flex items-center gap-3 text-xs text-muted-foreground">
+                        <span>{formatRelativeTime(item.timestamp, { locale })}</span>
+                        {item.action?.href ? (
+                          <Link
+                            href={item.action.href as CanonicalPathname}
+                            className="font-medium text-primary hover:underline"
+                          >
+                            {item.action.label}
+                          </Link>
+                        ) : null}
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div className="flex items-center gap-1 shrink-0">
-                  {!item.read && (
+                  <div className="flex shrink-0 items-center gap-1">
+                    {!item.read ? (
+                      <Button
+                        type="button"
+                        variant="ghost"
+                        size="icon-sm"
+                        onClick={() => onMarkRead(item.id)}
+                        aria-label={t('notifications.markRead')}
+                      >
+                        <AppIcon name="check" className="size-4" />
+                      </Button>
+                    ) : null}
                     <Button
                       type="button"
                       variant="ghost"
                       size="icon-sm"
-                      onClick={() => onMarkRead(item.id)}
-                      aria-label={t('notifications.markRead')}
+                      onClick={() => onRemove(item.id)}
+                      aria-label={t('common.delete')}
                     >
-                      <CheckIcon className="h-4 w-4" aria-hidden />
+                      <AppIcon name="close" className="size-4" />
                     </Button>
-                  )}
-                  <Button
-                    type="button"
-                    variant="ghost"
-                    size="icon-sm"
-                    onClick={() => onRemove(item.id)}
-                    aria-label={t('common.delete')}
-                  >
-                    <CloseIcon className="h-4 w-4" aria-hidden />
-                  </Button>
+                  </div>
                 </div>
-              </div>
-            ))}
+              );
+            })}
           </div>
         )}
       </CardContent>

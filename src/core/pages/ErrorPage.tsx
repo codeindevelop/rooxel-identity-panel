@@ -1,22 +1,12 @@
 'use client';
 
-import * as React from 'react';
-import Link from 'next/link';
-import { useTranslation } from 'react-i18next';
+import { useLocale, useTranslations } from 'next-intl';
+import { AppIcon, type SolarIconName } from '@/core/icons';
 import { Button } from '@/core/ui/button';
-import {
-  DangerCircleIcon,
-  DangerTriangleIcon,
-  HomeIcon,
-  HourglassIcon,
-  LockKeyholeIcon,
-  RefreshIcon,
-  SearchIcon,
-  Server2Icon,
-  ShieldIcon,
-} from '@/core/icons';
-import { useAuthStore } from '@/store';
 import { cn } from '@/core/utils/cn';
+import { formatLocaleNumber } from '@/lib/format-locale-number';
+import { Link } from '@/i18n/navigation';
+import { useAuthStore } from '@/store';
 
 export type SupportedHttpErrorCode =
   | 400
@@ -39,7 +29,7 @@ const ERROR_META: Record<
   {
     toneClass: string;
     badgeBgClass: string;
-    Icon: React.ComponentType<{ className?: string }>;
+    icon: SolarIconName;
     showRetry?: boolean;
     signInPrimary?: boolean;
   }
@@ -47,61 +37,61 @@ const ERROR_META: Record<
   400: {
     toneClass: 'text-amber-600 dark:text-amber-400',
     badgeBgClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
-    Icon: DangerCircleIcon,
+    icon: 'dangerCircle',
   },
   401: {
     toneClass: 'text-primary',
     badgeBgClass: 'bg-primary/10 text-primary',
-    Icon: LockKeyholeIcon,
+    icon: 'lockKeyhole',
     signInPrimary: true,
   },
   403: {
     toneClass: 'text-destructive',
     badgeBgClass: 'bg-destructive/10 text-destructive',
-    Icon: ShieldIcon,
+    icon: 'shield',
   },
   404: {
     toneClass: 'text-muted-foreground',
     badgeBgClass: 'bg-muted text-foreground',
-    Icon: SearchIcon,
+    icon: 'search',
   },
   408: {
     toneClass: 'text-amber-600 dark:text-amber-400',
     badgeBgClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
-    Icon: HourglassIcon,
+    icon: 'hourglass',
     showRetry: true,
   },
   429: {
     toneClass: 'text-amber-600 dark:text-amber-400',
     badgeBgClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
-    Icon: DangerTriangleIcon,
+    icon: 'alertTriangle',
     showRetry: true,
   },
   500: {
     toneClass: 'text-destructive',
     badgeBgClass: 'bg-destructive/10 text-destructive',
-    Icon: Server2Icon,
+    icon: 'server',
     showRetry: true,
   },
   502: {
     toneClass: 'text-destructive',
     badgeBgClass: 'bg-destructive/10 text-destructive',
-    Icon: Server2Icon,
+    icon: 'server',
     showRetry: true,
   },
   503: {
     toneClass: 'text-amber-600 dark:text-amber-400',
     badgeBgClass: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
-    Icon: Server2Icon,
+    icon: 'server',
     showRetry: true,
   },
 };
 
 export function ErrorPage({ statusCode, onRetry }: ErrorPageProps) {
-  const { t } = useTranslation();
+  const t = useTranslations();
+  const locale = useLocale();
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
   const meta = ERROR_META[statusCode];
-  const Icon = meta.Icon;
 
   const handleRetry = () => {
     if (onRetry) {
@@ -113,31 +103,36 @@ export function ErrorPage({ statusCode, onRetry }: ErrorPageProps) {
 
   return (
     <div className="flex min-h-[75vh] items-center justify-center px-4 py-12">
-      <div className="w-full max-w-lg text-center space-y-6">
-        <div className={cn('mx-auto flex h-16 w-16 items-center justify-center rounded-2xl', meta.badgeBgClass)}>
-          <Icon className="h-8 w-8" aria-hidden />
+      <div className="w-full max-w-lg space-y-6 text-center">
+        <div
+          className={cn(
+            'mx-auto flex size-16 items-center justify-center rounded-2xl',
+            meta.badgeBgClass
+          )}
+        >
+          <AppIcon name={meta.icon} className="size-8" />
         </div>
 
         <div className={cn('text-7xl font-bold tracking-tight sm:text-8xl', meta.toneClass)}>
-          {statusCode}
+          {formatLocaleNumber(statusCode, { locale })}
         </div>
 
         <div className="space-y-2">
           <h1 className="text-2xl font-bold tracking-tight sm:text-3xl">
             {t(`errors.http.${statusCode}.title`)}
           </h1>
-          <p className="text-muted-foreground max-w-md mx-auto">
+          <p className="mx-auto max-w-md text-muted-foreground">
             {t(`errors.http.${statusCode}.description`)}
           </p>
         </div>
 
-        <div className="flex flex-col sm:flex-row items-center justify-center gap-3 pt-2">
-          {meta.showRetry && (
+        <div className="flex flex-col items-center justify-center gap-3 pt-2 sm:flex-row">
+          {meta.showRetry ? (
             <Button variant="outline" size="lg" onClick={handleRetry}>
-              <RefreshIcon className="me-2 h-4 w-4" aria-hidden />
+              <AppIcon name="refresh" className="me-2 size-4" />
               {t('common.retry')}
             </Button>
-          )}
+          ) : null}
 
           {meta.signInPrimary ? (
             <Button asChild size="lg">
@@ -146,7 +141,7 @@ export function ErrorPage({ statusCode, onRetry }: ErrorPageProps) {
           ) : (
             <Button asChild size="lg">
               <Link href={isAuthenticated ? '/dashboard' : '/signin'}>
-                <HomeIcon className="me-2 h-4 w-4" aria-hidden />
+                <AppIcon name="home" className="me-2 size-4" />
                 {isAuthenticated ? t('errors.backToDashboard') : t('errors.backToSignIn')}
               </Link>
             </Button>

@@ -1,28 +1,28 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
-import { isApiError } from '@/lib/api';
+import { useTranslations } from 'next-intl';
 import { queryKeys } from '@/lib/query';
+import { isClientActionError } from '@/lib/server-api/action-result';
+import { toast } from '@/lib/toast';
 import { profileApi } from '../api/profile.api';
-import { syncAvatarUrl } from '../actions/profile.actions';
 import { AVATAR_ACCEPTED_MIME_PREFIX, AVATAR_MAX_BYTES } from '../constants/profile.constants';
+import { syncAvatarUrl } from '../lib/profile.utils';
 
 export function useAvatarActions() {
   const queryClient = useQueryClient();
-  const { t } = useTranslation();
+  const t = useTranslations();
 
   const uploadMutation = useMutation({
     mutationFn: (file: File) => profileApi.uploadAvatar(file),
     onSuccess: (result) => {
       syncAvatarUrl(queryClient, result.avatarUrl);
-      queryClient.invalidateQueries({ queryKey: queryKeys.auth.me() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.auth.me() });
       toast.success(t('profile.avatarUpdated'));
     },
     onError: (error) => {
       toast.error(t('toast.error'), {
-        description: isApiError(error) ? error.firstMessage : t('profile.uploadFailed'),
+        description: isClientActionError(error) ? error.message : t('profile.uploadFailed'),
       });
     },
   });
@@ -31,12 +31,12 @@ export function useAvatarActions() {
     mutationFn: () => profileApi.deleteAvatar(),
     onSuccess: () => {
       syncAvatarUrl(queryClient, null);
-      queryClient.invalidateQueries({ queryKey: queryKeys.auth.me() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.auth.me() });
       toast.success(t('profile.avatarRemoved'));
     },
     onError: (error) => {
       toast.error(t('toast.error'), {
-        description: isApiError(error) ? error.firstMessage : t('profile.uploadFailed'),
+        description: isClientActionError(error) ? error.message : t('profile.uploadFailed'),
       });
     },
   });

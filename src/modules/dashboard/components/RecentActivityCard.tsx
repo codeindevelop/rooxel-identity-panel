@@ -1,24 +1,13 @@
 'use client';
 
-import { formatDistanceToNow } from 'date-fns';
-import { useTranslation } from 'react-i18next';
+import { useLocale, useTranslations } from 'next-intl';
+import { AppIcon } from '@/core/icons';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
 import { ScrollArea } from '@/core/ui/scroll-area';
 import { Skeleton } from '@/core/ui/skeleton';
-import {
-  DangerTriangleIcon,
-  KeyIcon,
-  LayersIcon,
-  LockIcon,
-  MailIcon,
-  MapPinIcon,
-  MonitorIcon,
-  Pulse2Icon,
-  RefreshIcon,
-  ShieldIcon,
-} from '@/core/icons';
-import { isApiError } from '@/lib/api';
+import { formatRelativeTime } from '@/lib/jalali-datetime';
+import { isClientActionError } from '@/lib/server-api/action-result';
 import type { DashboardActivityItem } from '../types/dashboard.types';
 
 interface RecentActivityCardProps {
@@ -32,25 +21,25 @@ interface RecentActivityCardProps {
 function getActivityIcon(type: string) {
   switch (type) {
     case 'login':
-      return <LockIcon className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden />;
+      return <AppIcon name="lock" className="size-4 text-teal-600 dark:text-teal-400" />;
     case 'logout':
-      return <LockIcon className="h-4 w-4 text-muted-foreground" aria-hidden />;
+      return <AppIcon name="lock" className="size-4 text-muted-foreground" />;
     case 'passwordChange':
-      return <KeyIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden />;
+      return <AppIcon name="key" className="size-4 text-amber-600 dark:text-[#FFC000]" />;
     case 'emailChange':
-      return <MailIcon className="h-4 w-4 text-primary" aria-hidden />;
+      return <AppIcon name="mail" className="size-4 text-primary" />;
     case 'mfaEnabled':
-      return <ShieldIcon className="h-4 w-4 text-emerald-600 dark:text-emerald-400" aria-hidden />;
+      return <AppIcon name="shield" className="size-4 text-teal-600 dark:text-teal-400" />;
     case 'mfaDisabled':
-      return <ShieldIcon className="h-4 w-4 text-destructive" aria-hidden />;
+      return <AppIcon name="shield" className="size-4 text-destructive" />;
     case 'deviceAdded':
-      return <MonitorIcon className="h-4 w-4 text-primary" aria-hidden />;
+      return <AppIcon name="monitor" className="size-4 text-primary" />;
     case 'deviceRemoved':
-      return <MonitorIcon className="h-4 w-4 text-destructive" aria-hidden />;
+      return <AppIcon name="monitor" className="size-4 text-destructive" />;
     case 'sessionRevoked':
-      return <LayersIcon className="h-4 w-4 text-amber-600 dark:text-amber-400" aria-hidden />;
+      return <AppIcon name="layers" className="size-4 text-amber-600 dark:text-[#FFC000]" />;
     default:
-      return <Pulse2Icon className="h-4 w-4 text-muted-foreground" aria-hidden />;
+      return <AppIcon name="pulse" className="size-4 text-muted-foreground" />;
   }
 }
 
@@ -61,7 +50,8 @@ export function RecentActivityCard({
   error,
   onRetry,
 }: RecentActivityCardProps) {
-  const { t } = useTranslation();
+  const t = useTranslations();
+  const locale = useLocale();
 
   const activityLabels: Record<string, string> = {
     login: t('activity.login'),
@@ -79,7 +69,7 @@ export function RecentActivityCard({
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Pulse2Icon className="h-4 w-4" aria-hidden />
+          <AppIcon name="pulse" className="size-4" />
           {t('dashboard.recentActivity')}
         </CardTitle>
         <CardDescription>{t('dashboard.recentActivityDescription')}</CardDescription>
@@ -92,22 +82,24 @@ export function RecentActivityCard({
             <Skeleton className="h-16 w-full" />
           </div>
         ) : isError ? (
-          <div className="rounded-lg border border-dashed p-6 text-center space-y-3">
-            <DangerTriangleIcon className="h-8 w-8 mx-auto text-muted-foreground" aria-hidden />
+          <div className="space-y-3 rounded-lg border border-dashed p-6 text-center">
+            <AppIcon name="alertTriangle" className="mx-auto size-8 text-muted-foreground" />
             <div className="space-y-1">
               <p className="font-medium">{t('dashboard.activityUnavailableTitle')}</p>
               <p className="text-sm text-muted-foreground">
-                {isApiError(error) ? error.firstMessage : t('dashboard.activityUnavailableDescription')}
+                {isClientActionError(error)
+                  ? error.message
+                  : t('dashboard.activityUnavailableDescription')}
               </p>
             </div>
             <Button type="button" variant="outline" size="sm" onClick={onRetry}>
-              <RefreshIcon className="me-2 h-4 w-4" aria-hidden />
+              <AppIcon name="refresh" className="me-2 size-4" />
               {t('common.retry')}
             </Button>
           </div>
         ) : activities.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground">
-            <Pulse2Icon className="h-10 w-10 mx-auto mb-3 opacity-50" aria-hidden />
+          <div className="py-8 text-center text-muted-foreground">
+            <AppIcon name="pulse" className="mx-auto mb-3 size-10 opacity-50" />
             <p>{t('activity.noActivity')}</p>
           </div>
         ) : (
@@ -115,31 +107,31 @@ export function RecentActivityCard({
             <div className="space-y-4">
               {activities.map((activity) => (
                 <div key={activity.id} className="flex items-start gap-4">
-                  <div className="p-2 rounded-lg bg-muted shrink-0">
+                  <div className="shrink-0 rounded-lg bg-muted p-2">
                     {getActivityIcon(activity.type)}
                   </div>
-                  <div className="flex-1 min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center justify-between gap-2">
-                      <p className="font-medium truncate">
+                      <p className="truncate font-medium">
                         {activityLabels[activity.type] || activity.type}
                       </p>
-                      <span className="text-xs text-muted-foreground whitespace-nowrap">
-                        {formatDistanceToNow(new Date(activity.timestamp), { addSuffix: true })}
+                      <span className="whitespace-nowrap text-xs text-muted-foreground">
+                        {formatRelativeTime(activity.timestamp, { locale })}
                       </span>
                     </div>
-                    <p className="text-sm text-muted-foreground mt-1">{activity.description}</p>
-                    {(activity.ip || activity.location || activity.device) && (
-                      <div className="flex flex-wrap items-center gap-3 mt-2 text-xs text-muted-foreground">
-                        {activity.location && (
+                    <p className="mt-1 text-sm text-muted-foreground">{activity.description}</p>
+                    {activity.ip || activity.location || activity.device ? (
+                      <div className="mt-2 flex flex-wrap items-center gap-3 text-xs text-muted-foreground">
+                        {activity.location ? (
                           <span className="flex items-center gap-1">
-                            <MapPinIcon className="h-3 w-3" aria-hidden />
+                            <AppIcon name="mapPin" className="size-3" />
                             {activity.location}
                           </span>
-                        )}
-                        {activity.device && <span>{activity.device}</span>}
-                        {activity.ip && <span>{activity.ip}</span>}
+                        ) : null}
+                        {activity.device ? <span>{activity.device}</span> : null}
+                        {activity.ip ? <span>{activity.ip}</span> : null}
                       </div>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               ))}

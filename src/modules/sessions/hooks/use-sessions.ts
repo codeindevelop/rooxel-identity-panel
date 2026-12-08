@@ -1,37 +1,39 @@
 'use client';
 
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
-import { isApiError } from '@/lib/api';
+import { useTranslations } from 'next-intl';
 import { queryKeys } from '@/lib/query';
+import { isClientActionError } from '@/lib/server-api/action-result';
+import { toast } from '@/lib/toast';
 import { useAuthStore } from '@/store';
 import { sessionsApi } from '../api/sessions.api';
+import type { SessionItem } from '../types/sessions.types';
 
-export function useSessions() {
+export function useSessions(initialData?: SessionItem[]) {
   const isAuthenticated = useAuthStore((state) => state.isAuthenticated);
 
   return useQuery({
     queryKey: queryKeys.auth.sessions(),
-    queryFn: ({ signal }) => sessionsApi.getSessions(signal),
-    enabled: isAuthenticated,
+    queryFn: () => sessionsApi.getSessions(),
+    enabled: isAuthenticated || Boolean(initialData),
+    initialData,
     retry: false,
   });
 }
 
 export function useRevokeSession() {
   const queryClient = useQueryClient();
-  const { t } = useTranslation();
+  const t = useTranslations();
 
   return useMutation({
     mutationFn: (sessionId: string) => sessionsApi.revokeSession(sessionId),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.auth.sessions() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.auth.sessions() });
       toast.success(t('security.sessionRevoked'));
     },
     onError: (error) => {
       toast.error(t('toast.error'), {
-        description: isApiError(error) ? error.firstMessage : t('security.revokeFailed'),
+        description: isClientActionError(error) ? error.message : t('security.revokeFailed'),
       });
     },
   });
@@ -39,17 +41,17 @@ export function useRevokeSession() {
 
 export function useRevokeAllSessions() {
   const queryClient = useQueryClient();
-  const { t } = useTranslation();
+  const t = useTranslations();
 
   return useMutation({
     mutationFn: () => sessionsApi.revokeAllOtherSessions(),
     onSuccess: () => {
-      queryClient.invalidateQueries({ queryKey: queryKeys.auth.sessions() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.auth.sessions() });
       toast.success(t('security.allSessionsRevoked'));
     },
     onError: (error) => {
       toast.error(t('toast.error'), {
-        description: isApiError(error) ? error.firstMessage : t('security.revokeAllFailed'),
+        description: isClientActionError(error) ? error.message : t('security.revokeAllFailed'),
       });
     },
   });

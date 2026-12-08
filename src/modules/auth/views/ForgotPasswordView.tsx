@@ -1,43 +1,60 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
 import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
-import { isApiError } from '@/lib/api';
-import { ArrowLeftIcon, MailIcon, UserIdIcon } from '@/core/icons';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useTranslations } from 'next-intl';
+import { AppIcon } from '@/core/icons';
+import { Alert, AlertDescription, AlertTitle } from '@/core/ui/alert';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
 import { Input } from '@/core/ui/input';
 import { Label } from '@/core/ui/label';
+import { Link } from '@/i18n/navigation';
+import { normalizeDigits } from '@/lib/persian-digits';
+import { isClientActionError } from '@/lib/server-api/action-result';
+import { toast } from '@/lib/toast';
+import { useConnectivity } from '@/providers';
 import { usePasswordRecovery } from '../hooks/use-password-recovery';
-import { forgotPasswordSchema, type ForgotPasswordFormData } from '../types/auth.types';
+import {
+  createForgotPasswordSchema,
+  type ForgotPasswordFormData,
+} from '../types/auth.types';
 import { AuthBrandHeader } from '../components/AuthBrandHeader';
 
 export function ForgotPasswordView() {
-  const { t } = useTranslation();
+  const t = useTranslations();
+  const { apiConfigured } = useConnectivity();
   const [isSubmitted, setIsSubmitted] = React.useState(false);
   const { requestResetMutation } = usePasswordRecovery();
+
+  const schema = React.useMemo(
+    () => createForgotPasswordSchema((key, values) => t(key, values)),
+    [t]
+  );
 
   const {
     register,
     handleSubmit,
     formState: { errors },
   } = useForm<ForgotPasswordFormData>({
-    resolver: zodResolver(forgotPasswordSchema),
+    resolver: yupResolver(schema),
     defaultValues: { identifier: '' },
   });
 
   const onSubmit = async (data: ForgotPasswordFormData) => {
+    if (!apiConfigured) return;
     try {
-      await requestResetMutation.mutateAsync(data);
+      await requestResetMutation.mutateAsync({
+        identifier: normalizeDigits(data.identifier),
+      });
       setIsSubmitted(true);
       toast.success(t('auth.resetEmailSent'), { description: t('auth.checkYourEmail') });
     } catch (error) {
-      const msg = isApiError(error)
-        ? error.firstMessage
+      const msg = isClientActionError(error)
+        ? error.isUnconfigured
+          ? t('auth.apiUnconfiguredNotice')
+          : error.message
         : error instanceof Error
           ? error.message
           : t('auth.resetFailed');
@@ -50,14 +67,14 @@ export function ForgotPasswordView() {
       <div className="w-full">
         <Card>
           <CardHeader className="text-center">
-            <MailIcon className="mx-auto mb-4 h-12 w-12 text-success" />
+            <AppIcon name="mail" className="mx-auto mb-4 size-12 text-teal-600 dark:text-teal-400" />
             <CardTitle>{t('auth.resetEmailSent')}</CardTitle>
             <CardDescription>{t('auth.checkYourEmailDescription')}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             <Button variant="outline" className="w-full" asChild>
               <Link href="/signin">
-                <ArrowLeftIcon className="me-2 h-4 w-4 rtl:rotate-180" />
+                <AppIcon name="arrowLeft" className="me-2 size-4 rtl:rotate-180" />
                 {t('auth.backToSignIn')}
               </Link>
             </Button>
@@ -77,6 +94,14 @@ export function ForgotPasswordView() {
         description={t('auth.forgotPasswordDescription')}
       />
 
+      {!apiConfigured ? (
+        <Alert data-tone="warning" className="mb-4">
+          <AppIcon name="shieldWarning" className="size-4" />
+          <AlertTitle>{t('connectivity.apiUnconfiguredTitle')}</AlertTitle>
+          <AlertDescription>{t('auth.apiUnconfiguredNotice')}</AlertDescription>
+        </Alert>
+      ) : null}
+
       <Card>
         <CardContent className="space-y-4 pt-6">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
@@ -86,12 +111,10 @@ export function ForgotPasswordView() {
                 id="forgot-identifier"
                 type="text"
                 placeholder={t('auth.enterIdentifier')}
-                error={
-                  errors.identifier?.message ? t(errors.identifier.message) : undefined
-                }
-                icon={<UserIdIcon className="h-4 w-4" />}
+                error={errors.identifier?.message}
+                icon={<AppIcon name="userId" className="size-4" />}
                 {...register('identifier')}
-                disabled={requestResetMutation.isPending}
+                disabled={!apiConfigured || requestResetMutation.isPending}
                 autoComplete="username"
                 autoFocus
               />
@@ -101,6 +124,7 @@ export function ForgotPasswordView() {
               type="submit"
               className="w-full"
               size="lg"
+              disabled={!apiConfigured}
               loading={requestResetMutation.isPending}
             >
               {t('auth.sendResetLink')}
@@ -108,8 +132,11 @@ export function ForgotPasswordView() {
           </form>
 
           <div className="text-center">
-            <Link href="/signin" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
-              <ArrowLeftIcon className="h-3.5 w-3.5 rtl:rotate-180" />
+            <Link
+              href="/signin"
+              className="inline-flex items-center gap-1 text-sm text-primary hover:underline"
+            >
+              <AppIcon name="arrowLeft" className="size-3.5 rtl:rotate-180" />
               <span>{t('auth.backToSignIn')}</span>
             </Link>
           </div>

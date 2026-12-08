@@ -1,18 +1,13 @@
 'use client';
 
-import Link from 'next/link';
-import { format } from 'date-fns';
-import { useTranslation } from 'react-i18next';
+import { useLocale, useTranslations } from 'next-intl';
+import { AppIcon } from '@/core/icons';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/core/ui/card';
-import {
-  ArrowRightIcon,
-  CheckCircleIcon,
-  ClockIcon,
-  DangerCircleIcon,
-  ShieldIcon,
-} from '@/core/icons';
 import { cn } from '@/core/utils/cn';
+import { Link } from '@/i18n/navigation';
+import { formatLocaleNumber } from '@/lib/format-locale-number';
+import { formatDate } from '@/lib/jalali-datetime';
 import type { CurrentUser } from '@/store';
 
 interface AccountSummaryCardProps {
@@ -21,26 +16,27 @@ interface AccountSummaryCardProps {
 }
 
 export function AccountSummaryCard({ user, securityScore }: AccountSummaryCardProps) {
-  const { t } = useTranslation();
+  const t = useTranslations();
+  const locale = useLocale();
 
   const barColor =
     securityScore >= 80
-      ? 'bg-emerald-500'
+      ? 'bg-teal-500'
       : securityScore >= 60
-        ? 'bg-amber-500'
+        ? 'bg-[#FFC000]'
         : 'bg-destructive';
   const textColor =
     securityScore >= 80
-      ? 'text-emerald-600 dark:text-emerald-400'
+      ? 'text-teal-600 dark:text-teal-400'
       : securityScore >= 60
-        ? 'text-amber-600 dark:text-amber-400'
+        ? 'text-amber-600 dark:text-[#FFC000]'
         : 'text-destructive';
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <ShieldIcon className="h-4 w-4" aria-hidden />
+          <AppIcon name="shield" className="size-4" />
           {t('dashboard.securityScore')}
         </CardTitle>
       </CardHeader>
@@ -50,9 +46,12 @@ export function AccountSummaryCard({ user, securityScore }: AccountSummaryCardPr
             <span className="text-sm font-medium text-muted-foreground">
               {t('dashboard.securityScore')}
             </span>
-            <span className={cn('text-2xl font-bold', textColor)}>{securityScore}/100</span>
+            <span className={cn('text-2xl font-bold', textColor)}>
+              {formatLocaleNumber(securityScore, { locale })}/
+              {formatLocaleNumber(100, { locale })}
+            </span>
           </div>
-          <div className="h-2 w-full bg-muted rounded-full overflow-hidden mt-2">
+          <div className="mt-2 h-2 w-full overflow-hidden rounded-full bg-muted">
             <div
               className={cn('h-full transition-all duration-500', barColor)}
               style={{ width: `${securityScore}%` }}
@@ -60,84 +59,72 @@ export function AccountSummaryCard({ user, securityScore }: AccountSummaryCardPr
           </div>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+        <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+          <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3">
             <div
               className={cn(
-                'p-2 rounded-lg shrink-0',
+                'shrink-0 rounded-lg p-2',
                 user?.emailVerified
-                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                  : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                  ? 'bg-teal-500/10 text-teal-600 dark:text-teal-400'
+                  : 'bg-[#FFC000]/15 text-amber-600 dark:text-[#FFC000]'
               )}
             >
-              {user?.emailVerified ? (
-                <CheckCircleIcon className="h-4 w-4" aria-hidden />
-              ) : (
-                <DangerCircleIcon className="h-4 w-4" aria-hidden />
-              )}
+              <AppIcon name={user?.emailVerified ? 'checkCircle' : 'dangerCircle'} className="size-4" />
             </div>
             <div className="min-w-0">
-              <p className="font-medium text-sm truncate">{t('account.emailVerified')}</p>
+              <p className="truncate text-sm font-medium">{t('account.emailVerified')}</p>
               <p className="text-xs text-muted-foreground">
                 {user?.emailVerified ? t('common.enabled') : t('common.disabled')}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+          <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3">
             <div
               className={cn(
-                'p-2 rounded-lg shrink-0',
+                'shrink-0 rounded-lg p-2',
                 user?.mfaEnabled
-                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-                  : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+                  ? 'bg-teal-500/10 text-teal-600 dark:text-teal-400'
+                  : 'bg-[#FFC000]/15 text-amber-600 dark:text-[#FFC000]'
               )}
             >
-              {user?.mfaEnabled ? (
-                <ShieldIcon className="h-4 w-4" aria-hidden />
-              ) : (
-                <DangerCircleIcon className="h-4 w-4" aria-hidden />
-              )}
+              <AppIcon name={user?.mfaEnabled ? 'shield' : 'dangerCircle'} className="size-4" />
             </div>
             <div className="min-w-0">
-              <p className="font-medium text-sm truncate">{t('security.mfa')}</p>
+              <p className="truncate text-sm font-medium">{t('security.mfa')}</p>
               <p className="text-xs text-muted-foreground">
                 {user?.mfaEnabled ? t('common.enabled') : t('common.disabled')}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
+          <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3">
             <div
               className={cn(
-                'p-2 rounded-lg shrink-0',
+                'shrink-0 rounded-lg p-2',
                 user?.phoneVerified
-                  ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
+                  ? 'bg-teal-500/10 text-teal-600 dark:text-teal-400'
                   : 'bg-muted text-muted-foreground'
               )}
             >
-              {user?.phoneVerified ? (
-                <CheckCircleIcon className="h-4 w-4" aria-hidden />
-              ) : (
-                <DangerCircleIcon className="h-4 w-4" aria-hidden />
-              )}
+              <AppIcon name={user?.phoneVerified ? 'checkCircle' : 'dangerCircle'} className="size-4" />
             </div>
             <div className="min-w-0">
-              <p className="font-medium text-sm truncate">{t('account.phoneVerified')}</p>
+              <p className="truncate text-sm font-medium">{t('account.phoneVerified')}</p>
               <p className="text-xs text-muted-foreground">
                 {user?.phoneVerified ? t('common.enabled') : t('common.disabled')}
               </p>
             </div>
           </div>
 
-          <div className="flex items-center gap-3 p-3 rounded-lg bg-muted/50">
-            <div className="p-2 rounded-lg bg-primary/10 text-primary shrink-0">
-              <ClockIcon className="h-4 w-4" aria-hidden />
+          <div className="flex items-center gap-3 rounded-xl bg-muted/50 p-3">
+            <div className="shrink-0 rounded-lg bg-primary/10 p-2 text-primary">
+              <AppIcon name="clock" className="size-4" />
             </div>
             <div className="min-w-0">
-              <p className="font-medium text-sm truncate">{t('dashboard.accountAge')}</p>
+              <p className="truncate text-sm font-medium">{t('dashboard.accountAge')}</p>
               <p className="text-xs text-muted-foreground">
-                {user?.createdAt ? format(new Date(user.createdAt), 'MMM d, yyyy') : '-'}
+                {user?.createdAt ? formatDate(user.createdAt, { locale }) : '—'}
               </p>
             </div>
           </div>
@@ -146,7 +133,7 @@ export function AccountSummaryCard({ user, securityScore }: AccountSummaryCardPr
         <Button variant="outline" asChild className="w-full">
           <Link href="/security">
             <span>{t('dashboard.improveSecurity')}</span>
-            <ArrowRightIcon className="ms-1.5 h-3.5 w-3.5 rtl:rotate-180" aria-hidden />
+            <AppIcon name="arrowRight" className="ms-1.5 size-3.5 rtl:rotate-180" />
           </Link>
         </Button>
       </CardContent>

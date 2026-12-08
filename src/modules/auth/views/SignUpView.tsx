@@ -1,28 +1,25 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter as useNextRouter, useSearchParams } from 'next/navigation';
 import { Controller, useForm, useWatch } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
-import { isApiError } from '@/lib/api';
-import { sanitizeCallbackUrl } from '@/lib/navigation/redirect';
-import {
-  ArrowLeftIcon,
-  ArrowRightIcon,
-  DangerIcon,
-  MailIcon,
-  UserIcon,
-  UserIdIcon,
-} from '@/core/icons';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useLocale, useTranslations } from 'next-intl';
+import { AppIcon } from '@/core/icons';
+import { Alert, AlertDescription, AlertTitle } from '@/core/ui/alert';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent } from '@/core/ui/card';
 import { Checkbox } from '@/core/ui/checkbox';
 import { Input } from '@/core/ui/input';
 import { Label } from '@/core/ui/label';
 import { Separator } from '@/core/ui/separator';
+import { Link, useRouter } from '@/i18n/navigation';
+import { resolveLocalizedCallbackUrl } from '@/lib/navigation/redirect';
+import { normalizeDigits } from '@/lib/persian-digits';
+import { isClientActionError } from '@/lib/server-api/action-result';
+import { toast } from '@/lib/toast';
+import { AnimatedFieldError } from '@/lib/yup-validate';
+import { useConnectivity } from '@/providers';
 import { AUTH_POLICY } from '../constants/auth.constants';
 import { useOAuth } from '../hooks/use-oauth';
 import { usePasswordLogin } from '../hooks/use-password-login';
@@ -30,8 +27,8 @@ import { useRegistration } from '../hooks/use-registration';
 import { buildSignUpPayload, detectIdentifierKind } from '../lib/identifier';
 import { useAuthFlowStore } from '../store/auth-flow.store';
 import {
-  signUpStep1Schema,
-  signUpStep2Schema,
+  createSignUpStep1Schema,
+  createSignUpStep2Schema,
   type OAuthProvider,
   type SignUpStep1Data,
   type SignUpStep2Data,
@@ -43,10 +40,18 @@ import { PasswordField } from '../components/PasswordField';
 import { RegistrationStepper } from '../components/RegistrationStepper';
 
 export function SignUpView() {
-  const { t } = useTranslation();
-  const router = useRouter();
+  const t = useTranslations();
+  const locale = useLocale();
+  const intlRouter = useRouter();
+  const nextRouter = useNextRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = sanitizeCallbackUrl(searchParams?.get('callbackUrl'), '/dashboard');
+  const { apiConfigured, apiReachable } = useConnectivity();
+
+  const rawCallback = searchParams?.get('callbackUrl');
+  const safeCallbackUrl = React.useMemo(
+    () => resolveLocalizedCallbackUrl(rawCallback, locale, '/dashboard'),
+    [rawCallback, locale]
+  );
 
   const signUpStep = useAuthFlowStore((s) => s.signUpStep);
   const setSignUpStep = useAuthFlowStore((s) => s.setSignUpStep);
@@ -64,8 +69,17 @@ export function SignUpView() {
   const passwordLogin = usePasswordLogin();
   const { beginOAuth } = useOAuth();
 
+  const step1Schema = React.useMemo(
+    () => createSignUpStep1Schema((key, values) => t(key, values)),
+    [t]
+  );
+  const step2Schema = React.useMemo(
+    () => createSignUpStep2Schema((key, values) => t(key, values)),
+    [t]
+  );
+
   const step1Form = useForm<SignUpStep1Data>({
-    resolver: zodResolver(signUpStep1Schema),
+    resolver: yupResolver(step1Schema),
     defaultValues: signUpDraft ?? {
       firstName: '',
       lastName: '',
@@ -77,7 +91,7 @@ export function SignUpView() {
   });
 
   const step2Form = useForm<SignUpStep2Data>({
-    resolver: zodResolver(signUpStep2Schema),
+    resolver: yupResolver(step2Schema),
     defaultValues: {
       password: '',
       confirmPassword: '',
@@ -93,15 +107,20 @@ export function SignUpView() {
     name: 'password',
   });
 
-  const identifierKind = detectIdentifierKind(watchedIdentifier || '');
+  const identifierKind = detectIdentifierKind(normalizeDigits(watchedIdentifier || ''));
   const needsContactInput = Boolean(watchedIdentifier?.trim()) && identifierKind === 'username';
 
   const handleStep1Submit = (data: SignUpStep1Data) => {
-    setSignUpDraft(data);
+    setSignUpDraft({
+      ...data,
+      identifier: normalizeDigits(data.identifier),
+      contactEmail: data.contactEmail ? normalizeDigits(data.contactEmail) : data.contactEmail,
+    });
     setSignUpStep(2);
   };
 
   const handleStep2Submit = async (data: SignUpStep2Data) => {
+    if (!apiConfigured) return;
     if (!signUpDraft) {
       setSignUpStep(1);
       return;
@@ -111,7 +130,7 @@ export function SignUpView() {
     try {
       const { response } = await registerMutation.mutateAsync(payload);
       if (!response.requiresVerification) {
-        if (!response.tokens && payload.email) {
+        if (!response.authenticated && payload.email) {
           await passwordLogin.mutateAsync({
             identifier: payload.email,
             password: data.password,
@@ -119,15 +138,20 @@ export function SignUpView() {
         }
         toast.success(t('auth.registrationSuccess'), { description: t('common.welcome') });
         resetSignUpFlow();
-        router.replace(callbackUrl);
+        nextRouter.replace(safeCallbackUrl);
+        nextRouter.refresh();
       } else {
         toast.success(t('auth.registrationSuccess'), {
           description: t('auth.verificationEmailSent'),
         });
       }
     } catch (error) {
-      const msg = isApiError(error)
-        ? error.firstMessage
+      const msg = isClientActionError(error)
+        ? error.isUnconfigured
+          ? t('auth.apiUnconfiguredNotice')
+          : error.isUnreachable
+            ? t('auth.apiUnavailableNotice')
+            : error.message
         : error instanceof Error
           ? error.message
           : t('auth.registrationFailed');
@@ -136,20 +160,20 @@ export function SignUpView() {
   };
 
   const handleVerifyOtp = async () => {
-    if (otpCode.length !== AUTH_POLICY.otpLength) return;
+    if (!apiConfigured || otpCode.length !== AUTH_POLICY.otpLength) return;
     setOtpError(null);
     setRetryAfterSeconds(undefined);
     try {
       await verifyOtpMutation.mutateAsync({ token: otpCode });
       toast.success(t('auth.emailVerified'));
       resetSignUpFlow();
-      router.replace('/signin');
+      intlRouter.replace('/signin');
     } catch (error) {
-      if (isApiError(error) && error.isRateLimited) {
+      if (isClientActionError(error) && error.isRateLimited) {
         setRetryAfterSeconds(error.retryAfterSeconds);
       }
-      const msg = isApiError(error)
-        ? error.firstMessage
+      const msg = isClientActionError(error)
+        ? error.message
         : error instanceof Error
           ? error.message
           : t('auth.verificationFailed');
@@ -159,17 +183,18 @@ export function SignUpView() {
   };
 
   const handleResendOtp = async () => {
+    if (!apiConfigured) return;
     setOtpError(null);
     setRetryAfterSeconds(undefined);
     try {
       await resendOtpMutation.mutateAsync(pendingVerificationTarget ?? undefined);
       toast.success(t('auth.verificationEmailSent'));
     } catch (error) {
-      if (isApiError(error) && error.isRateLimited) {
+      if (isClientActionError(error) && error.isRateLimited) {
         setRetryAfterSeconds(error.retryAfterSeconds);
       }
-      const msg = isApiError(error)
-        ? error.firstMessage
+      const msg = isClientActionError(error)
+        ? error.message
         : error instanceof Error
           ? error.message
           : t('auth.resendFailed');
@@ -179,10 +204,12 @@ export function SignUpView() {
   };
 
   const handleOAuth = (provider: OAuthProvider) => {
-    beginOAuth(provider, callbackUrl);
+    if (!apiConfigured) return;
+    beginOAuth(provider, safeCallbackUrl);
   };
 
   const isBusy =
+    !apiConfigured ||
     registerMutation.isPending ||
     passwordLogin.isPending ||
     verifyOtpMutation.isPending ||
@@ -194,6 +221,20 @@ export function SignUpView() {
         title={t('auth.signUp')}
         description={t('auth.signUpDescription')}
       />
+
+      {!apiConfigured ? (
+        <Alert data-tone="warning" className="mb-4">
+          <AppIcon name="shieldWarning" className="size-4" />
+          <AlertTitle>{t('connectivity.apiUnconfiguredTitle')}</AlertTitle>
+          <AlertDescription>{t('auth.apiUnconfiguredNotice')}</AlertDescription>
+        </Alert>
+      ) : !apiReachable ? (
+        <Alert data-tone="warning" className="mb-4">
+          <AppIcon name="cloudOff" className="size-4" />
+          <AlertTitle>{t('connectivity.apiUnavailableTitle')}</AlertTitle>
+          <AlertDescription>{t('auth.apiUnavailableNotice')}</AlertDescription>
+        </Alert>
+      ) : null}
 
       <Card>
         <CardContent className="space-y-5 pt-6">
@@ -212,12 +253,8 @@ export function SignUpView() {
                       id="signup-firstName"
                       type="text"
                       placeholder={t('auth.enterFirstName')}
-                      error={
-                        step1Form.formState.errors.firstName?.message
-                          ? t(step1Form.formState.errors.firstName.message)
-                          : undefined
-                      }
-                      icon={<UserIcon className="h-4 w-4" />}
+                      error={step1Form.formState.errors.firstName?.message}
+                      icon={<AppIcon name="user" className="size-4" />}
                       {...step1Form.register('firstName')}
                       autoComplete="given-name"
                       autoFocus
@@ -229,12 +266,8 @@ export function SignUpView() {
                       id="signup-lastName"
                       type="text"
                       placeholder={t('auth.enterLastName')}
-                      error={
-                        step1Form.formState.errors.lastName?.message
-                          ? t(step1Form.formState.errors.lastName.message)
-                          : undefined
-                      }
-                      icon={<UserIcon className="h-4 w-4" />}
+                      error={step1Form.formState.errors.lastName?.message}
+                      icon={<AppIcon name="user" className="size-4" />}
                       {...step1Form.register('lastName')}
                       autoComplete="family-name"
                     />
@@ -247,12 +280,8 @@ export function SignUpView() {
                     id="signup-identifier"
                     type="text"
                     placeholder={t('auth.enterIdentifier')}
-                    error={
-                      step1Form.formState.errors.identifier?.message
-                        ? t(step1Form.formState.errors.identifier.message)
-                        : undefined
-                    }
-                    icon={<UserIdIcon className="h-4 w-4" />}
+                    error={step1Form.formState.errors.identifier?.message}
+                    icon={<AppIcon name="userId" className="size-4" />}
                     {...step1Form.register('identifier')}
                     autoComplete="username"
                   />
@@ -267,12 +296,8 @@ export function SignUpView() {
                       id="signup-contactEmail"
                       type="text"
                       placeholder={t('auth.enterEmailOrMobile')}
-                      error={
-                        step1Form.formState.errors.contactEmail?.message
-                          ? t(step1Form.formState.errors.contactEmail.message)
-                          : undefined
-                      }
-                      icon={<MailIcon className="h-4 w-4" />}
+                      error={step1Form.formState.errors.contactEmail?.message}
+                      icon={<AppIcon name="mail" className="size-4" />}
                       {...step1Form.register('contactEmail')}
                       autoComplete="email"
                     />
@@ -284,12 +309,8 @@ export function SignUpView() {
                       id="signup-username"
                       type="text"
                       placeholder={t('auth.enterUsername')}
-                      error={
-                        step1Form.formState.errors.username?.message
-                          ? t(step1Form.formState.errors.username.message)
-                          : undefined
-                      }
-                      icon={<UserIcon className="h-4 w-4" />}
+                      error={step1Form.formState.errors.username?.message}
+                      icon={<AppIcon name="user" className="size-4" />}
                       {...step1Form.register('username')}
                       autoComplete="username"
                     />
@@ -308,37 +329,25 @@ export function SignUpView() {
                         />
                         <span className="text-sm font-normal leading-snug text-muted-foreground">
                           {t('auth.iAgreeTo')}{' '}
-                          <Link
-                            href="/terms"
-                            className="text-primary hover:underline"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
+                          <span className="font-medium text-primary">
                             {t('auth.termsOfService')}
-                          </Link>{' '}
+                          </span>{' '}
                           {t('auth.and')}{' '}
-                          <Link
-                            href="/privacy"
-                            className="text-primary hover:underline"
-                            target="_blank"
-                            rel="noopener noreferrer"
-                          >
+                          <span className="font-medium text-primary">
                             {t('auth.privacyPolicy')}
-                          </Link>
+                          </span>
                         </span>
                       </Label>
                     )}
                   />
-                  {step1Form.formState.errors.termsAccepted?.message ? (
-                    <p className="text-sm text-destructive" role="alert">
-                      {t(step1Form.formState.errors.termsAccepted.message)}
-                    </p>
-                  ) : null}
+                  <AnimatedFieldError
+                    message={step1Form.formState.errors.termsAccepted?.message}
+                  />
                 </div>
 
-                <Button type="submit" className="w-full" size="lg">
+                <Button type="submit" className="w-full" size="lg" disabled={!apiConfigured}>
                   <span>{t('auth.nextStep')}</span>
-                  <ArrowRightIcon className="ms-2 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                  <AppIcon name="arrowRight" className="ms-2 size-4 rtl:rotate-180" />
                 </Button>
               </form>
 
@@ -354,17 +363,14 @@ export function SignUpView() {
               className="space-y-4"
             >
               {registerMutation.isError ? (
-                <div
-                  role="alert"
-                  className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
-                >
-                  <DangerIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-                  <span>
-                    {isApiError(registerMutation.error)
-                      ? registerMutation.error.firstMessage
+                <Alert data-tone="error" role="alert">
+                  <AppIcon name="dangerCircle" className="size-4" />
+                  <AlertDescription>
+                    {isClientActionError(registerMutation.error)
+                      ? registerMutation.error.message
                       : t('auth.registrationFailed')}
-                  </span>
-                </div>
+                  </AlertDescription>
+                </Alert>
               ) : null}
 
               <PasswordField
@@ -378,11 +384,7 @@ export function SignUpView() {
                   step2Form.setValue('password', generated, { shouldValidate: true });
                   step2Form.setValue('confirmPassword', generated, { shouldValidate: true });
                 }}
-                error={
-                  step2Form.formState.errors.password?.message
-                    ? t(step2Form.formState.errors.password.message)
-                    : undefined
-                }
+                error={step2Form.formState.errors.password?.message}
                 disabled={isBusy}
                 autoComplete="new-password"
                 {...step2Form.register('password')}
@@ -392,11 +394,7 @@ export function SignUpView() {
                 id="signup-confirmPassword"
                 label={t('auth.confirmPassword')}
                 placeholder={t('auth.enterPassword')}
-                error={
-                  step2Form.formState.errors.confirmPassword?.message
-                    ? t(step2Form.formState.errors.confirmPassword.message)
-                    : undefined
-                }
+                error={step2Form.formState.errors.confirmPassword?.message}
                 disabled={isBusy}
                 autoComplete="new-password"
                 {...step2Form.register('confirmPassword')}
@@ -407,15 +405,16 @@ export function SignUpView() {
                   type="button"
                   variant="outline"
                   onClick={() => setSignUpStep(1)}
-                  disabled={isBusy}
+                  disabled={registerMutation.isPending}
                 >
-                  <ArrowLeftIcon className="me-2 h-4 w-4 rtl:rotate-180" aria-hidden="true" />
+                  <AppIcon name="arrowLeft" className="me-2 size-4 rtl:rotate-180" />
                   <span>{t('common.back')}</span>
                 </Button>
                 <Button
                   type="submit"
                   className="flex-1"
                   size="lg"
+                  disabled={isBusy}
                   loading={registerMutation.isPending || passwordLogin.isPending}
                 >
                   {t('auth.createAccount')}
@@ -443,6 +442,7 @@ export function SignUpView() {
               errorMessage={otpError}
               retryAfterSeconds={retryAfterSeconds}
               submitLabel={t('auth.verifyAndComplete')}
+              disabled={!apiConfigured}
             />
           ) : null}
 

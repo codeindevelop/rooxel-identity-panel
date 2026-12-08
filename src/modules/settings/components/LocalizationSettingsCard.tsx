@@ -1,9 +1,10 @@
 'use client';
 
 import * as React from 'react';
-import { Controller, useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useTranslation } from 'react-i18next';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useLocale, useTranslations } from 'next-intl';
+import { Controller, useForm, type Resolver } from 'react-hook-form';
+import { AppIcon } from '@/core/icons';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
 import { Label } from '@/core/ui/label';
@@ -14,25 +15,33 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/core/ui/select';
-import { GlobeIcon, SaveIcon } from '@/core/icons';
-import { supportedLocales } from '@/i18n';
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '@/i18n';
 import { useAuthStore } from '@/store';
 import { SETTINGS_TIMEZONES } from '../constants/settings.constants';
 import { useUpdateLocalization } from '../hooks/use-settings';
-import { localizationSchema, type LocalizationFormData } from '../types/settings.types';
+import {
+  createLocalizationSchema,
+  type LocalizationFormData,
+} from '../types/settings.types';
 
 export function LocalizationSettingsCard() {
-  const { t, i18n } = useTranslation();
+  const t = useTranslations();
+  const activeLocale = useLocale();
   const user = useAuthStore((state) => state.user);
   const updateLocalization = useUpdateLocalization();
 
   const resolvedTimezone =
     user?.timezone || Intl.DateTimeFormat().resolvedOptions().timeZone || 'UTC';
 
+  const schema = React.useMemo(
+    () => createLocalizationSchema((key, values) => t(key, values)),
+    [t]
+  );
+
   const form = useForm<LocalizationFormData>({
-    resolver: zodResolver(localizationSchema),
+    resolver: yupResolver(schema) as unknown as Resolver<LocalizationFormData>,
     defaultValues: {
-      language: user?.locale || i18n.language || 'en',
+      language: user?.locale || activeLocale || DEFAULT_LOCALE,
       timezone: resolvedTimezone,
     },
   });
@@ -40,11 +49,11 @@ export function LocalizationSettingsCard() {
   React.useEffect(() => {
     if (user) {
       form.reset({
-        language: user.locale || i18n.language || 'en',
+        language: user.locale || activeLocale || DEFAULT_LOCALE,
         timezone: user.timezone || 'UTC',
       });
     }
-  }, [user, i18n.language, form]);
+  }, [user, activeLocale, form]);
 
   const onSubmit = (data: LocalizationFormData) => {
     updateLocalization.mutate(data);
@@ -54,7 +63,7 @@ export function LocalizationSettingsCard() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <GlobeIcon className="h-5 w-5" aria-hidden />
+          <AppIcon name="globe" className="h-5 w-5" />
           {t('settings.language')}
         </CardTitle>
         <CardDescription>{t('settings.languageDescription')}</CardDescription>
@@ -76,7 +85,7 @@ export function LocalizationSettingsCard() {
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {supportedLocales.map((locale) => (
+                    {SUPPORTED_LOCALES.map((locale) => (
                       <SelectItem key={locale.code} value={locale.code}>
                         <span className="flex items-center gap-2">
                           <span>{locale.nativeName}</span>
@@ -124,7 +133,7 @@ export function LocalizationSettingsCard() {
             className="w-full sm:w-auto"
             loading={updateLocalization.isPending}
           >
-            <SaveIcon className="me-2 h-4 w-4" aria-hidden />
+            <AppIcon name="save" className="me-2 h-4 w-4" />
             {t('settings.savePreferences')}
           </Button>
         </form>

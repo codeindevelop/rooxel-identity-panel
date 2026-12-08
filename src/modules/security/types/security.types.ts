@@ -1,30 +1,45 @@
-import { z } from 'zod';
+import {
+  createValidationHelpers,
+  yup,
+  type ValidationTranslator,
+} from '@/lib/yup-validate';
 
-export const passwordChangeSchema = z
-  .object({
-    currentPassword: z.string().min(1, 'validation.required'),
-    newPassword: z
-      .string()
-      .min(8, 'auth.passwordMinLength')
-      .max(128, 'auth.passwordMaxLength')
-      .refine((value) => /[a-z]/.test(value), 'auth.validation.passwordLowercase')
-      .refine((value) => /[A-Z]/.test(value), 'auth.validation.passwordUppercase')
-      .refine((value) => /\d/.test(value), 'auth.validation.passwordNumber')
-      .refine((value) => /[^A-Za-z0-9]/.test(value), 'auth.validation.passwordSymbol'),
-    confirmPassword: z.string().min(1, 'validation.required'),
-  })
-  .refine((data) => data.newPassword === data.confirmPassword, {
-    message: 'auth.passwordMismatch',
-    path: ['confirmPassword'],
+export interface PasswordChangeFormData {
+  currentPassword: string;
+  newPassword: string;
+  confirmPassword: string;
+}
+
+export interface MfaSetupCodeFormData {
+  code: string;
+}
+
+export function createPasswordChangeSchema(
+  t?: ValidationTranslator
+): yup.ObjectSchema<PasswordChangeFormData> {
+  const translate: ValidationTranslator = t ?? ((key) => key);
+  const h = createValidationHelpers(translate);
+
+  return yup.object({
+    currentPassword: h.requiredString('validation.required'),
+    newPassword: h.strongPasswordField('validation.required'),
+    confirmPassword: h.confirmPasswordField('newPassword'),
   });
+}
 
-export type PasswordChangeFormData = z.infer<typeof passwordChangeSchema>;
+export function createMfaSetupCodeSchema(
+  t?: ValidationTranslator
+): yup.ObjectSchema<MfaSetupCodeFormData> {
+  const translate: ValidationTranslator = t ?? ((key) => key);
+  const h = createValidationHelpers(translate);
 
-export const mfaSetupCodeSchema = z.object({
-  code: z.string().trim().regex(/^\d{6}$/, 'auth.mfaCodeLength'),
-});
+  return yup.object({
+    code: h.otpCodeField().matches(/^\d{6}$/, translate('auth.mfaCodeLength')),
+  });
+}
 
-export type MfaSetupCodeFormData = z.infer<typeof mfaSetupCodeSchema>;
+export const passwordChangeSchema = createPasswordChangeSchema();
+export const mfaSetupCodeSchema = createMfaSetupCodeSchema();
 
 export interface MfaSetupPayload {
   secret: string;
@@ -55,6 +70,16 @@ export interface SecurityEventItem {
   ip?: string;
   location?: string;
   device?: string;
+}
+
+export interface PaginatedSecurityEvents {
+  data: SecurityEventItem[];
+  meta?: {
+    total?: number;
+    page?: number;
+    limit?: number;
+    totalPages?: number;
+  };
 }
 
 export type SecurityTab = 'password' | 'mfa' | 'passkeys' | 'sessions' | 'devices' | 'events';

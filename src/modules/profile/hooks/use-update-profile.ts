@@ -1,27 +1,44 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
-import { isApiError } from '@/lib/api';
+import { useLocale, useTranslations } from 'next-intl';
+import {
+  LOCALE_COOKIE_NAME,
+  LOCALE_STORAGE_KEY,
+  isSupportedLocale,
+} from '@/i18n';
+import { usePathname, useRouter } from '@/i18n/navigation';
 import { queryKeys } from '@/lib/query';
+import { isClientActionError } from '@/lib/server-api/action-result';
+import { toast } from '@/lib/toast';
+import { resolveCanonicalPathname } from '@/routes/classification';
 import { profileApi } from '../api/profile.api';
-import { syncProfileUser } from '../actions/profile.actions';
+import { syncProfileUser } from '../lib/profile.utils';
 import type { UpdateProfilePayload } from '../types/profile.types';
 
 export function useUpdateProfile() {
   const queryClient = useQueryClient();
-  const { t, i18n } = useTranslation();
+  const t = useTranslations();
+  const activeLocale = useLocale();
+  const pathname = usePathname();
+  const router = useRouter();
 
   return useMutation({
     mutationFn: (payload: UpdateProfilePayload) => profileApi.updateProfile(payload),
     onSuccess: (updatedUser, variables) => {
       syncProfileUser(queryClient, updatedUser);
-      queryClient.invalidateQueries({ queryKey: queryKeys.auth.me() });
+      void queryClient.invalidateQueries({ queryKey: queryKeys.auth.me() });
 
       const nextLocale = variables.locale ?? updatedUser.locale;
-      if (nextLocale && nextLocale !== i18n.language) {
-        void i18n.changeLanguage(nextLocale);
+      if (nextLocale && isSupportedLocale(nextLocale) && nextLocale !== activeLocale) {
+        try {
+          window.localStorage.setItem(LOCALE_STORAGE_KEY, nextLocale);
+          document.cookie = `${LOCALE_COOKIE_NAME}=${nextLocale}; path=/; max-age=31536000; SameSite=Lax`;
+        } catch {
+          // Ignore storage access errors
+        }
+        const canonical = resolveCanonicalPathname(pathname) ?? '/profile';
+        router.replace(canonical, { locale: nextLocale });
       }
 
       toast.success(t('profile.changesSaved'), {
@@ -30,16 +47,14 @@ export function useUpdateProfile() {
     },
     onError: (error) => {
       toast.error(t('toast.error'), {
-        description: isApiError(error)
-          ? error.firstMessage
-          : t('profile.saveFailed'),
+        description: isClientActionError(error) ? error.message : t('profile.saveFailed'),
       });
     },
   });
 }
 
 export function useResendVerificationEmail() {
-  const { t } = useTranslation();
+  const t = useTranslations();
 
   return useMutation({
     mutationFn: () => profileApi.resendVerificationEmail(),
@@ -48,7 +63,7 @@ export function useResendVerificationEmail() {
     },
     onError: (error) => {
       toast.error(t('toast.error'), {
-        description: isApiError(error) ? error.firstMessage : t('errors.unknownError'),
+        description: isClientActionError(error) ? error.message : t('errors.unknownError'),
       });
     },
   });

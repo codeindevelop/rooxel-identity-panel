@@ -1,15 +1,17 @@
 'use client';
 
-import { useTranslation } from 'react-i18next';
+import { useLocale, useTranslations } from 'next-intl';
+import { AppIcon } from '@/core/icons';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
 import { Skeleton } from '@/core/ui/skeleton';
-import { DangerTriangleIcon, Pulse2Icon, RefreshIcon } from '@/core/icons';
-import { isApiError } from '@/lib/api';
+import { formatDateTime } from '@/lib/jalali-datetime';
+import { isClientActionError } from '@/lib/server-api/action-result';
 import { useSecurityEvents } from '../hooks/use-security';
 
 export function SecurityEventsCard() {
-  const { t } = useTranslation();
+  const t = useTranslations();
+  const locale = useLocale();
   const eventsQuery = useSecurityEvents(1, 15);
   const events = eventsQuery.data?.data ?? [];
 
@@ -17,7 +19,7 @@ export function SecurityEventsCard() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Pulse2Icon className="h-5 w-5" aria-hidden />
+          <AppIcon name="pulse" className="h-5 w-5" />
           {t('activity.activityLog')}
         </CardTitle>
         <CardDescription>{t('security.eventsDescription')}</CardDescription>
@@ -29,24 +31,24 @@ export function SecurityEventsCard() {
             <Skeleton className="h-16 w-full" />
           </div>
         ) : eventsQuery.isError ? (
-          <div className="rounded-lg border border-dashed p-6 text-center space-y-3">
-            <DangerTriangleIcon className="h-8 w-8 mx-auto text-muted-foreground" aria-hidden />
+          <div className="space-y-3 rounded-lg border border-dashed p-6 text-center">
+            <AppIcon name="alertTriangle" className="mx-auto h-8 w-8 text-muted-foreground" />
             <div className="space-y-1">
               <p className="font-medium">{t('security.eventsUnavailableTitle')}</p>
               <p className="text-sm text-muted-foreground">
-                {isApiError(eventsQuery.error)
-                  ? eventsQuery.error.firstMessage
+                {isClientActionError(eventsQuery.error)
+                  ? eventsQuery.error.message
                   : t('security.eventsUnavailableDescription')}
               </p>
             </div>
             <Button type="button" variant="outline" size="sm" onClick={() => eventsQuery.refetch()}>
-              <RefreshIcon className="me-2 h-4 w-4" aria-hidden />
+              <AppIcon name="refresh" className="me-2 h-4 w-4" />
               {t('common.retry')}
             </Button>
           </div>
         ) : events.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground">
-            <Pulse2Icon className="h-10 w-10 mx-auto mb-3 opacity-50" aria-hidden />
+          <div className="py-8 text-center text-muted-foreground">
+            <AppIcon name="pulse" className="mx-auto mb-3 h-10 w-10 opacity-50" />
             <p>{t('activity.noActivity')}</p>
           </div>
         ) : (
@@ -54,7 +56,7 @@ export function SecurityEventsCard() {
             {events.map((item) => (
               <div
                 key={item.id}
-                className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-4 rounded-lg border"
+                className="flex flex-col justify-between gap-2 rounded-lg border p-4 sm:flex-row sm:items-center"
               >
                 <div>
                   <p className="font-medium">{item.description || item.type}</p>
@@ -63,7 +65,7 @@ export function SecurityEventsCard() {
                   </p>
                 </div>
                 <span className="text-xs text-muted-foreground">
-                  {new Date(item.timestamp).toLocaleString()}
+                  {formatDateTime(item.timestamp, { locale })}
                 </span>
               </div>
             ))}

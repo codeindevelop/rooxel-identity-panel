@@ -2,24 +2,25 @@
 
 import * as React from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { isApiError } from '@/lib/api';
+import { useSession } from 'next-auth/react';
 import { queryKeys } from '@/lib/query';
+import { isClientActionError } from '@/lib/server-api/action-result';
 import { useAuthStore } from '@/store';
 import { authApi } from '../api/auth.api';
+import type { CurrentUser } from '../types/identity.types';
 
 export function useAuthSession() {
-  const accessToken = useAuthStore((state) => state.accessToken);
-  const refreshToken = useAuthStore((state) => state.refreshToken);
+  const { data: session, status } = useSession();
   const storedUser = useAuthStore((state) => state.user);
   const setUser = useAuthStore((state) => state.setUser);
   const clearSession = useAuthStore((state) => state.clearSession);
 
-  const hasTokens = Boolean(accessToken && refreshToken);
+  const isSessionAuthenticated = status === 'authenticated' && !session?.error;
 
   const query = useQuery({
     queryKey: queryKeys.auth.me(),
-    queryFn: ({ signal }) => authApi.getMe(signal),
-    enabled: hasTokens,
+    queryFn: () => authApi.getMe(),
+    enabled: isSessionAuthenticated,
     staleTime: 60_000,
     retry: false,
   });
@@ -27,19 +28,26 @@ export function useAuthSession() {
   React.useEffect(() => {
     if (query.data) {
       setUser(query.data);
+    } else if (session?.user && isSessionAuthenticated && !storedUser) {
+      setUser(session.user as CurrentUser);
     }
-  }, [query.data, setUser]);
+  }, [query.data, session?.user, isSessionAuthenticated, storedUser, setUser]);
 
   React.useEffect(() => {
-    if (query.error && isApiError(query.error) && query.error.isUnauthorized) {
+    if (
+      session?.error ||
+      (query.error && isClientActionError(query.error) && query.error.isUnauthorized)
+    ) {
       clearSession();
     }
-  }, [query.error, clearSession]);
+  }, [session?.error, query.error, clearSession]);
 
   return {
-    user: query.data ?? storedUser,
-    isAuthenticated: hasTokens && !(isApiError(query.error) && query.error.isUnauthorized),
-    isResolvingSession: hasTokens && !storedUser && query.isPending,
+    user: query.data ?? storedUser ?? ((session?.user as CurrentUser | undefined) ?? null),
+    isAuthenticated:
+      isSessionAuthenticated &&
+      !(query.error && isClientActionError(query.error) && query.error.isUnauthorized),
+    isResolvingSession: status === 'loading' || (isSessionAuthenticated && !storedUser && query.isPending),
     isRefreshingSession: query.isFetching,
     sessionError: query.error ?? null,
     refetchSession: query.refetch,

@@ -1,22 +1,22 @@
 'use client';
 
-import { useTranslation } from 'react-i18next';
+import { useTranslations } from 'next-intl';
+import { AppIcon } from '@/core/icons';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
 import { Input } from '@/core/ui/input';
 import { Label } from '@/core/ui/label';
 import { Separator } from '@/core/ui/separator';
-import { InfoCircleIcon, UserIcon } from '@/core/icons';
 import { useAuthStore } from '@/store';
 
 export function UsernameManagementCard() {
-  const { t } = useTranslation();
+  const t = useTranslations();
   const user = useAuthStore((state) => state.user);
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <UserIcon className="h-5 w-5" aria-hidden />
+          <AppIcon name="user" className="h-5 w-5" />
           {t('account.username')}
         </CardTitle>
         <CardDescription>{t('account.usernameDescription')}</CardDescription>
@@ -35,8 +35,8 @@ export function UsernameManagementCard() {
 
         <Separator />
 
-        <div className="rounded-lg border border-dashed bg-muted/40 p-4 flex items-start gap-3">
-          <InfoCircleIcon className="h-5 w-5 text-muted-foreground mt-0.5 shrink-0" aria-hidden />
+        <div className="flex items-start gap-3 rounded-lg border border-dashed bg-muted/40 p-4">
+          <AppIcon name="info" className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
           <div className="space-y-1 text-sm">
             <p className="font-medium">{t('account.changeUsername')}</p>
             <p className="text-muted-foreground">{t('account.backendPendingNotice')}</p>

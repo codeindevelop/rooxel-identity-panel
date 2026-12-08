@@ -1,9 +1,12 @@
-import { api } from '@/lib/api';
+import { unwrapActionResult } from '@/lib/server-api/action-result';
 import type { CurrentUser } from '@/store';
-import { SETTINGS_ENDPOINTS } from '../constants/settings.constants';
+import { updateLocalizationAction } from '../actions/settings.actions';
 
 export const settingsApi = {
-  updateLocalization(payload: { locale: string; timezone: string }): Promise<CurrentUser> {
-    return api.patch<CurrentUser>(SETTINGS_ENDPOINTS.updateLocalization, payload);
+  async updateLocalization(payload: {
+    locale: string;
+    timezone: string;
+  }): Promise<CurrentUser> {
+    return unwrapActionResult(await updateLocalizationAction(payload));
   },
 };

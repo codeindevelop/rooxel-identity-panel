@@ -1,35 +1,50 @@
 'use client';
 
 import * as React from 'react';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useTranslation } from 'react-i18next';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { motion } from 'motion/react';
+import { useTranslations } from 'next-intl';
+import { useForm, type Resolver } from 'react-hook-form';
+import { AppIcon } from '@/core/icons';
+import { ProfileSkeleton } from '@/core/loading/Skeletons';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent } from '@/core/ui/card';
-import { Skeleton } from '@/core/ui/skeleton';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/core/ui/tabs';
-import { DangerTriangleIcon, RefreshIcon, SaveIcon } from '@/core/icons';
-import { isApiError } from '@/lib/api';
-import { useAvatarActions } from '../hooks/use-avatar';
-import { useProfile } from '../hooks/use-profile';
-import { useResendVerificationEmail, useUpdateProfile } from '../hooks/use-update-profile';
-import { mapProfileFormToPayload, mapUserToProfileFormValues } from '../lib/profile.utils';
-import { useProfileStore } from '../store/profile.store';
-import { profileSchema, type ProfileFormData, type ProfileTab } from '../types/profile.types';
+import { isClientActionError } from '@/lib/server-api/action-result';
+import type { CurrentUser } from '@/store';
 import { ContactInformationCard } from '../components/ContactInformationCard';
 import { LanguagePreferenceCard } from '../components/LanguagePreferenceCard';
 import { PersonalInformationForm } from '../components/PersonalInformationForm';
 import { ProfileHeader } from '../components/ProfileHeader';
 import { SocialLinksForm } from '../components/SocialLinksForm';
+import { useAvatarActions } from '../hooks/use-avatar';
+import { useProfile } from '../hooks/use-profile';
+import { useResendVerificationEmail, useUpdateProfile } from '../hooks/use-update-profile';
+import { mapProfileFormToPayload, mapUserToProfileFormValues } from '../lib/profile.utils';
+import { useProfileStore } from '../store/profile.store';
+import {
+  createProfileSchema,
+  type ProfileFormData,
+  type ProfileTab,
+} from '../types/profile.types';
 
-export function ProfileView() {
-  const { t } = useTranslation();
-  const { user, isLoading, isError, error, refetch } = useProfile();
+interface ProfileViewProps {
+  initialUser?: CurrentUser;
+}
+
+export function ProfileView({ initialUser }: ProfileViewProps) {
+  const t = useTranslations();
+  const { user, isLoading, isError, error, refetch } = useProfile(initialUser);
   const updateProfile = useUpdateProfile();
   const resendVerification = useResendVerificationEmail();
   const avatarActions = useAvatarActions();
   const activeTab = useProfileStore((state) => state.activeTab);
   const setActiveTab = useProfileStore((state) => state.setActiveTab);
+
+  const schema = React.useMemo(
+    () => createProfileSchema((key, values) => t(key, values)),
+    [t]
+  );
 
   const {
     register,
@@ -38,7 +53,7 @@ export function ProfileView() {
     reset,
     formState: { errors, isDirty, isValid },
   } = useForm<ProfileFormData>({
-    resolver: zodResolver(profileSchema),
+    resolver: yupResolver(schema) as unknown as Resolver<ProfileFormData>,
     mode: 'onChange',
     defaultValues: mapUserToProfileFormValues(user),
   });
@@ -55,42 +70,40 @@ export function ProfileView() {
 
   if (isLoading && !user) {
     return (
-      <div className="space-y-6" data-testid="profile-loading">
-        <div className="space-y-2">
-          <Skeleton className="h-9 w-48" />
-          <Skeleton className="h-4 w-80" />
-        </div>
-        <div className="grid gap-6 lg:grid-cols-4">
-          <Skeleton className="h-96 rounded-xl lg:col-span-1" />
-          <Skeleton className="h-[520px] rounded-xl lg:col-span-3" />
-        </div>
+      <div data-testid="profile-loading">
+        <ProfileSkeleton />
       </div>
     );
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2 }}
+      className="space-y-6"
+    >
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <h1 className="text-3xl font-bold tracking-tight">{t('navigation.profile')}</h1>
-          <p className="text-muted-foreground mt-1">{t('profile.profileDescription')}</p>
+          <p className="mt-1 text-muted-foreground">{t('profile.profileDescription')}</p>
         </div>
       </div>
 
       {isError && (
         <Card className="border-destructive/50">
-          <CardContent className="pt-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <CardContent className="flex flex-col gap-4 pt-6 sm:flex-row sm:items-center sm:justify-between">
             <div className="flex items-start gap-3">
-              <DangerTriangleIcon className="h-5 w-5 text-destructive mt-0.5 shrink-0" aria-hidden />
+              <AppIcon name="alertTriangle" className="mt-0.5 h-5 w-5 shrink-0 text-destructive" />
               <div>
                 <p className="font-medium">{t('profile.loadFailed')}</p>
                 <p className="text-sm text-muted-foreground">
-                  {isApiError(error) ? error.firstMessage : t('errors.unknownError')}
+                  {isClientActionError(error) ? error.message : t('errors.unknownError')}
                 </p>
               </div>
             </div>
             <Button type="button" variant="outline" size="sm" onClick={() => refetch()}>
-              <RefreshIcon className="me-2 h-4 w-4" aria-hidden />
+              <AppIcon name="refresh" className="me-2 h-4 w-4" />
               {t('common.retry')}
             </Button>
           </CardContent>
@@ -162,7 +175,7 @@ export function ProfileView() {
               </TabsContent>
             </Tabs>
 
-            <div className="flex items-center justify-end gap-4 pt-4 border-t">
+            <div className="flex items-center justify-end gap-4 border-t pt-4">
               <Button
                 type="button"
                 variant="outline"
@@ -176,13 +189,13 @@ export function ProfileView() {
                 loading={updateProfile.isPending}
                 disabled={!isDirty || !isValid}
               >
-                <SaveIcon className="me-2 h-4 w-4" aria-hidden />
+                <AppIcon name="save" className="me-2 h-4 w-4" />
                 {updateProfile.isPending ? t('common.saving') : t('profile.saveChanges')}
               </Button>
             </div>
           </form>
         </div>
       </div>
-    </div>
+    </motion.div>
   );
 }

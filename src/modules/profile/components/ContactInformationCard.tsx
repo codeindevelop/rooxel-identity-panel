@@ -1,13 +1,13 @@
 'use client';
 
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
+import { useTranslations } from 'next-intl';
+import { AppIcon } from '@/core/icons';
 import { Badge } from '@/core/ui/badge';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
 import { Input } from '@/core/ui/input';
 import { Label } from '@/core/ui/label';
-import { CheckIcon, DangerIcon, MailIcon } from '@/core/icons';
 import type { ProfileFormData } from '../types/profile.types';
 
 interface ContactInformationCardProps {
@@ -31,13 +31,13 @@ export function ContactInformationCard({
   isResending,
   disabled,
 }: ContactInformationCardProps) {
-  const { t } = useTranslation();
+  const t = useTranslations();
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <MailIcon className="h-5 w-5" aria-hidden />
+          <AppIcon name="mail" className="h-5 w-5" />
           {t('profile.contactInfo')}
         </CardTitle>
         <CardDescription>{t('profile.contactInfoDescription')}</CardDescription>
@@ -54,14 +54,14 @@ export function ContactInformationCard({
           />
           <p className="text-xs text-muted-foreground">{t('profile.emailCannotChange')}</p>
           {emailVerified ? (
-            <Badge variant="secondary" className="gap-1 inline-flex">
-              <CheckIcon className="h-3 w-3" aria-hidden />
+            <Badge variant="secondary" className="inline-flex gap-1">
+              <AppIcon name="check" className="h-3 w-3" />
               {t('account.emailVerified')}
             </Badge>
           ) : (
             <div className="flex flex-wrap items-center gap-2">
               <Badge variant="outline" className="gap-1">
-                <DangerIcon className="h-3 w-3" aria-hidden />
+                <AppIcon name="danger" className="h-3 w-3" />
                 {t('account.emailNotVerified')}
               </Badge>
               <Button
@@ -83,18 +83,18 @@ export function ContactInformationCard({
             id="profile-phoneNumber"
             type="tel"
             placeholder={t('profile.enterPhoneNumber')}
-            error={errors.phoneNumber?.message ? t(errors.phoneNumber.message) : undefined}
+            error={errors.phoneNumber?.message}
             {...register('phoneNumber')}
             disabled={disabled}
           />
           {phoneVerified ? (
-            <Badge variant="secondary" className="gap-1 inline-flex">
-              <CheckIcon className="h-3 w-3" aria-hidden />
+            <Badge variant="secondary" className="inline-flex gap-1">
+              <AppIcon name="check" className="h-3 w-3" />
               {t('account.phoneVerified')}
             </Badge>
           ) : (
             <Badge variant="outline" className="gap-1">
-              <DangerIcon className="h-3 w-3" aria-hidden />
+              <AppIcon name="danger" className="h-3 w-3" />
               {t('account.phoneNotVerified')}
             </Badge>
           )}

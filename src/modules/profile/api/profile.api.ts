@@ -1,31 +1,37 @@
-import { api } from '@/lib/api';
+import { unwrapActionResult } from '@/lib/server-api/action-result';
 import type { CurrentUser } from '@/store';
-import { PROFILE_ENDPOINTS } from '../constants/profile.constants';
+import {
+  deleteAvatarAction,
+  getProfileAction,
+  resendVerificationEmailAction,
+  updateProfileAction,
+  uploadAvatarAction,
+} from '../actions/profile.actions';
 import { normalizeProfileUser } from '../lib/profile.utils';
 import type { AvatarUploadResult, UpdateProfilePayload } from '../types/profile.types';
 
 export const profileApi = {
-  async getProfile(signal?: AbortSignal): Promise<CurrentUser> {
-    const user = await api.get<CurrentUser>(PROFILE_ENDPOINTS.me, { signal });
+  async getProfile(): Promise<CurrentUser> {
+    const user = unwrapActionResult(await getProfileAction());
     return normalizeProfileUser(user);
   },
 
   async updateProfile(payload: UpdateProfilePayload): Promise<CurrentUser> {
-    const updated = await api.patch<CurrentUser>(PROFILE_ENDPOINTS.me, payload);
+    const updated = unwrapActionResult(await updateProfileAction(payload));
     return normalizeProfileUser(updated);
   },
 
-  uploadAvatar(file: File): Promise<AvatarUploadResult> {
+  async uploadAvatar(file: File): Promise<AvatarUploadResult> {
     const formData = new FormData();
     formData.append('avatar', file);
-    return api.post<AvatarUploadResult>(PROFILE_ENDPOINTS.avatar, formData);
+    return unwrapActionResult(await uploadAvatarAction(formData));
   },
 
-  deleteAvatar(): Promise<void> {
-    return api.delete<void>(PROFILE_ENDPOINTS.avatar);
+  async deleteAvatar(): Promise<void> {
+    return unwrapActionResult(await deleteAvatarAction());
   },
 
-  resendVerificationEmail(): Promise<void> {
-    return api.post<void>(PROFILE_ENDPOINTS.resendVerification);
+  async resendVerificationEmail(): Promise<void> {
+    return unwrapActionResult(await resendVerificationEmailAction());
   },
 };

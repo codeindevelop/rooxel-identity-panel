@@ -1,7 +1,8 @@
 'use client';
 
 import { Controller, type Control } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
+import { useTranslations } from 'next-intl';
+import { AppIcon } from '@/core/icons';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
 import { Label } from '@/core/ui/label';
 import {
@@ -11,8 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from '@/core/ui/select';
-import { GlobeIcon } from '@/core/icons';
-import { supportedLocales } from '@/i18n';
+import { DEFAULT_LOCALE, SUPPORTED_LOCALES } from '@/i18n';
 import { PROFILE_TIMEZONES } from '../constants/profile.constants';
 import type { ProfileFormData } from '../types/profile.types';
 
@@ -22,13 +22,13 @@ interface LanguagePreferenceCardProps {
 }
 
 export function LanguagePreferenceCard({ control, disabled }: LanguagePreferenceCardProps) {
-  const { t } = useTranslation();
+  const t = useTranslations();
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <GlobeIcon className="h-5 w-5" aria-hidden />
+          <AppIcon name="globe" className="h-5 w-5" />
           {t('profile.languagePreference')}
         </CardTitle>
         <CardDescription>{t('profile.languagePreferenceDescription')}</CardDescription>
@@ -42,7 +42,7 @@ export function LanguagePreferenceCard({ control, disabled }: LanguagePreference
               name="locale"
               render={({ field }) => (
                 <Select
-                  value={field.value || 'en'}
+                  value={field.value || DEFAULT_LOCALE}
                   onValueChange={field.onChange}
                   disabled={disabled}
                 >
@@ -50,7 +50,7 @@ export function LanguagePreferenceCard({ control, disabled }: LanguagePreference
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>
-                    {supportedLocales.map((locale) => (
+                    {SUPPORTED_LOCALES.map((locale) => (
                       <SelectItem key={locale.code} value={locale.code}>
                         <span className="flex items-center gap-2">
                           <span>{locale.nativeName}</span>

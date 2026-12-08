@@ -1,5 +1,4 @@
 export { authApi } from './api/auth.api';
-export { commitAuthenticatedSession, performLogout } from './actions/auth.actions';
 export { useAuthSession } from './hooks/use-auth-session';
 export { usePasswordLogin } from './hooks/use-password-login';
 export { useOtpLogin } from './hooks/use-otp-login';
@@ -10,10 +9,18 @@ export { useMfaSetup } from './hooks/use-mfa-setup';
 export { useOAuth } from './hooks/use-oauth';
 export { useLogout } from './hooks/use-logout';
 export { AuthSessionSync } from './providers/AuthSessionSync';
+export { AuthSectionShell } from './layout/AuthSectionShell';
 export { useAuthFlowStore } from './store/auth-flow.store';
 export { generateSecurePassword, evaluatePasswordStrength } from './utils/password-generator';
 export { detectIdentifierKind, buildSignUpPayload } from './lib/identifier';
-export { authRoutes, authRouteGroup } from './routes/auth.routes';
+export {
+  generateSignInMetadata,
+  generateSignUpMetadata,
+  generateForgotPasswordMetadata,
+  generateResetPasswordMetadata,
+  generateVerifyEmailMetadata,
+  generateMfaSetupMetadata,
+} from './seo/metadata';
 export * from './types';
 export { SignInView } from './views/SignInView';
 export { SignUpView } from './views/SignUpView';

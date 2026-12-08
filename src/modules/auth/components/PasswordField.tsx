@@ -1,17 +1,11 @@
 'use client';
 
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
-import {
-  CheckCircleIcon,
-  CopyIcon,
-  EyeClosedIcon,
-  EyeIcon,
-  KeyMinimalisticIcon,
-  LockIcon,
-} from '@/core/icons';
+import { useTranslations } from 'next-intl';
+import { AppIcon } from '@/core/icons';
 import { Button } from '@/core/ui/button';
 import { cn } from '@/core/utils/cn';
+import { AnimatedFieldError } from '@/lib/yup-validate';
 import { evaluatePasswordStrength, generateSecurePassword } from '../utils/password-generator';
 
 interface PasswordFieldProps extends React.InputHTMLAttributes<HTMLInputElement> {
@@ -42,7 +36,7 @@ export const PasswordField = React.forwardRef<HTMLInputElement, PasswordFieldPro
     },
     ref
   ) => {
-    const { t } = useTranslation();
+    const t = useTranslations();
     const [revealed, setRevealed] = React.useState(false);
     const [copiedGenerated, setCopiedGenerated] = React.useState(false);
 
@@ -63,10 +57,10 @@ export const PasswordField = React.forwardRef<HTMLInputElement, PasswordFieldPro
     const strengthBarClasses = [
       '',
       'bg-destructive',
-      'bg-warning',
+      'bg-[#FFC000]',
       'bg-amber-500',
       'bg-lime-500',
-      'bg-success',
+      'bg-teal-500',
     ] as const;
 
     const handleGenerate = () => {
@@ -100,7 +94,7 @@ export const PasswordField = React.forwardRef<HTMLInputElement, PasswordFieldPro
                 disabled={disabled}
                 className="h-7 gap-1 px-2 text-xs text-primary hover:text-primary"
               >
-                <KeyMinimalisticIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                <AppIcon name="key" className="size-3.5" />
                 <span>{t('auth.generatePassword')}</span>
               </Button>
             ) : null}
@@ -113,7 +107,7 @@ export const PasswordField = React.forwardRef<HTMLInputElement, PasswordFieldPro
             className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-muted-foreground"
             aria-hidden="true"
           >
-            <LockIcon className="h-4 w-4" />
+            <AppIcon name="lock" className="size-4" />
           </span>
 
           <input
@@ -124,7 +118,7 @@ export const PasswordField = React.forwardRef<HTMLInputElement, PasswordFieldPro
             aria-invalid={error ? 'true' : 'false'}
             aria-describedby={errorId}
             className={cn(
-              'flex h-10 w-full rounded-md border border-input bg-background ps-10 pe-20 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 transition-colors',
+              'flex h-10 w-full rounded-lg border border-input bg-background ps-10 pe-20 py-2 text-sm ring-offset-background transition-colors placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50',
               error && 'border-destructive focus-visible:ring-destructive',
               className
             )}
@@ -143,9 +137,9 @@ export const PasswordField = React.forwardRef<HTMLInputElement, PasswordFieldPro
                 title={t('common.copy')}
               >
                 {copiedGenerated ? (
-                  <CheckCircleIcon className="h-3.5 w-3.5 text-success" aria-hidden="true" />
+                  <AppIcon name="checkCircle" className="size-3.5 text-teal-600 dark:text-teal-400" />
                 ) : (
-                  <CopyIcon className="h-3.5 w-3.5" aria-hidden="true" />
+                  <AppIcon name="copy" className="size-3.5" />
                 )}
               </Button>
             ) : null}
@@ -159,20 +153,12 @@ export const PasswordField = React.forwardRef<HTMLInputElement, PasswordFieldPro
               aria-label={revealed ? t('auth.hidePassword') : t('auth.showPassword')}
               aria-pressed={revealed}
             >
-              {revealed ? (
-                <EyeClosedIcon className="h-4 w-4" aria-hidden="true" />
-              ) : (
-                <EyeIcon className="h-4 w-4" aria-hidden="true" />
-              )}
+              <AppIcon name={revealed ? 'eyeOff' : 'eye'} className="size-4" />
             </Button>
           </div>
         </div>
 
-        {error ? (
-          <p id={errorId} className="text-sm text-destructive" role="alert">
-            {error}
-          </p>
-        ) : null}
+        <AnimatedFieldError id={errorId} message={error} />
 
         {showStrength && currentValue ? (
           <div className="space-y-1.5 pt-1">
@@ -185,7 +171,7 @@ export const PasswordField = React.forwardRef<HTMLInputElement, PasswordFieldPro
                 style={{ width: `${(strength.score / 5) * 100}%` }}
               />
             </div>
-            <div className="flex items-center justify-between text-xs text-muted-foreground">
+            <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
               <span>
                 {strength.score > 0
                   ? t(strengthLabelKeys[strength.score] || 'security.weak')

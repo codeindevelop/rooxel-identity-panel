@@ -1,22 +1,14 @@
 'use client';
 
-import { useTranslation } from 'react-i18next';
+import { useLocale, useTranslations } from 'next-intl';
+import { AppIcon, type SolarIconName } from '@/core/icons';
 import { Badge } from '@/core/ui/badge';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
 import { Skeleton } from '@/core/ui/skeleton';
-import {
-  CheckIcon,
-  DangerTriangleIcon,
-  LayersIcon,
-  Logout2Icon,
-  MonitorIcon,
-  RefreshIcon,
-  SmartphoneIcon,
-  TabletIcon,
-} from '@/core/icons';
-import { isApiError } from '@/lib/api';
 import { cn } from '@/core/utils/cn';
+import { formatDateTime } from '@/lib/jalali-datetime';
+import { isClientActionError } from '@/lib/server-api/action-result';
 import type { SessionItem } from '../types/sessions.types';
 
 interface SessionListCardProps {
@@ -31,15 +23,20 @@ interface SessionListCardProps {
   isRevokingAll: boolean;
 }
 
-function getSessionDeviceIcon(deviceName: string) {
+function getSessionDeviceIcon(deviceName: string): SolarIconName {
   const normalized = deviceName.toLowerCase();
-  if (normalized.includes('phone') || normalized.includes('mobile') || normalized.includes('ios') || normalized.includes('android')) {
-    return SmartphoneIcon;
+  if (
+    normalized.includes('phone') ||
+    normalized.includes('mobile') ||
+    normalized.includes('ios') ||
+    normalized.includes('android')
+  ) {
+    return 'smartphone';
   }
   if (normalized.includes('ipad') || normalized.includes('tablet')) {
-    return TabletIcon;
+    return 'tablet';
   }
-  return MonitorIcon;
+  return 'monitor';
 }
 
 export function SessionListCard({
@@ -53,19 +50,20 @@ export function SessionListCard({
   revokingSessionId,
   isRevokingAll,
 }: SessionListCardProps) {
-  const { t } = useTranslation();
+  const t = useTranslations();
+  const locale = useLocale();
 
   return (
     <Card>
-      <CardHeader className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+      <CardHeader className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
           <CardTitle className="flex items-center gap-2">
-            <LayersIcon className="h-5 w-5" aria-hidden />
+            <AppIcon name="layers" className="size-5" />
             {t('security.activeSessions')}
           </CardTitle>
           <CardDescription>{t('security.activeSessionsDescription')}</CardDescription>
         </div>
-        {sessions.length > 1 && (
+        {sessions.length > 1 ? (
           <Button
             type="button"
             variant="outline"
@@ -73,10 +71,10 @@ export function SessionListCard({
             onClick={onRevokeAll}
             loading={isRevokingAll}
           >
-            <Logout2Icon className="me-2 h-4 w-4" aria-hidden />
+            <AppIcon name="logout" className="me-2 size-4" />
             {t('security.revokeAllOtherSessions')}
           </Button>
-        )}
+        ) : null}
       </CardHeader>
       <CardContent>
         {isLoading ? (
@@ -85,66 +83,66 @@ export function SessionListCard({
             <Skeleton className="h-20 w-full" />
           </div>
         ) : isError ? (
-          <div className="rounded-lg border border-dashed p-6 text-center space-y-3">
-            <DangerTriangleIcon className="h-8 w-8 mx-auto text-muted-foreground" aria-hidden />
+          <div className="space-y-3 rounded-lg border border-dashed p-6 text-center">
+            <AppIcon name="alertTriangle" className="mx-auto size-8 text-muted-foreground" />
             <div className="space-y-1">
               <p className="font-medium">{t('sessions.unavailableTitle')}</p>
               <p className="text-sm text-muted-foreground">
-                {isApiError(error) ? error.firstMessage : t('sessions.unavailableDescription')}
+                {isClientActionError(error) ? error.message : t('sessions.unavailableDescription')}
               </p>
             </div>
             <Button type="button" variant="outline" size="sm" onClick={onRetry}>
-              <RefreshIcon className="me-2 h-4 w-4" aria-hidden />
+              <AppIcon name="refresh" className="me-2 size-4" />
               {t('common.retry')}
             </Button>
           </div>
         ) : sessions.length === 0 ? (
-          <div className="text-center py-8 text-muted-foreground">
-            <LayersIcon className="h-10 w-10 mx-auto mb-3 opacity-50" aria-hidden />
+          <div className="py-8 text-center text-muted-foreground">
+            <AppIcon name="layers" className="mx-auto mb-3 size-10 opacity-50" />
             <p>{t('security.noActiveSessions')}</p>
           </div>
         ) : (
           <div className="space-y-3">
             {sessions.map((session) => {
-              const DeviceIcon = getSessionDeviceIcon(session.device || session.os || '');
+              const deviceIcon = getSessionDeviceIcon(session.device || session.os || '');
               return (
                 <div
                   key={session.id}
                   className={cn(
-                    'flex flex-col sm:flex-row sm:items-center justify-between gap-4 p-4 rounded-lg border',
-                    session.current && 'bg-primary/5 border-primary/25'
+                    'flex flex-col justify-between gap-4 rounded-xl border p-4 sm:flex-row sm:items-center',
+                    session.current && 'border-primary/25 bg-primary/5'
                   )}
                 >
                   <div className="flex items-start gap-4">
-                    <div className="w-11 h-11 rounded-lg bg-muted flex items-center justify-center shrink-0">
-                      <DeviceIcon className="h-5 w-5 text-muted-foreground" aria-hidden />
+                    <div className="flex size-11 shrink-0 items-center justify-center rounded-xl bg-muted">
+                      <AppIcon name={deviceIcon} className="size-5 text-muted-foreground" />
                     </div>
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
                         <span className="font-medium">{session.device}</span>
-                        {session.current && (
+                        {session.current ? (
                           <Badge variant="secondary" className="gap-1">
-                            <CheckIcon className="h-3 w-3" aria-hidden />
+                            <AppIcon name="check" className="size-3" />
                             {t('security.currentSession')}
                           </Badge>
-                        )}
+                        ) : null}
                       </div>
                       <p className="text-sm text-muted-foreground">
                         {[session.browser, session.os].filter(Boolean).join(' · ')}
                       </p>
                       <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-xs text-muted-foreground">
-                        {session.ip && <span>{session.ip}</span>}
-                        {session.location && <span>{session.location}</span>}
-                        {session.lastActive && (
+                        {session.ip ? <span>{session.ip}</span> : null}
+                        {session.location ? <span>{session.location}</span> : null}
+                        {session.lastActive ? (
                           <span>
                             {t('security.lastActive')}{' '}
-                            {new Date(session.lastActive).toLocaleString()}
+                            {formatDateTime(session.lastActive, { locale })}
                           </span>
-                        )}
+                        ) : null}
                       </div>
                     </div>
                   </div>
-                  {!session.current && (
+                  {!session.current ? (
                     <Button
                       type="button"
                       variant="ghost"
@@ -153,10 +151,10 @@ export function SessionListCard({
                       loading={revokingSessionId === session.id}
                       className="text-destructive hover:text-destructive"
                     >
-                      <Logout2Icon className="me-2 h-4 w-4" aria-hidden />
+                      <AppIcon name="logout" className="me-2 size-4" />
                       {t('security.revoke')}
                     </Button>
-                  )}
+                  ) : null}
                 </div>
               );
             })}

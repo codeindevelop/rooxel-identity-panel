@@ -1,21 +1,14 @@
 'use client';
 
-import * as React from 'react';
-import Link from 'next/link';
-import { useTranslation } from 'react-i18next';
+import { useLocale, useTranslations } from 'next-intl';
+import { AppIcon, type SolarIconName } from '@/core/icons';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent } from '@/core/ui/card';
 import { Skeleton } from '@/core/ui/skeleton';
-import {
-  ArrowRightIcon,
-  CheckCircleIcon,
-  DangerCircleIcon,
-  LayersIcon,
-  MailIcon,
-  ShieldCheckIcon,
-  ShieldIcon,
-} from '@/core/icons';
 import { cn } from '@/core/utils/cn';
+import type { CanonicalPathname } from '@/i18n';
+import { Link } from '@/i18n/navigation';
+import { formatLocaleNumber } from '@/lib/format-locale-number';
 import type { CurrentUser } from '@/store';
 
 interface OverviewCardsProps {
@@ -29,9 +22,9 @@ interface MetricCardProps {
   title: string;
   value: string | number;
   subtitle: string;
-  Icon: React.ComponentType<{ className?: string }>;
+  icon: SolarIconName;
   iconClassName: string;
-  href?: string;
+  href?: CanonicalPathname;
   loading?: boolean;
 }
 
@@ -39,17 +32,17 @@ function MetricCard({
   title,
   value,
   subtitle,
-  Icon,
+  icon,
   iconClassName,
   href,
   loading,
 }: MetricCardProps) {
-  const { t } = useTranslation();
+  const t = useTranslations();
 
   if (loading) {
     return (
       <Card>
-        <CardContent className="pt-6 space-y-3">
+        <CardContent className="space-y-3 pt-6">
           <Skeleton className="h-4 w-28" />
           <Skeleton className="h-8 w-20" />
           <Skeleton className="h-3 w-36" />
@@ -62,23 +55,23 @@ function MetricCard({
     <Card>
       <CardContent className="pt-6">
         <div className="flex items-start justify-between gap-3">
-          <div className="space-y-1">
+          <div className="min-w-0 space-y-1">
             <p className="text-sm font-medium text-muted-foreground">{title}</p>
-            <p className="text-2xl font-bold tracking-tight">{value}</p>
-            <p className="text-xs text-muted-foreground">{subtitle}</p>
+            <p className="truncate text-2xl font-bold tracking-tight">{value}</p>
+            <p className="truncate text-xs text-muted-foreground">{subtitle}</p>
           </div>
-          <div className={cn('p-3 rounded-xl shrink-0', iconClassName)}>
-            <Icon className="h-5 w-5" aria-hidden />
+          <div className={cn('shrink-0 rounded-xl p-3', iconClassName)}>
+            <AppIcon name={icon} className="size-5" />
           </div>
         </div>
-        {href && (
+        {href ? (
           <Button variant="ghost" size="sm" asChild className="mt-4 w-full justify-between px-2">
             <Link href={href}>
               <span>{t('dashboard.viewAll')}</span>
-              <ArrowRightIcon className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden />
+              <AppIcon name="arrowRight" className="size-3.5 rtl:rotate-180" />
             </Link>
           </Button>
-        )}
+        ) : null}
       </CardContent>
     </Card>
   );
@@ -90,19 +83,22 @@ export function OverviewCards({
   activeSessionCount,
   sessionsLoading,
 }: OverviewCardsProps) {
-  const { t } = useTranslation();
+  const t = useTranslations();
+  const locale = useLocale();
 
   return (
     <div className="grid gap-4 md:grid-cols-2 lg:grid-cols-4">
       <MetricCard
         title={t('dashboard.activeSessions')}
-        value={activeSessionCount ?? '—'}
+        value={
+          activeSessionCount !== null ? formatLocaleNumber(activeSessionCount, { locale }) : '—'
+        }
         subtitle={
           activeSessionCount === null
             ? t('sessions.unavailableTitle')
             : t('dashboard.activeSessionsDescription')
         }
-        Icon={LayersIcon}
+        icon="layers"
         iconClassName="bg-primary/10 text-primary"
         href="/sessions"
         loading={sessionsLoading}
@@ -110,22 +106,22 @@ export function OverviewCards({
 
       <MetricCard
         title={t('dashboard.securityScore')}
-        value={`${securityScore}/100`}
+        value={`${formatLocaleNumber(securityScore, { locale })}/${formatLocaleNumber(100, { locale })}`}
         subtitle={t('dashboard.accountStatus')}
-        Icon={ShieldCheckIcon}
-        iconClassName="bg-emerald-500/10 text-emerald-600 dark:text-emerald-400"
+        icon="shieldCheck"
+        iconClassName="bg-teal-500/10 text-teal-600 dark:text-teal-400"
         href="/security"
       />
 
       <MetricCard
         title={t('account.emailAddress')}
         value={user?.emailVerified ? t('account.emailVerified') : t('account.emailNotVerified')}
-        subtitle={user?.email || '-'}
-        Icon={user?.emailVerified ? CheckCircleIcon : MailIcon}
+        subtitle={user?.email || '—'}
+        icon={user?.emailVerified ? 'checkCircle' : 'mail'}
         iconClassName={
           user?.emailVerified
-            ? 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400'
-            : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+            ? 'bg-teal-500/10 text-teal-600 dark:text-teal-400'
+            : 'bg-[#FFC000]/15 text-amber-600 dark:text-[#FFC000]'
         }
         href="/account"
       />
@@ -134,11 +130,11 @@ export function OverviewCards({
         title={t('security.mfa')}
         value={user?.mfaEnabled ? t('common.enabled') : t('common.disabled')}
         subtitle={t('security.authenticatorApp')}
-        Icon={user?.mfaEnabled ? ShieldIcon : DangerCircleIcon}
+        icon={user?.mfaEnabled ? 'shield' : 'dangerCircle'}
         iconClassName={
           user?.mfaEnabled
             ? 'bg-primary/10 text-primary'
-            : 'bg-amber-500/10 text-amber-600 dark:text-amber-400'
+            : 'bg-[#FFC000]/15 text-amber-600 dark:text-[#FFC000]'
         }
         href="/security"
       />

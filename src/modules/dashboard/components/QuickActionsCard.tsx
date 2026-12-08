@@ -1,58 +1,56 @@
 'use client';
 
-import Link from 'next/link';
-import { useTranslation } from 'react-i18next';
+import { useTranslations } from 'next-intl';
+import { AppIcon, type SolarIconName } from '@/core/icons';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
-import {
-  BellIcon,
-  Chart2Icon,
-  LayersIcon,
-  SettingsIcon,
-  ShieldIcon,
-  UserIcon,
-  UserIdIcon,
-} from '@/core/icons';
 import { cn } from '@/core/utils/cn';
+import type { CanonicalPathname } from '@/i18n';
+import { Link } from '@/i18n/navigation';
 
 export function QuickActionsCard() {
-  const { t } = useTranslation();
+  const t = useTranslations();
 
-  const actions = [
+  const actions: Array<{
+    label: string;
+    href: CanonicalPathname;
+    icon: SolarIconName;
+    color: string;
+  }> = [
     {
       label: t('navigation.profile'),
       href: '/profile',
-      Icon: UserIcon,
+      icon: 'user',
       color: 'bg-primary/10 text-primary',
     },
     {
       label: t('navigation.security'),
       href: '/security',
-      Icon: ShieldIcon,
-      color: 'bg-emerald-500/10 text-emerald-600 dark:text-emerald-400',
+      icon: 'shield',
+      color: 'bg-teal-500/10 text-teal-600 dark:text-teal-400',
     },
     {
       label: t('navigation.account'),
       href: '/account',
-      Icon: UserIdIcon,
-      color: 'bg-sky-500/10 text-sky-600 dark:text-sky-400',
+      icon: 'userId',
+      color: 'bg-[#398BFE]/10 text-[#398BFE]',
     },
     {
       label: t('navigation.sessions'),
       href: '/sessions',
-      Icon: LayersIcon,
-      color: 'bg-amber-500/10 text-amber-600 dark:text-amber-400',
+      icon: 'layers',
+      color: 'bg-[#FFC000]/15 text-amber-600 dark:text-[#FFC000]',
     },
     {
       label: t('navigation.settings'),
       href: '/settings',
-      Icon: SettingsIcon,
+      icon: 'settings',
       color: 'bg-muted text-foreground',
     },
     {
       label: t('navigation.notifications'),
       href: '/notifications',
-      Icon: BellIcon,
+      icon: 'bell',
       color: 'bg-rose-500/10 text-rose-600 dark:text-rose-400',
     },
   ];
@@ -61,25 +59,25 @@ export function QuickActionsCard() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Chart2Icon className="h-4 w-4" aria-hidden />
+          <AppIcon name="chart" className="size-4" />
           {t('dashboard.quickActions')}
         </CardTitle>
         <CardDescription>{t('dashboard.quickActionsDescription')}</CardDescription>
       </CardHeader>
       <CardContent>
-        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
           {actions.map((action) => (
             <Button
               key={action.href}
               variant="outline"
               asChild
-              className="h-24 flex-col gap-2 justify-center"
+              className="h-24 flex-col justify-center gap-2"
             >
               <Link href={action.href}>
-                <div className={cn('p-2.5 rounded-xl', action.color)}>
-                  <action.Icon className="h-5 w-5" aria-hidden />
+                <div className={cn('rounded-xl p-2.5', action.color)}>
+                  <AppIcon name={action.icon} className="size-5" />
                 </div>
-                <span className="text-xs font-medium text-center">{action.label}</span>
+                <span className="text-center text-xs font-medium">{action.label}</span>
               </Link>
             </Button>
           ))}

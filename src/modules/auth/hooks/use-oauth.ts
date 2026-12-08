@@ -1,13 +1,17 @@
 'use client';
 
 import { useMutation, useQueryClient } from '@tanstack/react-query';
+import { useSession } from 'next-auth/react';
+import { useLocale } from 'next-intl';
+import { queryKeys } from '@/lib/query';
+import { useAuthStore } from '@/store';
 import { authApi } from '../api/auth.api';
-import { commitAuthenticatedSession } from '../actions/auth.actions';
 import { OAUTH_STATE_STORAGE_KEY } from '../constants/auth.constants';
+import { useAuthFlowStore } from '../store/auth-flow.store';
 import type { OAuthProvider } from '../types/auth.types';
 
 interface StoredOAuthState {
-  state: string;
+  state?: string;
   provider: OAuthProvider;
   callbackUrl: string;
 }
@@ -26,9 +30,19 @@ export function readAndClearStoredOAuthState(): StoredOAuthState | null {
 
 export function useOAuth() {
   const queryClient = useQueryClient();
+  const { update } = useSession();
+  const locale = useLocale();
 
   const beginOAuth = (provider: OAuthProvider, callbackUrl: string) => {
-    const authorizeUrl = authApi.createOAuthAuthorizeUrl(provider, callbackUrl);
+    try {
+      window.sessionStorage.setItem(
+        OAUTH_STATE_STORAGE_KEY,
+        JSON.stringify({ provider, callbackUrl })
+      );
+    } catch {
+      // Ignore storage access errors
+    }
+    const authorizeUrl = authApi.createOAuthAuthorizeUrl(provider, callbackUrl, locale);
     window.location.assign(authorizeUrl);
   };
 
@@ -38,8 +52,11 @@ export function useOAuth() {
       code: string;
       state?: string | null;
     }) => authApi.exchangeOAuthCode(params),
-    onSuccess: (result) => {
-      commitAuthenticatedSession(queryClient, result.tokens, result.user);
+    onSuccess: async (result) => {
+      useAuthStore.getState().setUser(result.user);
+      queryClient.setQueryData(queryKeys.auth.me(), result.user);
+      useAuthFlowStore.getState().resetAllFlows();
+      await update();
     },
   });
 

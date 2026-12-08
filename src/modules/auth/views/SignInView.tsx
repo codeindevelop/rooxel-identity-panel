@@ -1,29 +1,32 @@
 'use client';
 
 import * as React from 'react';
-import Link from 'next/link';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useRouter as useNextRouter, useSearchParams } from 'next/navigation';
 import { Controller, useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
-import { isApiError } from '@/lib/api';
-import { sanitizeCallbackUrl } from '@/lib/navigation/redirect';
-import { DangerIcon, KeyMinimalisticIcon, LockIcon, UserIdIcon } from '@/core/icons';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useLocale, useTranslations } from 'next-intl';
+import { AppIcon } from '@/core/icons';
+import { Alert, AlertDescription, AlertTitle } from '@/core/ui/alert';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent } from '@/core/ui/card';
 import { Checkbox } from '@/core/ui/checkbox';
 import { Input } from '@/core/ui/input';
 import { Label } from '@/core/ui/label';
 import { Separator } from '@/core/ui/separator';
+import { Link } from '@/i18n/navigation';
+import { resolveLocalizedCallbackUrl } from '@/lib/navigation/redirect';
+import { normalizeDigits } from '@/lib/persian-digits';
+import { isClientActionError } from '@/lib/server-api/action-result';
+import { toast } from '@/lib/toast';
+import { useConnectivity } from '@/providers';
 import { AUTH_POLICY } from '../constants/auth.constants';
 import { useOAuth } from '../hooks/use-oauth';
 import { useOtpLogin } from '../hooks/use-otp-login';
 import { usePasswordLogin } from '../hooks/use-password-login';
 import { useAuthFlowStore } from '../store/auth-flow.store';
 import {
-  otpLoginRequestSchema,
-  signInSchema,
+  createOtpLoginRequestSchema,
+  createSignInSchema,
   type OAuthProvider,
   type OtpLoginRequestFormData,
   type SignInFormData,
@@ -34,10 +37,17 @@ import { OtpVerificationStep } from '../components/OtpVerificationStep';
 import { PasswordField } from '../components/PasswordField';
 
 export function SignInView() {
-  const { t } = useTranslation();
-  const router = useRouter();
+  const t = useTranslations();
+  const locale = useLocale();
+  const router = useNextRouter();
   const searchParams = useSearchParams();
-  const callbackUrl = sanitizeCallbackUrl(searchParams?.get('callbackUrl'), '/dashboard');
+  const { apiConfigured, apiReachable } = useConnectivity();
+
+  const rawCallback = searchParams?.get('callbackUrl');
+  const safeCallbackUrl = React.useMemo(
+    () => resolveLocalizedCallbackUrl(rawCallback, locale, '/dashboard'),
+    [rawCallback, locale]
+  );
 
   const signInMode = useAuthFlowStore((s) => s.signInMode);
   const setSignInMode = useAuthFlowStore((s) => s.setSignInMode);
@@ -53,8 +63,17 @@ export function SignInView() {
   const { requestOtp, verifyOtp } = useOtpLogin();
   const { beginOAuth } = useOAuth();
 
+  const passwordSchema = React.useMemo(
+    () => createSignInSchema((key, values) => t(key, values)),
+    [t]
+  );
+  const otpSchema = React.useMemo(
+    () => createOtpLoginRequestSchema((key, values) => t(key, values)),
+    [t]
+  );
+
   const passwordForm = useForm<SignInFormData>({
-    resolver: zodResolver(signInSchema),
+    resolver: yupResolver(passwordSchema),
     defaultValues: {
       identifier: '',
       password: '',
@@ -63,21 +82,23 @@ export function SignInView() {
   });
 
   const otpRequestForm = useForm<OtpLoginRequestFormData>({
-    resolver: zodResolver(otpLoginRequestSchema),
+    resolver: yupResolver(otpSchema),
     defaultValues: {
       identifier: '',
     },
   });
 
   const resolveErrorMessage = (error: unknown, fallbackKey: string): string => {
-    if (isApiError(error)) {
+    if (isClientActionError(error)) {
+      if (error.isUnconfigured) return t('auth.apiUnconfiguredNotice');
+      if (error.isUnreachable) return t('auth.apiUnavailableNotice');
       if (error.status === 404 || error.status === 501) {
         return t('auth.otpLoginUnavailable');
       }
       if (error.isRateLimited) {
         setRetryAfterSeconds(error.retryAfterSeconds);
       }
-      return error.firstMessage;
+      return error.message;
     }
     if (error instanceof Error) {
       return error.message;
@@ -86,45 +107,52 @@ export function SignInView() {
   };
 
   const handlePasswordSubmit = async (data: SignInFormData) => {
+    if (!apiConfigured) return;
     setFormError(null);
     setRetryAfterSeconds(undefined);
     try {
-      await passwordLogin.mutateAsync(data);
+      await passwordLogin.mutateAsync({
+        ...data,
+        identifier: normalizeDigits(data.identifier),
+      });
       toast.success(t('auth.signIn'), { description: t('common.welcome') });
-      router.replace(callbackUrl);
+      router.replace(safeCallbackUrl);
+      router.refresh();
+      router.refresh();
     } catch (error) {
-      const msg = isApiError(error)
-        ? error.firstMessage
-        : error instanceof Error
-          ? error.message
-          : t('auth.invalidCredentials');
+      const msg = resolveErrorMessage(error, 'auth.invalidCredentials');
       setFormError(msg);
       toast.error(t('errors.error'), { description: msg });
     }
   };
 
   const handleOtpRequest = async (data: OtpLoginRequestFormData) => {
+    if (!apiConfigured) return;
     setFormError(null);
     setRetryAfterSeconds(undefined);
     try {
-      await requestOtp.mutateAsync(data);
+      await requestOtp.mutateAsync({
+        identifier: normalizeDigits(data.identifier),
+      });
       setOtpCode('');
       toast.success(t('auth.otpSentTitle'));
     } catch (error) {
-      const msg = resolveErrorMessage(error, 'auth.otpRequestFailed');
+      const msg = resolveErrorMessage(error, 'errors.serverError');
       setFormError(msg);
       toast.error(t('errors.error'), { description: msg });
     }
   };
 
   const handleOtpVerify = async () => {
-    if (!otpChallengeIdentifier || otpCode.length !== AUTH_POLICY.otpLength) return;
+    if (!apiConfigured || !otpChallengeIdentifier || otpCode.length !== AUTH_POLICY.otpLength) {
+      return;
+    }
     setFormError(null);
     setRetryAfterSeconds(undefined);
     try {
       await verifyOtp.mutateAsync({ identifier: otpChallengeIdentifier, code: otpCode });
       toast.success(t('auth.signIn'), { description: t('common.welcome') });
-      router.replace(callbackUrl);
+      router.replace(safeCallbackUrl);
     } catch (error) {
       const msg = resolveErrorMessage(error, 'auth.verificationFailed');
       setFormError(msg);
@@ -133,7 +161,7 @@ export function SignInView() {
   };
 
   const handleResendOtp = async () => {
-    if (!otpChallengeIdentifier) return;
+    if (!apiConfigured || !otpChallengeIdentifier) return;
     setFormError(null);
     setRetryAfterSeconds(undefined);
     try {
@@ -147,11 +175,12 @@ export function SignInView() {
   };
 
   const handleOAuth = (provider: OAuthProvider) => {
-    beginOAuth(provider, callbackUrl);
+    if (!apiConfigured) return;
+    beginOAuth(provider, safeCallbackUrl);
   };
 
   const isBusy =
-    passwordLogin.isPending || requestOtp.isPending || verifyOtp.isPending;
+    !apiConfigured || passwordLogin.isPending || requestOtp.isPending || verifyOtp.isPending;
 
   return (
     <div className="w-full">
@@ -159,6 +188,20 @@ export function SignInView() {
         title={t('auth.signIn')}
         description={t('auth.signInDescription')}
       />
+
+      {!apiConfigured ? (
+        <Alert data-tone="warning" className="mb-4">
+          <AppIcon name="shieldWarning" className="size-4" />
+          <AlertTitle>{t('connectivity.apiUnconfiguredTitle')}</AlertTitle>
+          <AlertDescription>{t('auth.apiUnconfiguredNotice')}</AlertDescription>
+        </Alert>
+      ) : !apiReachable ? (
+        <Alert data-tone="warning" className="mb-4">
+          <AppIcon name="cloudOff" className="size-4" />
+          <AlertTitle>{t('connectivity.apiUnavailableTitle')}</AlertTitle>
+          <AlertDescription>{t('auth.apiUnavailableNotice')}</AlertDescription>
+        </Alert>
+      ) : null}
 
       <Card>
         <CardContent className="space-y-5 pt-6">
@@ -177,7 +220,7 @@ export function SignInView() {
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              <LockIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              <AppIcon name="lock" className="size-3.5" />
               <span>{t('auth.passwordLoginTab')}</span>
             </button>
             <button
@@ -194,19 +237,16 @@ export function SignInView() {
                   : 'text-muted-foreground hover:text-foreground'
               }`}
             >
-              <KeyMinimalisticIcon className="h-3.5 w-3.5" aria-hidden="true" />
+              <AppIcon name="key" className="size-3.5" />
               <span>{t('auth.loginWithOtp')}</span>
             </button>
           </div>
 
           {formError && !(signInMode === 'otp' && otpChallengeIdentifier) ? (
-            <div
-              role="alert"
-              className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive"
-            >
-              <DangerIcon className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
-              <span>{formError}</span>
-            </div>
+            <Alert data-tone="error" role="alert">
+              <AppIcon name="dangerCircle" className="size-4" />
+              <AlertDescription>{formError}</AlertDescription>
+            </Alert>
           ) : null}
 
           {signInMode === 'password' ? (
@@ -220,12 +260,8 @@ export function SignInView() {
                   id="signin-identifier"
                   type="text"
                   placeholder={t('auth.enterIdentifier')}
-                  error={
-                    passwordForm.formState.errors.identifier?.message
-                      ? t(passwordForm.formState.errors.identifier.message)
-                      : undefined
-                  }
-                  icon={<UserIdIcon className="h-4 w-4" />}
+                  error={passwordForm.formState.errors.identifier?.message}
+                  icon={<AppIcon name="userId" className="size-4" />}
                   {...passwordForm.register('identifier')}
                   disabled={isBusy}
                   autoComplete="username"
@@ -237,11 +273,7 @@ export function SignInView() {
                 id="signin-password"
                 label={t('auth.password')}
                 placeholder={t('auth.enterPassword')}
-                error={
-                  passwordForm.formState.errors.password?.message
-                    ? t(passwordForm.formState.errors.password.message)
-                    : undefined
-                }
+                error={passwordForm.formState.errors.password?.message}
                 disabled={isBusy}
                 autoComplete="current-password"
                 rightLabelSlot={
@@ -276,6 +308,7 @@ export function SignInView() {
                 type="submit"
                 className="w-full"
                 size="lg"
+                disabled={isBusy}
                 loading={passwordLogin.isPending}
               >
                 {t('auth.signIn')}
@@ -299,6 +332,7 @@ export function SignInView() {
               errorMessage={formError}
               retryAfterSeconds={retryAfterSeconds}
               submitLabel={t('auth.verifyAndSignIn')}
+              disabled={!apiConfigured}
             />
           ) : (
             <form
@@ -311,12 +345,8 @@ export function SignInView() {
                   id="otp-identifier"
                   type="text"
                   placeholder={t('auth.enterIdentifier')}
-                  error={
-                    otpRequestForm.formState.errors.identifier?.message
-                      ? t(otpRequestForm.formState.errors.identifier.message)
-                      : undefined
-                  }
-                  icon={<UserIdIcon className="h-4 w-4" />}
+                  error={otpRequestForm.formState.errors.identifier?.message}
+                  icon={<AppIcon name="userId" className="size-4" />}
                   {...otpRequestForm.register('identifier')}
                   disabled={isBusy}
                   autoComplete="username"
@@ -329,6 +359,7 @@ export function SignInView() {
                 type="submit"
                 className="w-full"
                 size="lg"
+                disabled={isBusy}
                 loading={requestOtp.isPending}
               >
                 {t('auth.sendOneTimeCode')}

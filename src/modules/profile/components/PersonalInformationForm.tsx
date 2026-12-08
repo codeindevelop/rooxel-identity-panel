@@ -1,12 +1,12 @@
 'use client';
 
 import type { FieldErrors, UseFormRegister } from 'react-hook-form';
-import { useTranslation } from 'react-i18next';
+import { useTranslations } from 'next-intl';
+import { AppIcon } from '@/core/icons';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
 import { Input } from '@/core/ui/input';
 import { Label } from '@/core/ui/label';
 import { Textarea } from '@/core/ui/textarea';
-import { LinkIcon, MapPinIcon, UserIcon } from '@/core/icons';
 import type { ProfileFormData } from '../types/profile.types';
 
 interface PersonalInformationFormProps {
@@ -22,13 +22,13 @@ export function PersonalInformationForm({
   username,
   disabled,
 }: PersonalInformationFormProps) {
-  const { t } = useTranslation();
+  const t = useTranslations();
 
   return (
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <UserIcon className="h-5 w-5" aria-hidden />
+          <AppIcon name="user" className="h-5 w-5" />
           {t('profile.personalInfo')}
         </CardTitle>
         <CardDescription>{t('profile.personalInfoDescription')}</CardDescription>
@@ -40,7 +40,7 @@ export function PersonalInformationForm({
             <Input
               id="profile-displayName"
               placeholder={t('profile.enterDisplayName')}
-              error={errors.displayName?.message ? t(errors.displayName.message) : undefined}
+              error={errors.displayName?.message}
               {...register('displayName')}
               disabled={disabled}
             />
@@ -63,7 +63,7 @@ export function PersonalInformationForm({
             <Input
               id="profile-firstName"
               placeholder={t('profile.enterFirstName')}
-              error={errors.firstName?.message ? t(errors.firstName.message) : undefined}
+              error={errors.firstName?.message}
               {...register('firstName')}
               disabled={disabled}
             />
@@ -73,7 +73,7 @@ export function PersonalInformationForm({
             <Input
               id="profile-middleName"
               placeholder={t('profile.enterMiddleName')}
-              error={errors.middleName?.message ? t(errors.middleName.message) : undefined}
+              error={errors.middleName?.message}
               {...register('middleName')}
               disabled={disabled}
             />
@@ -83,7 +83,7 @@ export function PersonalInformationForm({
             <Input
               id="profile-lastName"
               placeholder={t('profile.enterLastName')}
-              error={errors.lastName?.message ? t(errors.lastName.message) : undefined}
+              error={errors.lastName?.message}
               {...register('lastName')}
               disabled={disabled}
             />
@@ -96,7 +96,7 @@ export function PersonalInformationForm({
             <Input
               id="profile-company"
               placeholder={t('profile.enterCompany')}
-              error={errors.company?.message ? t(errors.company.message) : undefined}
+              error={errors.company?.message}
               {...register('company')}
               disabled={disabled}
             />
@@ -106,7 +106,7 @@ export function PersonalInformationForm({
             <Input
               id="profile-jobTitle"
               placeholder={t('profile.enterJobTitle')}
-              error={errors.jobTitle?.message ? t(errors.jobTitle.message) : undefined}
+              error={errors.jobTitle?.message}
               {...register('jobTitle')}
               disabled={disabled}
             />
@@ -118,7 +118,7 @@ export function PersonalInformationForm({
           <Textarea
             id="profile-bio"
             placeholder={t('profile.enterBio')}
-            error={errors.bio?.message ? t(errors.bio.message) : undefined}
+            error={errors.bio?.message}
             hint={t('profile.bioDescription')}
             {...register('bio')}
             disabled={disabled}
@@ -133,8 +133,8 @@ export function PersonalInformationForm({
               id="profile-website"
               type="url"
               placeholder="https://example.com"
-              error={errors.website?.message ? t(errors.website.message) : undefined}
-              icon={<LinkIcon className="h-4 w-4" aria-hidden />}
+              error={errors.website?.message}
+              icon={<AppIcon name="link" className="h-4 w-4" />}
               {...register('website')}
               disabled={disabled}
             />
@@ -144,8 +144,8 @@ export function PersonalInformationForm({
             <Input
               id="profile-location"
               placeholder={t('profile.enterLocation')}
-              error={errors.location?.message ? t(errors.location.message) : undefined}
-              icon={<MapPinIcon className="h-4 w-4" aria-hidden />}
+              error={errors.location?.message}
+              icon={<AppIcon name="mapPin" className="h-4 w-4" />}
               {...register('location')}
               disabled={disabled}
             />

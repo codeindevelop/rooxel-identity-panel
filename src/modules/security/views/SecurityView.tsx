@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
+import { motion } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/core/ui/tabs';
 import {
   SessionListCard,
@@ -17,7 +18,7 @@ import { TrustedDevicesCard } from '../components/TrustedDevicesCard';
 import type { SecurityTab } from '../types/security.types';
 
 export function SecurityView() {
-  const { t } = useTranslation();
+  const t = useTranslations();
   const [activeTab, setActiveTab] = React.useState<SecurityTab>('password');
   const sessionsQuery = useSessions();
   const revokeSession = useRevokeSession();
@@ -32,10 +33,15 @@ export function SecurityView() {
   };
 
   return (
-    <div className="space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2 }}
+      className="space-y-6"
+    >
       <div>
         <h1 className="text-3xl font-bold tracking-tight">{t('navigation.security')}</h1>
-        <p className="text-muted-foreground mt-1">{t('security.securitySettingsDescription')}</p>
+        <p className="mt-1 text-muted-foreground">{t('security.securitySettingsDescription')}</p>
       </div>
 
       <Tabs
@@ -86,6 +92,6 @@ export function SecurityView() {
           <SecurityEventsCard />
         </TabsContent>
       </Tabs>
-    </div>
+    </motion.div>
   );
 }

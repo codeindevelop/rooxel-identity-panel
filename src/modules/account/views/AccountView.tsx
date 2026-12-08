@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
+import { motion } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/core/ui/tabs';
 import { DangerZoneCard } from '../components/DangerZoneCard';
 import { EmailManagementCard } from '../components/EmailManagementCard';
@@ -9,14 +10,19 @@ import { UsernameManagementCard } from '../components/UsernameManagementCard';
 import type { AccountTab } from '../types/account.types';
 
 export function AccountView() {
-  const { t } = useTranslation();
+  const t = useTranslations();
   const [activeTab, setActiveTab] = React.useState<AccountTab>('email');
 
   return (
-    <div className="space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2 }}
+      className="space-y-6"
+    >
       <div>
         <h1 className="text-3xl font-bold tracking-tight">{t('navigation.account')}</h1>
-        <p className="text-muted-foreground mt-1">{t('account.accountSettingsDescription')}</p>
+        <p className="mt-1 text-muted-foreground">{t('account.accountSettingsDescription')}</p>
       </div>
 
       <Tabs
@@ -42,6 +48,6 @@ export function AccountView() {
           <DangerZoneCard />
         </TabsContent>
       </Tabs>
-    </div>
+    </motion.div>
   );
 }

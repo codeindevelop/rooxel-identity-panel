@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
+import { motion } from 'motion/react';
+import { useTranslations } from 'next-intl';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/core/ui/tabs';
 import { AppearanceSettingsCard } from '../components/AppearanceSettingsCard';
 import { LocalizationSettingsCard } from '../components/LocalizationSettingsCard';
@@ -9,14 +10,19 @@ import { PreferencesNoticeCard } from '../components/PreferencesNoticeCard';
 import type { SettingsTab } from '../types/settings.types';
 
 export function SettingsView() {
-  const { t } = useTranslation();
+  const t = useTranslations();
   const [activeTab, setActiveTab] = React.useState<SettingsTab>('appearance');
 
   return (
-    <div className="space-y-6">
+    <motion.div
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ duration: 0.2 }}
+      className="space-y-6"
+    >
       <div>
         <h1 className="text-3xl font-bold tracking-tight">{t('navigation.settings')}</h1>
-        <p className="text-muted-foreground mt-1">{t('settings.settingsDescription')}</p>
+        <p className="mt-1 text-muted-foreground">{t('settings.settingsDescription')}</p>
       </div>
 
       <Tabs
@@ -47,6 +53,6 @@ export function SettingsView() {
           <PreferencesNoticeCard kind="privacy" />
         </TabsContent>
       </Tabs>
-    </div>
+    </motion.div>
   );
 }

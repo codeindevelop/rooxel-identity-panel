@@ -2,10 +2,10 @@
 
 import * as React from 'react';
 import Image from 'next/image';
-import { useForm } from 'react-hook-form';
-import { zodResolver } from '@hookform/resolvers/zod';
-import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
+import { yupResolver } from '@hookform/resolvers/yup';
+import { useTranslations } from 'next-intl';
+import { useForm, type Resolver } from 'react-hook-form';
+import { AppIcon } from '@/core/icons';
 import {
   AlertDialog,
   AlertDialogAction,
@@ -22,13 +22,17 @@ import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
 import { Input } from '@/core/ui/input';
 import { Label } from '@/core/ui/label';
-import { CheckIcon, CopyIcon, KeyIcon, ShieldCheckIcon, ShieldIcon } from '@/core/icons';
+import { normalizeDigits } from '@/lib/persian-digits';
+import { toast } from '@/lib/toast';
 import { useAuthStore } from '@/store';
 import { useMfaActions } from '../hooks/use-security';
-import { mfaSetupCodeSchema, type MfaSetupCodeFormData } from '../types/security.types';
+import {
+  createMfaSetupCodeSchema,
+  type MfaSetupCodeFormData,
+} from '../types/security.types';
 
 export function MfaManagementCard() {
-  const { t } = useTranslation();
+  const t = useTranslations();
   const mfaEnabled = useAuthStore((state) => Boolean(state.user?.mfaEnabled));
   const { setupMutation, verifyMutation, disableMutation } = useMfaActions();
   const [setupData, setSetupData] = React.useState<{
@@ -38,8 +42,13 @@ export function MfaManagementCard() {
   } | null>(null);
   const [showBackupDialog, setShowBackupDialog] = React.useState(false);
 
+  const schema = React.useMemo(
+    () => createMfaSetupCodeSchema((key, values) => t(key, values)),
+    [t]
+  );
+
   const form = useForm<MfaSetupCodeFormData>({
-    resolver: zodResolver(mfaSetupCodeSchema),
+    resolver: yupResolver(schema) as unknown as Resolver<MfaSetupCodeFormData>,
     defaultValues: { code: '' },
   });
 
@@ -57,7 +66,7 @@ export function MfaManagementCard() {
   };
 
   const handleVerify = (data: MfaSetupCodeFormData) => {
-    verifyMutation.mutate(data.code, {
+    verifyMutation.mutate(normalizeDigits(data.code), {
       onSuccess: (res) => {
         if (res.backupCodes?.length) {
           setSetupData((prev) =>
@@ -78,21 +87,21 @@ export function MfaManagementCard() {
         <Card className="border-emerald-500/40">
           <CardHeader>
             <CardTitle className="flex items-center gap-2 text-emerald-600 dark:text-emerald-400">
-              <ShieldCheckIcon className="h-5 w-5" aria-hidden />
+              <AppIcon name="shieldCheck" className="h-5 w-5" />
               {t('security.mfaEnabled')}
             </CardTitle>
             <CardDescription>{t('security.mfaEnabledDescription')}</CardDescription>
           </CardHeader>
-          <CardContent className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
+          <CardContent className="flex flex-col items-start justify-between gap-4 sm:flex-row sm:items-center">
             <Badge variant="secondary" className="gap-1.5">
-              <CheckIcon className="h-3.5 w-3.5" aria-hidden />
+              <AppIcon name="check" className="h-3.5 w-3.5" />
               {t('security.authenticatorApp')}
             </Badge>
 
             <div className="flex flex-wrap items-center gap-2">
               {setupData?.backupCodes?.length ? (
                 <Button type="button" variant="outline" onClick={() => setShowBackupDialog(true)}>
-                  <KeyIcon className="me-2 h-4 w-4" aria-hidden />
+                  <AppIcon name="key" className="me-2 h-4 w-4" />
                   {t('security.viewBackupCodes')}
                 </Button>
               ) : null}
@@ -100,7 +109,7 @@ export function MfaManagementCard() {
               <AlertDialog>
                 <AlertDialogTrigger asChild>
                   <Button type="button" variant="destructive">
-                    <ShieldIcon className="me-2 h-4 w-4" aria-hidden />
+                    <AppIcon name="shield" className="me-2 h-4 w-4" />
                     {t('security.disableMfa')}
                   </Button>
                 </AlertDialogTrigger>
@@ -135,7 +144,7 @@ export function MfaManagementCard() {
               {(setupData?.backupCodes ?? []).map((code) => (
                 <div
                   key={code}
-                  className="font-mono text-sm bg-muted p-2 rounded text-center break-all"
+                  className="break-all rounded bg-muted p-2 text-center font-mono text-sm"
                 >
                   {code}
                 </div>
@@ -147,7 +156,7 @@ export function MfaManagementCard() {
                 variant="outline"
                 onClick={() => handleCopy((setupData?.backupCodes ?? []).join('\n'))}
               >
-                <CopyIcon className="me-2 h-4 w-4" aria-hidden />
+                <AppIcon name="copy" className="me-2 h-4 w-4" />
                 {t('common.copyAll')}
               </Button>
               <AlertDialogCancel>{t('common.done')}</AlertDialogCancel>
@@ -162,7 +171,7 @@ export function MfaManagementCard() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <ShieldIcon className="h-5 w-5" aria-hidden />
+          <AppIcon name="shield" className="h-5 w-5" />
           {t('security.enableMfa')}
         </CardTitle>
         <CardDescription>{t('security.enableMfaDescription')}</CardDescription>
@@ -175,14 +184,14 @@ export function MfaManagementCard() {
             loading={setupMutation.isPending}
             className="w-full sm:w-auto"
           >
-            <ShieldIcon className="me-2 h-4 w-4" aria-hidden />
+            <AppIcon name="shield" className="me-2 h-4 w-4" />
             {t('security.setupAuthenticatorApp')}
           </Button>
         ) : (
           <div className="space-y-6">
-            <div className="text-center space-y-3">
+            <div className="space-y-3 text-center">
               <p className="text-sm text-muted-foreground">{t('security.scanQrCode')}</p>
-              <div className="inline-block p-4 bg-white rounded-lg border">
+              <div className="inline-block rounded-lg border bg-white p-4">
                 <Image
                   src={setupData.qrCodeUrl}
                   alt={t('security.scanQrCode')}
@@ -195,10 +204,10 @@ export function MfaManagementCard() {
               <p className="text-xs text-muted-foreground">{t('security.enterCodeFromApp')}</p>
             </div>
 
-            <div className="bg-muted p-4 rounded-lg space-y-2">
-              <p className="font-medium text-sm">{t('security.manualEntryKey')}</p>
+            <div className="space-y-2 rounded-lg bg-muted p-4">
+              <p className="text-sm font-medium">{t('security.manualEntryKey')}</p>
               <div className="flex items-center gap-2">
-                <code className="font-mono text-sm bg-background px-2.5 py-1.5 rounded flex-1 break-all">
+                <code className="flex-1 break-all rounded bg-background px-2.5 py-1.5 font-mono text-sm">
                   {setupData.secret}
                 </code>
                 <Button
@@ -208,7 +217,7 @@ export function MfaManagementCard() {
                   onClick={() => handleCopy(setupData.secret)}
                   aria-label={t('common.copy')}
                 >
-                  <CopyIcon className="h-4 w-4" aria-hidden />
+                  <AppIcon name="copy" className="h-4 w-4" />
                 </Button>
               </div>
             </div>
@@ -222,15 +231,11 @@ export function MfaManagementCard() {
                   inputMode="numeric"
                   placeholder="000000"
                   maxLength={6}
-                  error={
-                    form.formState.errors.code?.message
-                      ? t(form.formState.errors.code.message)
-                      : undefined
-                  }
+                  error={form.formState.errors.code?.message}
                   {...form.register('code')}
                   disabled={verifyMutation.isPending}
                   autoComplete="one-time-code"
-                  className="text-center text-2xl tracking-widest font-mono"
+                  className="text-center font-mono text-2xl tracking-widest"
                 />
               </div>
               <div className="flex flex-wrap gap-2">

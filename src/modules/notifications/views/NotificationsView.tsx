@@ -1,19 +1,24 @@
 'use client';
 
-import { useTranslation } from 'react-i18next';
+import { useTranslations } from 'next-intl';
 import { NotificationsListCard } from '../components/NotificationsListCard';
+import { NotificationStack } from '../components/NotificationStack';
 import { useNotificationsCenter } from '../hooks/use-notifications';
 
 export function NotificationsView() {
-  const { t } = useTranslation();
+  const t = useTranslations();
   const center = useNotificationsCenter();
 
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">{t('navigation.notifications')}</h1>
-        <p className="text-muted-foreground mt-1">{t('notifications.description')}</p>
+        <h1 className="font-heading text-3xl font-bold tracking-tight">
+          {t('navigation.notifications')}
+        </h1>
+        <p className="mt-1 text-muted-foreground">{t('notifications.description')}</p>
       </div>
+
+      <NotificationStack />
 
       <NotificationsListCard
         notifications={center.notifications}

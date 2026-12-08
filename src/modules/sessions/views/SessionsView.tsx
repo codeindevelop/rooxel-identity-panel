@@ -1,13 +1,18 @@
 'use client';
 
 import * as React from 'react';
-import { useTranslation } from 'react-i18next';
+import { useTranslations } from 'next-intl';
 import { SessionListCard } from '../components/SessionListCard';
 import { useRevokeAllSessions, useRevokeSession, useSessions } from '../hooks/use-sessions';
+import type { SessionItem } from '../types/sessions.types';
 
-export function SessionsView() {
-  const { t } = useTranslation();
-  const sessionsQuery = useSessions();
+interface SessionsViewProps {
+  initialSessions?: SessionItem[];
+}
+
+export function SessionsView({ initialSessions }: SessionsViewProps) {
+  const t = useTranslations();
+  const sessionsQuery = useSessions(initialSessions);
   const revokeSession = useRevokeSession();
   const revokeAll = useRevokeAllSessions();
   const [revokingId, setRevokingId] = React.useState<string | null>(null);
@@ -22,8 +27,10 @@ export function SessionsView() {
   return (
     <div className="space-y-6">
       <div>
-        <h1 className="text-3xl font-bold tracking-tight">{t('navigation.sessions')}</h1>
-        <p className="text-muted-foreground mt-1">{t('security.activeSessionsDescription')}</p>
+        <h1 className="font-heading text-3xl font-bold tracking-tight">
+          {t('navigation.sessions')}
+        </h1>
+        <p className="mt-1 text-muted-foreground">{t('security.activeSessionsDescription')}</p>
       </div>
 
       <SessionListCard
@@ -31,7 +38,7 @@ export function SessionsView() {
         isLoading={sessionsQuery.isLoading}
         isError={sessionsQuery.isError}
         error={sessionsQuery.error}
-        onRetry={() => sessionsQuery.refetch()}
+        onRetry={() => void sessionsQuery.refetch()}
         onRevokeSession={handleRevoke}
         onRevokeAll={() => revokeAll.mutate()}
         revokingSessionId={revokingId}

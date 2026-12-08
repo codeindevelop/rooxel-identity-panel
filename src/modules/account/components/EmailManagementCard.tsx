@@ -1,18 +1,18 @@
 'use client';
 
-import { useTranslation } from 'react-i18next';
+import { useTranslations } from 'next-intl';
+import { AppIcon } from '@/core/icons';
 import { Badge } from '@/core/ui/badge';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
 import { Input } from '@/core/ui/input';
 import { Label } from '@/core/ui/label';
 import { Separator } from '@/core/ui/separator';
-import { CheckIcon, DangerIcon, InfoCircleIcon, MailIcon } from '@/core/icons';
 import { useAuthStore } from '@/store';
 import { useAccountVerificationEmail } from '../hooks/use-account';
 
 export function EmailManagementCard() {
-  const { t } = useTranslation();
+  const t = useTranslations();
   const user = useAuthStore((state) => state.user);
   const resendEmail = useAccountVerificationEmail();
 
@@ -20,7 +20,7 @@ export function EmailManagementCard() {
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <MailIcon className="h-5 w-5" aria-hidden />
+          <AppIcon name="mail" className="h-5 w-5" />
           {t('account.emailAddress')}
         </CardTitle>
         <CardDescription>{t('account.emailDescription')}</CardDescription>
@@ -36,14 +36,14 @@ export function EmailManagementCard() {
             className="bg-muted"
           />
           {user?.emailVerified ? (
-            <Badge variant="secondary" className="gap-1 inline-flex mt-2">
-              <CheckIcon className="h-3 w-3" aria-hidden />
+            <Badge variant="secondary" className="mt-2 inline-flex gap-1">
+              <AppIcon name="check" className="h-3 w-3" />
               {t('account.emailVerified')}
             </Badge>
           ) : (
-            <div className="flex flex-wrap items-center gap-2 mt-2">
+            <div className="mt-2 flex flex-wrap items-center gap-2">
               <Badge variant="outline" className="gap-1">
-                <DangerIcon className="h-3 w-3" aria-hidden />
+                <AppIcon name="danger" className="h-3 w-3" />
                 {t('account.emailNotVerified')}
               </Badge>
               <Button
@@ -61,8 +61,8 @@ export function EmailManagementCard() {
 
         <Separator />
 
-        <div className="rounded-lg border border-dashed bg-muted/40 p-4 flex items-start gap-3">
-          <InfoCircleIcon className="h-5 w-5 text-muted-foreground mt-0.5 shrink-0" aria-hidden />
+        <div className="flex items-start gap-3 rounded-lg border border-dashed bg-muted/40 p-4">
+          <AppIcon name="info" className="mt-0.5 h-5 w-5 shrink-0 text-muted-foreground" />
           <div className="space-y-1 text-sm">
             <p className="font-medium">{t('account.changeEmail')}</p>
             <p className="text-muted-foreground">{t('account.backendPendingNotice')}</p>

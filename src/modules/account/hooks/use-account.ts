@@ -1,13 +1,13 @@
 'use client';
 
 import { useMutation } from '@tanstack/react-query';
-import { useTranslation } from 'react-i18next';
-import { toast } from 'sonner';
-import { isApiError } from '@/lib/api';
+import { useTranslations } from 'next-intl';
+import { isClientActionError } from '@/lib/server-api/action-result';
+import { toast } from '@/lib/toast';
 import { accountApi } from '../api/account.api';
 
 export function useAccountVerificationEmail() {
-  const { t } = useTranslation();
+  const t = useTranslations();
 
   return useMutation({
     mutationFn: () => accountApi.resendVerificationEmail(),
@@ -16,7 +16,7 @@ export function useAccountVerificationEmail() {
     },
     onError: (error) => {
       toast.error(t('toast.error'), {
-        description: isApiError(error) ? error.firstMessage : t('errors.unknownError'),
+        description: isClientActionError(error) ? error.message : t('errors.unknownError'),
       });
     },
   });
