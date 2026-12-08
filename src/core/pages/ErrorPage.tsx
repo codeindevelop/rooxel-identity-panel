@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Link } from 'react-router';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/core/ui/button';
 import {
@@ -141,11 +141,11 @@ export function ErrorPage({ statusCode, onRetry }: ErrorPageProps) {
 
           {meta.signInPrimary ? (
             <Button asChild size="lg">
-              <Link to="/signin">{t('auth.signIn')}</Link>
+              <Link href="/signin">{t('auth.signIn')}</Link>
             </Button>
           ) : (
             <Button asChild size="lg">
-              <Link to={isAuthenticated ? '/dashboard' : '/signin'}>
+              <Link href={isAuthenticated ? '/dashboard' : '/signin'}>
                 <HomeIcon className="me-2 h-4 w-4" aria-hidden />
                 {isAuthenticated ? t('errors.backToDashboard') : t('errors.backToSignIn')}
               </Link>

@@ -64,5 +64,5 @@ export function registerAllRoutes(): void {
 }
 
 export { routeRegistry };
-export { ProtectedRoute, PublicOnlyRoute } from './guards';
+export { ProtectedRoute, PublicOnlyRoute, SessionLoadingScreen } from './guards';
 export type { RouteConfig, RouteGroup, NavigationItem, RouteRegistry } from './types';

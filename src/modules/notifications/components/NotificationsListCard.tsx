@@ -1,7 +1,7 @@
 'use client';
 
 import { formatDistanceToNow } from 'date-fns';
-import { Link } from 'react-router';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/core/ui/badge';
 import { Button } from '@/core/ui/button';
@@ -134,7 +134,7 @@ export function NotificationsListCard({
                       <span>{formatDistanceToNow(item.timestamp, { addSuffix: true })}</span>
                       {item.action?.href && (
                         <Link
-                          to={item.action.href}
+                          href={item.action.href}
                           className="text-primary hover:underline font-medium"
                         >
                           {item.action.label}

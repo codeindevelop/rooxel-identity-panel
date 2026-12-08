@@ -1,15 +1,16 @@
 'use client';
 
 import * as React from 'react';
-import { Navigate, useLocation } from 'react-router';
+import { usePathname, useRouter } from 'next/navigation';
 import { RefreshIcon } from '@/core/icons';
+import { sanitizeCallbackUrl } from '@/lib/navigation/redirect';
 import { useAuthSession } from '@/modules/auth';
 
 interface GuardProps {
   children: React.ReactNode;
 }
 
-function SessionLoadingScreen() {
+export function SessionLoadingScreen() {
   return (
     <div
       className="flex min-h-screen items-center justify-center bg-background"
@@ -24,14 +25,18 @@ function SessionLoadingScreen() {
 
 export function ProtectedRoute({ children }: GuardProps) {
   const { isAuthenticated, isResolvingSession } = useAuthSession();
-  const location = useLocation();
+  const pathname = usePathname();
+  const router = useRouter();
 
-  if (isResolvingSession) {
+  React.useEffect(() => {
+    if (!isResolvingSession && !isAuthenticated) {
+      const callbackUrl = sanitizeCallbackUrl(pathname, '/dashboard');
+      router.replace(`/signin?callbackUrl=${encodeURIComponent(callbackUrl)}`);
+    }
+  }, [isResolvingSession, isAuthenticated, pathname, router]);
+
+  if (isResolvingSession || !isAuthenticated) {
     return <SessionLoadingScreen />;
-  }
-
-  if (!isAuthenticated) {
-    return <Navigate to="/signin" replace state={{ from: location.pathname }} />;
   }
 
   return <>{children}</>;
@@ -39,13 +44,16 @@ export function ProtectedRoute({ children }: GuardProps) {
 
 export function PublicOnlyRoute({ children }: GuardProps) {
   const { isAuthenticated, isResolvingSession } = useAuthSession();
+  const router = useRouter();
 
-  if (isResolvingSession) {
+  React.useEffect(() => {
+    if (!isResolvingSession && isAuthenticated) {
+      router.replace('/dashboard');
+    }
+  }, [isResolvingSession, isAuthenticated, router]);
+
+  if (isResolvingSession || isAuthenticated) {
     return <SessionLoadingScreen />;
-  }
-
-  if (isAuthenticated) {
-    return <Navigate to="/dashboard" replace />;
   }
 
   return <>{children}</>;

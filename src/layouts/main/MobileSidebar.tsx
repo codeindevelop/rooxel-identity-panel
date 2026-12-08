@@ -1,6 +1,7 @@
 'use client';
 
-import { NavLink } from 'react-router';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/core/ui/badge';
 import { Button } from '@/core/ui/button';
@@ -26,6 +27,7 @@ interface MobileSidebarProps {
 
 export function MobileSidebar({ open, onOpenChange, groups }: MobileSidebarProps) {
   const { t, i18n } = useTranslation();
+  const pathname = usePathname() || '';
   const user = useAuthStore((state) => state.user);
   const theme = useUIStore((state) => state.theme);
   const setTheme = useUIStore((state) => state.setTheme);
@@ -57,27 +59,28 @@ export function MobileSidebar({ open, onOpenChange, groups }: MobileSidebarProps
                   const Icon = route.icon ?? HomeIcon;
                   const badgeCount =
                     route.meta?.badgeCountKey === 'notifications' ? unreadCount : 0;
+                  const isActive =
+                    pathname === route.path || pathname.startsWith(`${route.path}/`);
 
                   return (
-                    <NavLink
+                    <Link
                       key={route.id}
-                      to={route.path}
+                      href={route.path}
                       onClick={() => onOpenChange(false)}
-                      className={({ isActive }) =>
-                        cn(
-                          'flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                          isActive
-                            ? 'bg-primary text-primary-foreground'
-                            : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-                        )
-                      }
+                      aria-current={isActive ? 'page' : undefined}
+                      className={cn(
+                        'flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                        isActive
+                          ? 'bg-primary text-primary-foreground'
+                          : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+                      )}
                     >
                       <span className="flex items-center gap-2.5">
                         <Icon className="h-4 w-4" aria-hidden />
                         <span>{t(route.label ?? route.id)}</span>
                       </span>
                       {badgeCount > 0 && <Badge variant="secondary">{badgeCount}</Badge>}
-                    </NavLink>
+                    </Link>
                   );
                 })}
               </div>

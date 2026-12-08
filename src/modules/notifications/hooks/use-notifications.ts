@@ -1,3 +1,5 @@
+'use client';
+
 import * as React from 'react';
 import { selectUnreadCount, useNotificationStore } from '@/store';
 import type { NotificationFilter } from '../types/notifications.types';

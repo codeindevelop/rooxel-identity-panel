@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Link } from 'react-router';
+import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
@@ -56,7 +56,7 @@ export function ForgotPasswordView() {
           </CardHeader>
           <CardContent className="space-y-3">
             <Button variant="outline" className="w-full" asChild>
-              <Link to="/signin">
+              <Link href="/signin">
                 <ArrowLeftIcon className="me-2 h-4 w-4 rtl:rotate-180" />
                 {t('auth.backToSignIn')}
               </Link>
@@ -108,7 +108,7 @@ export function ForgotPasswordView() {
           </form>
 
           <div className="text-center">
-            <Link to="/signin" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+            <Link href="/signin" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
               <ArrowLeftIcon className="h-3.5 w-3.5 rtl:rotate-180" />
               <span>{t('auth.backToSignIn')}</span>
             </Link>

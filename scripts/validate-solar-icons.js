@@ -62,7 +62,7 @@ function report(file, type, message) {
 
 function walk(dir, out = []) {
   for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
-    if (['node_modules', 'dist', 'coverage'].includes(entry.name)) continue;
+    if (['node_modules', '.next', 'out', 'dist', 'coverage'].includes(entry.name)) continue;
     const full = path.join(dir, entry.name);
     if (entry.isDirectory()) walk(full, out);
     else if (/\.(ts|tsx)$/.test(entry.name)) out.push(full);

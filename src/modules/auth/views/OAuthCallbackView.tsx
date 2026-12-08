@@ -1,10 +1,12 @@
 'use client';
 
 import * as React from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { isApiError } from '@/lib/api';
+import { sanitizeCallbackUrl } from '@/lib/navigation/redirect';
 import { ArrowLeftIcon, CheckCircleIcon, DangerIcon, RefreshIcon } from '@/core/icons';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
@@ -14,17 +16,17 @@ import { AuthBrandHeader } from '../components/AuthBrandHeader';
 
 export function OAuthCallbackView() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
+  const router = useRouter();
+  const searchParams = useSearchParams();
   const { completeOAuthMutation } = useOAuth();
 
   const [storedOAuth] = React.useState(() => readAndClearStoredOAuthState());
 
-  const providerError = searchParams.get('error');
-  const providerErrorDescription = searchParams.get('error_description');
-  const code = searchParams.get('code');
-  const returnedState = searchParams.get('state');
-  const providerParam = searchParams.get('provider') as OAuthProvider | null;
+  const providerError = searchParams?.get('error') ?? null;
+  const providerErrorDescription = searchParams?.get('error_description') ?? null;
+  const code = searchParams?.get('code') ?? null;
+  const returnedState = searchParams?.get('state') ?? null;
+  const providerParam = (searchParams?.get('provider') ?? null) as OAuthProvider | null;
 
   const validationError = React.useMemo(() => {
     if (providerError) {
@@ -52,7 +54,7 @@ export function OAuthCallbackView() {
     if (validationError || !code || processedRef.current) return;
     processedRef.current = true;
 
-    const targetUrl = storedOAuth?.callbackUrl || '/dashboard';
+    const targetUrl = sanitizeCallbackUrl(storedOAuth?.callbackUrl, '/dashboard');
 
     completeOAuthMutation
       .mutateAsync({
@@ -63,7 +65,7 @@ export function OAuthCallbackView() {
       .then(() => {
         setAsyncStatus({ state: 'success', message: '' });
         toast.success(t('auth.signIn'), { description: t('common.welcome') });
-        navigate(targetUrl, { replace: true });
+        router.replace(targetUrl);
       })
       .catch((error) => {
         const msg = isApiError(error)
@@ -82,7 +84,7 @@ export function OAuthCallbackView() {
     returnedState,
     storedOAuth,
     completeOAuthMutation,
-    navigate,
+    router,
     t,
   ]);
 
@@ -126,7 +128,7 @@ export function OAuthCallbackView() {
         {status === 'error' ? (
           <CardContent className="space-y-3">
             <Button asChild className="w-full">
-              <Link to="/signin">
+              <Link href="/signin">
                 <ArrowLeftIcon className="me-2 h-4 w-4 rtl:rotate-180" />
                 <span>{t('auth.backToSignIn')}</span>
               </Link>

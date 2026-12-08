@@ -1,20 +1,25 @@
 'use client';
 
 import * as React from 'react';
-import { Outlet, useLocation, useNavigate } from 'react-router';
+import { usePathname, useRouter } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
-import { routeRegistry } from '@/routes/registry';
+import { registerAllRoutes, routeRegistry } from '@/routes';
 import { MainHeader } from './MainHeader';
 import { MobileSidebar } from './MobileSidebar';
 import { PrimarySidebar } from './PrimarySidebar';
 import { SecondarySidebar } from './SecondarySidebar';
 
-export function MainLayout() {
+interface MainLayoutProps {
+  children: React.ReactNode;
+}
+
+export function MainLayout({ children }: MainLayoutProps) {
   const { t } = useTranslation();
-  const location = useLocation();
-  const navigate = useNavigate();
+  const pathname = usePathname() || '/dashboard';
+  const router = useRouter();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
+  registerAllRoutes();
   const groups = routeRegistry.getGroupedNavigation();
 
   const matchedGroup = React.useMemo(() => {
@@ -22,12 +27,11 @@ export function MainLayout() {
       groups.find((group) =>
         group.routes.some(
           (route) =>
-            location.pathname === route.path ||
-            location.pathname.startsWith(`${route.path}/`)
+            pathname === route.path || pathname.startsWith(`${route.path}/`)
         )
       ) ?? groups[0]
     );
-  }, [groups, location.pathname]);
+  }, [groups, pathname]);
 
   const [manualSelection, setManualSelection] = React.useState<{
     pathname: string;
@@ -35,7 +39,7 @@ export function MainLayout() {
   } | null>(null);
 
   const selectedGroupId =
-    manualSelection?.pathname === location.pathname
+    manualSelection?.pathname === pathname
       ? manualSelection.groupId
       : (matchedGroup?.id ?? 'overview');
 
@@ -43,9 +47,7 @@ export function MainLayout() {
     groups.find((group) => group.id === selectedGroupId) ?? matchedGroup ?? groups[0];
 
   const matchedRoute = activeGroup?.routes.find(
-    (route) =>
-      location.pathname === route.path ||
-      location.pathname.startsWith(`${route.path}/`)
+    (route) => pathname === route.path || pathname.startsWith(`${route.path}/`)
   );
 
   const pageTitle = matchedRoute?.label
@@ -56,13 +58,15 @@ export function MainLayout() {
 
   const handleSelectGroup = (groupId: string) => {
     const targetGroup = groups.find((g) => g.id === groupId);
-    const firstRoute = targetGroup?.routes.find((r) => r.meta?.hideInNav !== true) ?? targetGroup?.routes[0];
+    const firstRoute =
+      targetGroup?.routes.find((r) => r.meta?.hideInNav !== true) ??
+      targetGroup?.routes[0];
     setManualSelection({
-      pathname: firstRoute?.path ?? location.pathname,
+      pathname: firstRoute?.path ?? pathname,
       groupId,
     });
-    if (firstRoute && location.pathname !== firstRoute.path) {
-      navigate(firstRoute.path);
+    if (firstRoute && pathname !== firstRoute.path) {
+      router.push(firstRoute.path);
     }
   };
 
@@ -88,9 +92,7 @@ export function MainLayout() {
           onOpenMobileMenu={() => setMobileMenuOpen(true)}
         />
         <main className="flex-1 overflow-y-auto p-4 sm:p-6">
-          <div className="mx-auto max-w-6xl">
-            <Outlet />
-          </div>
+          <div className="mx-auto max-w-6xl">{children}</div>
         </main>
       </div>
     </div>

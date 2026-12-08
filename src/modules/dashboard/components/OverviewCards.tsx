@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Link } from 'react-router';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent } from '@/core/ui/card';
@@ -73,7 +73,7 @@ function MetricCard({
         </div>
         {href && (
           <Button variant="ghost" size="sm" asChild className="mt-4 w-full justify-between px-2">
-            <Link to={href}>
+            <Link href={href}>
               <span>{t('dashboard.viewAll')}</span>
               <ArrowRightIcon className="h-3.5 w-3.5 rtl:rotate-180" aria-hidden />
             </Link>

@@ -1,13 +1,9 @@
-'use client';
-
 import type { RouteConfig, RouteGroup } from '@/routes/types';
 import { UserIdIcon } from '@/core/icons';
-import { AccountView } from '../views/AccountView';
 
 export const accountRoutes: RouteConfig[] = [
   {
     path: '/account',
-    element: <AccountView />,
     id: 'account.index',
     label: 'navigation.account',
     icon: UserIdIcon,

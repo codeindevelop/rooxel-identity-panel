@@ -1,12 +1,14 @@
 'use client';
 
 import * as React from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Controller, useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { isApiError } from '@/lib/api';
+import { sanitizeCallbackUrl } from '@/lib/navigation/redirect';
 import {
   ArrowLeftIcon,
   ArrowRightIcon,
@@ -42,9 +44,9 @@ import { RegistrationStepper } from '../components/RegistrationStepper';
 
 export function SignUpView() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const callbackUrl = searchParams.get('callbackUrl') || '/dashboard';
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = sanitizeCallbackUrl(searchParams?.get('callbackUrl'), '/dashboard');
 
   const signUpStep = useAuthFlowStore((s) => s.signUpStep);
   const setSignUpStep = useAuthFlowStore((s) => s.setSignUpStep);
@@ -117,7 +119,7 @@ export function SignUpView() {
         }
         toast.success(t('auth.registrationSuccess'), { description: t('common.welcome') });
         resetSignUpFlow();
-        navigate(callbackUrl, { replace: true });
+        router.replace(callbackUrl);
       } else {
         toast.success(t('auth.registrationSuccess'), {
           description: t('auth.verificationEmailSent'),
@@ -141,7 +143,7 @@ export function SignUpView() {
       await verifyOtpMutation.mutateAsync({ token: otpCode });
       toast.success(t('auth.emailVerified'));
       resetSignUpFlow();
-      navigate('/signin', { replace: true });
+      router.replace('/signin');
     } catch (error) {
       if (isApiError(error) && error.isRateLimited) {
         setRetryAfterSeconds(error.retryAfterSeconds);
@@ -307,7 +309,7 @@ export function SignUpView() {
                         <span className="text-sm font-normal leading-snug text-muted-foreground">
                           {t('auth.iAgreeTo')}{' '}
                           <Link
-                            to="/terms"
+                            href="/terms"
                             className="text-primary hover:underline"
                             target="_blank"
                             rel="noopener noreferrer"
@@ -316,7 +318,7 @@ export function SignUpView() {
                           </Link>{' '}
                           {t('auth.and')}{' '}
                           <Link
-                            to="/privacy"
+                            href="/privacy"
                             className="text-primary hover:underline"
                             target="_blank"
                             rel="noopener noreferrer"
@@ -446,7 +448,7 @@ export function SignUpView() {
 
           <p className="text-center text-sm text-muted-foreground">
             {t('auth.alreadyHaveAccount')}{' '}
-            <Link to="/signin" className="font-medium text-primary hover:underline">
+            <Link href="/signin" className="font-medium text-primary hover:underline">
               {t('auth.signIn')}
             </Link>
           </p>

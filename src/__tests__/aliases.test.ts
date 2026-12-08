@@ -1,22 +1,19 @@
 import { describe, expect, it } from 'vitest';
 
-import { aliases } from '../../vite.config';
-import tsconfigApp from '../../tsconfig.app.json';
+import { aliases } from '../../vitest.config';
 import tsconfigRoot from '../../tsconfig.json';
 
 /**
- * Guards the alias contract between the bundler and the type-checker.
+ * Guards the alias contract between Vitest and TypeScript / Next.js.
  *
- * Vite/Vitest resolve modules through `vite.config.ts` while `tsc` resolves
- * them through `tsconfig*.json` `paths`. If the two lists disagree the build
- * can succeed while type-checking resolves a different file (or fails with a
- * confusing "cannot find module"). This test fails the moment they drift.
+ * Vitest resolves modules through `vitest.config.ts` while Next.js and `tsc`
+ * resolve them through `tsconfig.json` `paths`. This test fails immediately
+ * if the two lists drift.
  */
 
 type PathsMap = Record<string, string[]>;
 type CompilerOptions = { paths?: PathsMap; baseUrl?: string };
 
-const appCompilerOptions = tsconfigApp.compilerOptions as CompilerOptions;
 const rootCompilerOptions = tsconfigRoot.compilerOptions as CompilerOptions;
 
 /** All aliases live under `<project>/src`, so the project root is derivable. */
@@ -38,24 +35,19 @@ const expectedPaths = (): PathsMap =>
   );
 
 describe('path aliases', () => {
-  it('declares every bundler alias in tsconfig.app.json', () => {
-    const paths = appCompilerOptions.paths ?? {};
+  it('declares every test alias in tsconfig.json', () => {
+    const paths = rootCompilerOptions.paths ?? {};
     for (const alias of Object.keys(aliases)) {
       const key = asTsconfigKey(alias);
-      expect(paths[key], `missing tsconfig.app.json paths entry "${key}"`).toBeDefined();
+      expect(paths[key], `missing tsconfig.json paths entry "${key}"`).toBeDefined();
     }
   });
 
-  it('keeps tsconfig.app.json paths in sync with the vite aliases', () => {
-    expect(appCompilerOptions.paths).toEqual(expectedPaths());
-  });
-
-  it('keeps the root tsconfig paths in sync with the vite aliases', () => {
+  it('keeps tsconfig.json paths in sync with vitest aliases', () => {
     expect(rootCompilerOptions.paths).toEqual(expectedPaths());
   });
 
   it('never declares a deprecated baseUrl', () => {
-    expect(appCompilerOptions.baseUrl).toBeUndefined();
     expect(rootCompilerOptions.baseUrl).toBeUndefined();
   });
 

@@ -1,7 +1,4 @@
-'use client';
-
-import { ErrorPage, type SupportedHttpErrorCode } from '@/core/pages/ErrorPage';
-import { ComingSoon } from '@/core/pages/ComingSoon';
+import type { SupportedHttpErrorCode } from '@/core/pages/ErrorPage';
 import type { RouteConfig } from './types';
 
 const HTTP_ERROR_CODES: SupportedHttpErrorCode[] = [
@@ -19,7 +16,6 @@ const HTTP_ERROR_CODES: SupportedHttpErrorCode[] = [
 export const coreRoutes: RouteConfig[] = [
   ...HTTP_ERROR_CODES.map((code) => ({
     path: `/${code}`,
-    element: <ErrorPage statusCode={code} />,
     id: `core.${code}`,
     layout: 'default' as const,
     meta: {
@@ -29,7 +25,6 @@ export const coreRoutes: RouteConfig[] = [
   })),
   {
     path: '/activity',
-    element: <ComingSoon titleKey="navigation.activity" />,
     id: 'core.activity',
     layout: 'main',
     requiresAuth: true,
@@ -40,7 +35,6 @@ export const coreRoutes: RouteConfig[] = [
   },
   {
     path: '/devices',
-    element: <ComingSoon titleKey="navigation.devices" />,
     id: 'core.devices',
     layout: 'main',
     requiresAuth: true,
@@ -51,7 +45,6 @@ export const coreRoutes: RouteConfig[] = [
   },
   {
     path: '/api-keys',
-    element: <ComingSoon titleKey="navigation.apiKeys" />,
     id: 'core.api-keys',
     layout: 'main',
     requiresAuth: true,
@@ -62,22 +55,11 @@ export const coreRoutes: RouteConfig[] = [
   },
   {
     path: '/team',
-    element: <ComingSoon titleKey="navigation.team" />,
     id: 'core.team',
     layout: 'main',
     requiresAuth: true,
     meta: {
       title: 'navigation.team',
-      hideInNav: true,
-    },
-  },
-  {
-    path: '*',
-    element: <ErrorPage statusCode={404} />,
-    id: 'core.catch-all',
-    layout: 'default',
-    meta: {
-      title: 'errors.http.404.title',
       hideInNav: true,
     },
   },

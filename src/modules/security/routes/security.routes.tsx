@@ -1,13 +1,9 @@
-'use client';
-
 import type { RouteConfig, RouteGroup } from '@/routes/types';
 import { ShieldIcon } from '@/core/icons';
-import { SecurityView } from '../views/SecurityView';
 
 export const securityRoutes: RouteConfig[] = [
   {
     path: '/security',
-    element: <SecurityView />,
     id: 'security.index',
     label: 'navigation.security',
     icon: ShieldIcon,

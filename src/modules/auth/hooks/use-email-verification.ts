@@ -1,3 +1,5 @@
+'use client';
+
 import { useMutation } from '@tanstack/react-query';
 import { authApi } from '../api/auth.api';
 import { AUTH_POLICY } from '../constants/auth.constants';

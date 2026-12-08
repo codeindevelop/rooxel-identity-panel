@@ -1,6 +1,7 @@
 'use client';
 
 import * as React from 'react';
+import Image from 'next/image';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
@@ -182,7 +183,14 @@ export function MfaManagementCard() {
             <div className="text-center space-y-3">
               <p className="text-sm text-muted-foreground">{t('security.scanQrCode')}</p>
               <div className="inline-block p-4 bg-white rounded-lg border">
-                <img src={setupData.qrCodeUrl} alt={t('security.scanQrCode')} className="w-56 h-56" />
+                <Image
+                  src={setupData.qrCodeUrl}
+                  alt={t('security.scanQrCode')}
+                  width={224}
+                  height={224}
+                  referrerPolicy="no-referrer"
+                  className="h-56 w-56"
+                />
               </div>
               <p className="text-xs text-muted-foreground">{t('security.enterCodeFromApp')}</p>
             </div>

@@ -2,7 +2,6 @@ import * as React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
 import i18n from '@/i18n';
@@ -15,6 +14,30 @@ import { useAuthFlowStore } from '../store/auth-flow.store';
 import { OAuthCallbackView } from '../views/OAuthCallbackView';
 import { SignInView } from '../views/SignInView';
 import { SignUpView } from '../views/SignUpView';
+
+const navState = {
+  pathname: '/',
+  searchParams: new URLSearchParams(),
+};
+
+const mockRouter = {
+  push: vi.fn((url: string) => {
+    navState.pathname = url.split('?')[0] || '/';
+  }),
+  replace: vi.fn((url: string) => {
+    navState.pathname = url.split('?')[0] || '/';
+  }),
+  back: vi.fn(),
+  forward: vi.fn(),
+  refresh: vi.fn(),
+  prefetch: vi.fn(),
+};
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => mockRouter,
+  usePathname: () => navState.pathname,
+  useSearchParams: () => navState.searchParams,
+}));
 
 const mockUser: CurrentUser = {
   id: 'usr-1',
@@ -50,7 +73,14 @@ const mockUser: CurrentUser = {
   github: null,
 };
 
-function renderWithProviders(ui: React.ReactElement, initialEntries: string[] = ['/']) {
+function setTestUrl(url: string) {
+  const [path, query = ''] = url.split('?');
+  navState.pathname = path || '/';
+  navState.searchParams = new URLSearchParams(query);
+}
+
+function renderWithProviders(ui: React.ReactElement, initialUrl = '/') {
+  setTestUrl(initialUrl);
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
@@ -62,9 +92,7 @@ function renderWithProviders(ui: React.ReactElement, initialEntries: string[] = 
     queryClient,
     ...render(
       <QueryClientProvider client={queryClient}>
-        <I18nextProvider i18n={i18n}>
-          <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
-        </I18nextProvider>
+        <I18nextProvider i18n={i18n}>{ui}</I18nextProvider>
       </QueryClientProvider>
     ),
   };
@@ -85,6 +113,9 @@ describe('authentication views and hooks', () => {
     useAuthStore.getState().clearSession();
     useAuthFlowStore.getState().resetAllFlows();
     window.sessionStorage.clear();
+    mockRouter.push.mockClear();
+    mockRouter.replace.mockClear();
+    setTestUrl('/');
     vi.restoreAllMocks();
   });
 
@@ -101,13 +132,7 @@ describe('authentication views and hooks', () => {
       user: mockUser,
     });
 
-    renderWithProviders(
-      <Routes>
-        <Route path="/signin" element={<SignInView />} />
-        <Route path="/dashboard" element={<div>Dashboard Landing</div>} />
-      </Routes>,
-      ['/signin']
-    );
+    renderWithProviders(<SignInView />, '/signin');
 
     const identifierInput = screen.getByLabelText(/email, phone number, or username/i);
     const passwordInput = screen.getByLabelText(/^password$/i) as HTMLInputElement;
@@ -128,7 +153,9 @@ describe('authentication views and hooks', () => {
       });
     });
 
-    expect(await screen.findByText('Dashboard Landing')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(mockRouter.replace).toHaveBeenCalledWith('/dashboard');
+    });
     expect(useAuthStore.getState().isAuthenticated).toBe(true);
   });
 
@@ -142,12 +169,7 @@ describe('authentication views and hooks', () => {
       })
     );
 
-    renderWithProviders(
-      <Routes>
-        <Route path="/signin" element={<SignInView />} />
-      </Routes>,
-      ['/signin']
-    );
+    renderWithProviders(<SignInView />, '/signin');
 
     await user.click(screen.getByRole('tab', { name: /login with one-time code/i }));
     await user.type(
@@ -168,12 +190,7 @@ describe('authentication views and hooks', () => {
       requiresVerification: true,
     });
 
-    renderWithProviders(
-      <Routes>
-        <Route path="/signup" element={<SignUpView />} />
-      </Routes>,
-      ['/signup']
-    );
+    renderWithProviders(<SignUpView />, '/signup');
 
     await user.type(screen.getByLabelText(/first name/i), 'Ada');
     await user.type(screen.getByLabelText(/last name/i), 'Lovelace');
@@ -218,16 +235,15 @@ describe('authentication views and hooks', () => {
       JSON.stringify({ state: 'expected-state', provider: 'google', callbackUrl: '/profile' })
     );
 
-    renderWithProviders(
-      <Routes>
-        <Route path="/auth/oauth/callback" element={<OAuthCallbackView />} />
-      </Routes>,
-      ['/auth/oauth/callback?code=auth-code&state=wrong-state&provider=google']
+    const firstRender = renderWithProviders(
+      <OAuthCallbackView />,
+      '/auth/oauth/callback?code=auth-code&state=wrong-state&provider=google'
     );
 
     expect(
       await screen.findByText(/invalid oauth state parameter/i)
     ).toBeInTheDocument();
+    firstRender.unmount();
 
     window.sessionStorage.setItem(
       OAUTH_STATE_STORAGE_KEY,
@@ -245,11 +261,8 @@ describe('authentication views and hooks', () => {
     });
 
     renderWithProviders(
-      <Routes>
-        <Route path="/auth/oauth/callback" element={<OAuthCallbackView />} />
-        <Route path="/profile" element={<div>Profile After OAuth</div>} />
-      </Routes>,
-      ['/auth/oauth/callback?code=oauth-code-123&state=good-state&provider=github']
+      <OAuthCallbackView />,
+      '/auth/oauth/callback?code=oauth-code-123&state=good-state&provider=github'
     );
 
     await waitFor(() => {
@@ -259,7 +272,10 @@ describe('authentication views and hooks', () => {
         state: 'good-state',
       });
     });
-    expect(await screen.findByText('Profile After OAuth')).toBeInTheDocument();
+
+    await waitFor(() => {
+      expect(mockRouter.replace).toHaveBeenCalledWith('/profile');
+    });
   });
 
   it('clears authenticated state and navigates to /signin on logout', async () => {
@@ -269,20 +285,16 @@ describe('authentication views and hooks', () => {
       .setSession({ accessToken: 'acc-1', refreshToken: 'ref-1' }, mockUser);
     const signOutSpy = vi.spyOn(authApi, 'signOut').mockResolvedValue();
 
-    renderWithProviders(
-      <Routes>
-        <Route path="/app" element={<LogoutProbe />} />
-        <Route path="/signin" element={<div>Signed Out Screen</div>} />
-      </Routes>,
-      ['/app']
-    );
+    renderWithProviders(<LogoutProbe />, '/dashboard');
 
     await user.click(screen.getByRole('button', { name: /trigger logout/i }));
 
     await waitFor(() => {
       expect(signOutSpy).toHaveBeenCalledWith('ref-1');
     });
-    expect(await screen.findByText('Signed Out Screen')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(mockRouter.replace).toHaveBeenCalledWith('/signin');
+    });
     expect(useAuthStore.getState().isAuthenticated).toBe(false);
     expect(useAuthStore.getState().user).toBeNull();
   });

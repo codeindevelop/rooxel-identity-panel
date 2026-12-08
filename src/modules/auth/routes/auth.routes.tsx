@@ -1,18 +1,8 @@
-'use client';
-
 import type { RouteConfig, RouteGroup } from '@/routes/types';
-import { ForgotPasswordView } from '../views/ForgotPasswordView';
-import { MFASetupView } from '../views/MFASetupView';
-import { OAuthCallbackView } from '../views/OAuthCallbackView';
-import { ResetPasswordView } from '../views/ResetPasswordView';
-import { SignInView } from '../views/SignInView';
-import { SignUpView } from '../views/SignUpView';
-import { VerifyEmailView } from '../views/VerifyEmailView';
 
 export const authRoutes: RouteConfig[] = [
   {
     path: '/signin',
-    element: <SignInView />,
     id: 'auth.signin',
     label: 'auth.signIn',
     layout: 'auth',
@@ -24,7 +14,6 @@ export const authRoutes: RouteConfig[] = [
   },
   {
     path: '/signup',
-    element: <SignUpView />,
     id: 'auth.signup',
     label: 'auth.signUp',
     layout: 'auth',
@@ -36,7 +25,6 @@ export const authRoutes: RouteConfig[] = [
   },
   {
     path: '/forgot-password',
-    element: <ForgotPasswordView />,
     id: 'auth.forgot-password',
     label: 'auth.forgotPassword',
     layout: 'auth',
@@ -48,7 +36,6 @@ export const authRoutes: RouteConfig[] = [
   },
   {
     path: '/reset-password',
-    element: <ResetPasswordView />,
     id: 'auth.reset-password',
     label: 'auth.resetPassword',
     layout: 'auth',
@@ -60,7 +47,6 @@ export const authRoutes: RouteConfig[] = [
   },
   {
     path: '/verify-email',
-    element: <VerifyEmailView />,
     id: 'auth.verify-email',
     label: 'auth.verifyEmail',
     layout: 'auth',
@@ -71,7 +57,6 @@ export const authRoutes: RouteConfig[] = [
   },
   {
     path: '/auth/oauth/callback',
-    element: <OAuthCallbackView />,
     id: 'auth.oauth-callback',
     label: 'auth.oauthCallbackTitle',
     layout: 'auth',
@@ -82,7 +67,6 @@ export const authRoutes: RouteConfig[] = [
   },
   {
     path: '/mfa-setup',
-    element: <MFASetupView />,
     id: 'auth.mfa-setup',
     label: 'auth.setupMfa',
     layout: 'auth',

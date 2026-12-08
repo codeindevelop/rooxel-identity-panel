@@ -2,7 +2,6 @@ import * as React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { render, screen, waitFor } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
-import { MemoryRouter, Route, Routes } from 'react-router';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { I18nextProvider } from 'react-i18next';
 import i18n from '@/i18n';
@@ -13,6 +12,62 @@ import { registerAllRoutes } from '@/routes';
 import { ProtectedRoute, PublicOnlyRoute } from '@/routes/guards';
 import { authApi } from '@/modules/auth/api/auth.api';
 import { useAuthStore, type CurrentUser } from '@/store';
+
+const navState = {
+  pathname: '/dashboard',
+  listeners: new Set<() => void>(),
+};
+
+function setPath(nextPath: string) {
+  navState.pathname = nextPath.split('?')[0] || '/';
+  navState.listeners.forEach((listener) => listener());
+}
+
+const mockRouter = {
+  push: vi.fn((url: string) => setPath(url)),
+  replace: vi.fn((url: string) => setPath(url)),
+  back: vi.fn(),
+  forward: vi.fn(),
+  refresh: vi.fn(),
+  prefetch: vi.fn(),
+};
+
+vi.mock('next/navigation', () => ({
+  useRouter: () => mockRouter,
+  usePathname: () => {
+    const [pathname, setPathname] = React.useState(navState.pathname);
+    React.useEffect(() => {
+      const sync = () => setPathname(navState.pathname);
+      navState.listeners.add(sync);
+      return () => {
+        navState.listeners.delete(sync);
+      };
+    }, []);
+    return pathname;
+  },
+  useSearchParams: () => new URLSearchParams(),
+}));
+
+vi.mock('next/link', () => ({
+  default: ({
+    href,
+    onClick,
+    children,
+    ...rest
+  }: React.AnchorHTMLAttributes<HTMLAnchorElement> & { href: string }) => (
+    <a
+      href={href}
+      onClick={(e) => {
+        e.preventDefault();
+        onClick?.(e);
+        mockRouter.push(href);
+      }}
+      {...rest}
+    >
+      {children}
+    </a>
+  ),
+}));
 
 const mockUser: CurrentUser = {
   id: 'usr-nav-1',
@@ -48,7 +103,8 @@ const mockUser: CurrentUser = {
   github: null,
 };
 
-function renderWithRouter(ui: React.ReactElement, initialEntries: string[]) {
+function renderWithNextProviders(ui: React.ReactElement, initialPath = '/dashboard') {
+  setPath(initialPath);
   const queryClient = new QueryClient({
     defaultOptions: {
       queries: { retry: false },
@@ -59,9 +115,7 @@ function renderWithRouter(ui: React.ReactElement, initialEntries: string[]) {
   return render(
     <QueryClientProvider client={queryClient}>
       <I18nextProvider i18n={i18n}>
-        <TooltipProvider>
-          <MemoryRouter initialEntries={initialEntries}>{ui}</MemoryRouter>
-        </TooltipProvider>
+        <TooltipProvider>{ui}</TooltipProvider>
       </I18nextProvider>
     </QueryClientProvider>
   );
@@ -72,10 +126,12 @@ describe('routing guards, error pages, and two-layer sidebar', () => {
     registerAllRoutes();
     await i18n.changeLanguage('en');
     useAuthStore.getState().clearSession();
+    mockRouter.push.mockClear();
+    mockRouter.replace.mockClear();
     vi.restoreAllMocks();
   });
 
-  it('shows a non-flashing loading spinner while resolving session and redirects unauthenticated users to /signin', async () => {
+  it('shows a non-flashing loading spinner while resolving session and allows access once resolved', async () => {
     let resolveSession: (value: CurrentUser) => void;
     vi.spyOn(authApi, 'getMe').mockImplementation(
       () =>
@@ -90,19 +146,11 @@ describe('routing guards, error pages, and two-layer sidebar', () => {
       user: null,
     });
 
-    renderWithRouter(
-      <Routes>
-        <Route
-          path="/dashboard"
-          element={
-            <ProtectedRoute>
-              <div>Private Dashboard Content</div>
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/signin" element={<div>Sign In Page</div>} />
-      </Routes>,
-      ['/dashboard']
+    renderWithNextProviders(
+      <ProtectedRoute>
+        <div>Private Dashboard Content</div>
+      </ProtectedRoute>,
+      '/dashboard'
     );
 
     expect(screen.getByRole('status')).toBeInTheDocument();
@@ -112,49 +160,40 @@ describe('routing guards, error pages, and two-layer sidebar', () => {
     expect(await screen.findByText('Private Dashboard Content')).toBeInTheDocument();
   });
 
-  it('redirects unauthenticated guests to /signin and authenticated users away from guest-only routes', () => {
-    renderWithRouter(
-      <Routes>
-        <Route
-          path="/profile"
-          element={
-            <ProtectedRoute>
-              <div>Protected Profile</div>
-            </ProtectedRoute>
-          }
-        />
-        <Route path="/signin" element={<div>Sign In Route</div>} />
-      </Routes>,
-      ['/profile']
+  it('redirects unauthenticated guests to /signin?callbackUrl= and authenticated users away from guest-only routes', async () => {
+    const unauthRender = renderWithNextProviders(
+      <ProtectedRoute>
+        <div>Protected Profile</div>
+      </ProtectedRoute>,
+      '/profile'
     );
-    expect(screen.getByText('Sign In Route')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(mockRouter.replace).toHaveBeenCalledWith('/signin?callbackUrl=%2Fprofile');
+    });
+    expect(screen.queryByText('Protected Profile')).not.toBeInTheDocument();
+    unauthRender.unmount();
 
     useAuthStore
       .getState()
       .setSession({ accessToken: 'acc-1', refreshToken: 'ref-1' }, mockUser);
 
-    renderWithRouter(
-      <Routes>
-        <Route
-          path="/signin"
-          element={
-            <PublicOnlyRoute>
-              <div>Guest Only Sign In</div>
-            </PublicOnlyRoute>
-          }
-        />
-        <Route path="/dashboard" element={<div>Authenticated Dashboard</div>} />
-      </Routes>,
-      ['/signin']
+    renderWithNextProviders(
+      <PublicOnlyRoute>
+        <div>Guest Only Sign In</div>
+      </PublicOnlyRoute>,
+      '/signin'
     );
-    expect(screen.getByText('Authenticated Dashboard')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(mockRouter.replace).toHaveBeenCalledWith('/dashboard');
+    });
+    expect(screen.queryByText('Guest Only Sign In')).not.toBeInTheDocument();
   });
 
   it('renders localized HTTP error pages for 400, 401, 403, 404, 408, 429, 500, 502, and 503', () => {
     const codes: SupportedHttpErrorCode[] = [400, 401, 403, 404, 408, 429, 500, 502, 503];
 
     for (const code of codes) {
-      const { unmount } = renderWithRouter(<ErrorPage statusCode={code} />, [`/${code}`]);
+      const { unmount } = renderWithNextProviders(<ErrorPage statusCode={code} />, `/${code}`);
       expect(screen.getByText(String(code))).toBeInTheDocument();
       expect(
         screen.getByRole('heading', { name: i18n.t(`errors.http.${code}.title`) })
@@ -169,31 +208,26 @@ describe('routing guards, error pages, and two-layer sidebar', () => {
       .getState()
       .setSession({ accessToken: 'acc-1', refreshToken: 'ref-1' }, mockUser);
 
-    renderWithRouter(
-      <Routes>
-        <Route element={<MainLayout />}>
-          <Route path="/dashboard" element={<div>Dashboard Body</div>} />
-          <Route path="/profile" element={<div>Profile Body</div>} />
-          <Route path="/account" element={<div>Account Body</div>} />
-          <Route path="/security" element={<div>Security Body</div>} />
-          <Route path="/sessions" element={<div>Sessions Body</div>} />
-          <Route path="/settings" element={<div>Settings Body</div>} />
-        </Route>
-      </Routes>,
-      ['/dashboard']
+    renderWithNextProviders(
+      <MainLayout>
+        <div data-testid="layout-slot">Panel Slot</div>
+      </MainLayout>,
+      '/dashboard'
     );
 
-    expect(screen.getByText('Dashboard Body')).toBeInTheDocument();
+    expect(screen.getByTestId('layout-slot')).toBeInTheDocument();
 
     const securityGroupBtn = screen.getByRole('button', { name: 'Security' });
     await user.click(securityGroupBtn);
 
     await waitFor(() => {
-      expect(screen.getByText('Security Body')).toBeInTheDocument();
+      expect(mockRouter.push).toHaveBeenCalledWith('/security');
     });
     expect(screen.getByRole('link', { name: /sessions/i })).toBeInTheDocument();
 
     await user.click(screen.getByRole('link', { name: /sessions/i }));
-    expect(await screen.findByText('Sessions Body')).toBeInTheDocument();
+    await waitFor(() => {
+      expect(mockRouter.push).toHaveBeenCalledWith('/sessions');
+    });
   });
 });

@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Link } from 'react-router';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Avatar, AvatarFallback, AvatarImage } from '@/core/ui/avatar';
 import { Button } from '@/core/ui/button';
@@ -76,7 +76,7 @@ export function PrimarySidebar({
     >
       <div className="flex flex-col items-center gap-4 w-full">
         <Link
-          to="/dashboard"
+          href="/dashboard"
           aria-label={t('navigation.dashboard')}
           className="flex h-10 w-10 items-center justify-center rounded-xl bg-primary text-primary-foreground font-bold text-sm tracking-tight shadow-sm hover:opacity-90 transition-opacity"
         >
@@ -210,13 +210,13 @@ export function PrimarySidebar({
             </DropdownMenuLabel>
             <DropdownMenuSeparator />
             <DropdownMenuItem asChild>
-              <Link to="/profile">
+              <Link href="/profile">
                 <UserIcon className="me-2 h-4 w-4" aria-hidden />
                 <span>{t('navigation.profile')}</span>
               </Link>
             </DropdownMenuItem>
             <DropdownMenuItem asChild>
-              <Link to="/settings">
+              <Link href="/settings">
                 <SettingsIcon className="me-2 h-4 w-4" aria-hidden />
                 <span>{t('navigation.settings')}</span>
               </Link>

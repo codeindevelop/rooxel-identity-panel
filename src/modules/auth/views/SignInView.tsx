@@ -1,12 +1,14 @@
 'use client';
 
 import * as React from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Controller, useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { isApiError } from '@/lib/api';
+import { sanitizeCallbackUrl } from '@/lib/navigation/redirect';
 import { DangerIcon, KeyMinimalisticIcon, LockIcon, UserIdIcon } from '@/core/icons';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent } from '@/core/ui/card';
@@ -33,9 +35,9 @@ import { PasswordField } from '../components/PasswordField';
 
 export function SignInView() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const callbackUrl = searchParams.get('callbackUrl') || '/dashboard';
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const callbackUrl = sanitizeCallbackUrl(searchParams?.get('callbackUrl'), '/dashboard');
 
   const signInMode = useAuthFlowStore((s) => s.signInMode);
   const setSignInMode = useAuthFlowStore((s) => s.setSignInMode);
@@ -89,7 +91,7 @@ export function SignInView() {
     try {
       await passwordLogin.mutateAsync(data);
       toast.success(t('auth.signIn'), { description: t('common.welcome') });
-      navigate(callbackUrl, { replace: true });
+      router.replace(callbackUrl);
     } catch (error) {
       const msg = isApiError(error)
         ? error.firstMessage
@@ -122,7 +124,7 @@ export function SignInView() {
     try {
       await verifyOtp.mutateAsync({ identifier: otpChallengeIdentifier, code: otpCode });
       toast.success(t('auth.signIn'), { description: t('common.welcome') });
-      navigate(callbackUrl, { replace: true });
+      router.replace(callbackUrl);
     } catch (error) {
       const msg = resolveErrorMessage(error, 'auth.verificationFailed');
       setFormError(msg);
@@ -244,7 +246,7 @@ export function SignInView() {
                 autoComplete="current-password"
                 rightLabelSlot={
                   <Link
-                    to="/forgot-password"
+                    href="/forgot-password"
                     className="text-xs text-primary hover:underline"
                   >
                     {t('auth.forgotPassword')}
@@ -340,7 +342,7 @@ export function SignInView() {
 
           <p className="text-center text-sm text-muted-foreground">
             {t('auth.dontHaveAccount')}{' '}
-            <Link to="/signup" className="font-medium text-primary hover:underline">
+            <Link href="/signup" className="font-medium text-primary hover:underline">
               {t('auth.signUp')}
             </Link>
           </p>

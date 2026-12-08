@@ -1,21 +1,15 @@
 import { z } from 'zod';
 
 /**
- * Typed, validated client-side environment.
+ * Typed, validated client-safe environment configuration.
  *
- * Every value the browser bundle reads is declared here exactly once and
- * validated at startup, so a missing or malformed variable fails fast with a
- * readable message instead of producing a broken request URL at runtime.
+ * Every variable prefixed with `NEXT_PUBLIC_` is embedded into browser bundles
+ * via static property access (`process.env.NEXT_PUBLIC_*`).
  *
- * RULES
- *  - Only `VITE_*` variables are reachable from the browser; anything else is
- *    stripped by Vite at build time.
- *  - No secrets belong here: this object is compiled into the public bundle.
- *    OAuth client secrets live exclusively on ROOXEL Main API.
- *  - Application code must import `env` from `@config/env` and must never read
- *    `import.meta.env` directly.
- *
- * @see docs/environment-configuration.md
+ * SECURITY RULE:
+ *  - Server-only secrets and backend origins (`MAIN_API_SERVER`, `AUTH_SECRET`)
+ *    MUST live in `src/config/server-env.ts` and must NEVER be added here or
+ *    prefixed with `NEXT_PUBLIC_`.
  */
 
 const booleanish = (defaultValue: boolean) =>
@@ -27,37 +21,54 @@ const booleanish = (defaultValue: boolean) =>
       return value === 'true' || value === '1';
     });
 
+const normalizeSiteUrl = (value: string): string => value.trim().replace(/\/+$/, '');
+
 const envSchema = z.object({
-  /** Public base URL every API request is prefixed with. */
-  VITE_API_BASE_URL: z
+  /** Canonical public site URL defaulting to https://rooxel.space. */
+  NEXT_PUBLIC_SITE_URL: z
     .string()
     .trim()
-    .min(1, 'VITE_API_BASE_URL must not be empty')
-    .default('/api'),
+    .optional()
+    .transform((value) => (value && value.length > 0 ? value : 'https://rooxel.space'))
+    .pipe(z.string().url('NEXT_PUBLIC_SITE_URL must be a valid URL'))
+    .transform(normalizeSiteUrl),
 
-  /** Application display name used in document titles and toasts. */
-  VITE_APP_NAME: z.string().trim().min(1).default('ROOXEL Identity Panel'),
+  /** Application display name used in document titles, PWA manifest, and alerts. */
+  NEXT_PUBLIC_APP_NAME: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value && value.length > 0 ? value : 'ROOXEL Identity Panel')),
 
   /** Runtime flavour: development bundles may surface extra diagnostics. */
-  VITE_APP_ENV: z.enum(['development', 'production']).default('development'),
+  NEXT_PUBLIC_APP_ENV: z
+    .string()
+    .trim()
+    .optional()
+    .transform((value) => (value === 'production' ? 'production' : 'development'))
+    .pipe(z.enum(['development', 'production'])),
 
   /** Toggle the TanStack Query devtools overlay. */
-  VITE_QUERY_DEVTOOLS: booleanish(false),
+  NEXT_PUBLIC_QUERY_DEVTOOLS: booleanish(false),
+
+  /**
+   * Policy flag indicating whether deployment network conditions warrant
+   * showing a VPN troubleshooting tip during unreachable-API states.
+   */
+  NEXT_PUBLIC_VPN_ADVISORY_ENABLED: booleanish(false),
 });
 
 export type ClientEnv = z.infer<typeof envSchema>;
 
-/**
- * Normalised raw environment as Vite exposes it.
- *
- * `import.meta.env` is indexable, so it is re-shaped into a plain object before
- * validation to keep the schema strict about unknown keys.
- */
+const normalizeEnvValue = (value: unknown): unknown =>
+  typeof value === 'string' && value.trim() === '' ? undefined : value;
+
 const rawEnv: Record<string, unknown> = {
-  VITE_API_BASE_URL: import.meta.env.VITE_API_BASE_URL,
-  VITE_APP_NAME: import.meta.env.VITE_APP_NAME,
-  VITE_APP_ENV: import.meta.env.VITE_APP_ENV,
-  VITE_QUERY_DEVTOOLS: import.meta.env.VITE_QUERY_DEVTOOLS,
+  NEXT_PUBLIC_SITE_URL: normalizeEnvValue(process.env.NEXT_PUBLIC_SITE_URL),
+  NEXT_PUBLIC_APP_NAME: normalizeEnvValue(process.env.NEXT_PUBLIC_APP_NAME),
+  NEXT_PUBLIC_APP_ENV: normalizeEnvValue(process.env.NEXT_PUBLIC_APP_ENV),
+  NEXT_PUBLIC_QUERY_DEVTOOLS: normalizeEnvValue(process.env.NEXT_PUBLIC_QUERY_DEVTOOLS),
+  NEXT_PUBLIC_VPN_ADVISORY_ENABLED: normalizeEnvValue(process.env.NEXT_PUBLIC_VPN_ADVISORY_ENABLED),
 };
 
 const parsed = envSchema.safeParse(rawEnv);
@@ -74,6 +85,8 @@ if (!parsed.success) {
 
 export const env: ClientEnv = parsed.data;
 
-/** Convenience helpers so call sites never touch raw strings. */
-export const apiBaseUrl = env.VITE_API_BASE_URL;
-export const appName = env.VITE_APP_NAME;
+export const siteUrl = env.NEXT_PUBLIC_SITE_URL;
+export const appName = env.NEXT_PUBLIC_APP_NAME;
+export const vpnAdvisoryPolicyEnabled = env.NEXT_PUBLIC_VPN_ADVISORY_ENABLED;
+export const apiBaseUrl = '/api';
+

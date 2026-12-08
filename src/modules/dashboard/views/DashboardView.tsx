@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Link } from 'react-router';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/core/ui/button';
 import { SettingsIcon, UserIcon } from '@/core/icons';
@@ -38,13 +38,13 @@ export function DashboardView() {
         </div>
         <div className="flex items-center gap-2">
           <Button variant="outline" asChild>
-            <Link to="/profile">
+            <Link href="/profile">
               <UserIcon className="me-2 h-4 w-4" aria-hidden />
               {t('navigation.profile')}
             </Link>
           </Button>
           <Button asChild>
-            <Link to="/settings">
+            <Link href="/settings">
               <SettingsIcon className="me-2 h-4 w-4" aria-hidden />
               {t('navigation.settings')}
             </Link>

@@ -1,3 +1,5 @@
+'use client';
+
 import { useTranslation } from 'react-i18next';
 import { CheckIcon } from '@/core/icons';
 import { cn } from '@/core/utils/cn';

@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { Link, useSearchParams } from 'react-router';
+import Link from 'next/link';
+import { useSearchParams } from 'next/navigation';
 import { useForm, useWatch } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
@@ -17,9 +18,9 @@ import { PasswordField } from '../components/PasswordField';
 
 export function ResetPasswordView() {
   const { t } = useTranslation();
-  const [searchParams] = useSearchParams();
+  const searchParams = useSearchParams();
   const [isSubmitted, setIsSubmitted] = React.useState(false);
-  const token = searchParams.get('token');
+  const token = searchParams?.get('token') ?? null;
   const { confirmResetMutation } = usePasswordRecovery();
 
   const {
@@ -69,7 +70,7 @@ export function ResetPasswordView() {
           </CardHeader>
           <CardContent>
             <Button className="w-full" asChild>
-              <Link to="/signin">
+              <Link href="/signin">
                 <ArrowLeftIcon className="me-2 h-4 w-4 rtl:rotate-180" />
                 {t('auth.signIn')}
               </Link>
@@ -91,7 +92,7 @@ export function ResetPasswordView() {
           </CardHeader>
           <CardContent>
             <Button className="w-full" asChild>
-              <Link to="/forgot-password">
+              <Link href="/forgot-password">
                 <ArrowLeftIcon className="me-2 h-4 w-4 rtl:rotate-180" />
                 {t('auth.requestNewLink')}
               </Link>
@@ -154,7 +155,7 @@ export function ResetPasswordView() {
           </form>
 
           <div className="text-center">
-            <Link to="/signin" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+            <Link href="/signin" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
               <ArrowLeftIcon className="h-3.5 w-3.5 rtl:rotate-180" />
               <span>{t('auth.backToSignIn')}</span>
             </Link>

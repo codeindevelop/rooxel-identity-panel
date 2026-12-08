@@ -6,9 +6,9 @@ This document defines the mandatory Solar Icons V2 conventions, automated valida
 
 ## 1. Policy Overview
 
-- **Exclusive icon library:** `@solar-icons/react` (v2.8.0), **Line Duotone** style (`@solar-icons/react/line-duotone/<icon-name>`).
+- **Exclusive icon library:** `@solar-icons/react` (`^2.8.0`), **Line Duotone** style (`@solar-icons/react/line-duotone/<icon-name>`).
 - **Zero legacy icon libraries:** `lucide-react`, `@radix-ui/react-icons`, Heroicons, Tabler, Phosphor, React Icons, and similar packages are prohibited in `src/`.
-- **Zero homemade SVG icons:** Inline `<svg>` elements are banned in application source except `src/core/icons/brand.tsx`, which holds third-party OAuth/social brand marks (`GoogleIcon`, `GithubIcon`, `TwitterIcon`, `LinkedinIcon`, `ChromeIcon`) and the `RooxelLogo` brand mark.
+- **Zero homemade SVG icons:** Inline `<svg>` elements are banned in application source except `src/core/icons/brand.tsx`, which holds third-party OAuth/social brand marks (`GoogleIcon`, `GithubIcon`, `TwitterIcon`, `LinkedinIcon`, `ChromeIcon`). *(Note: layouts currently render a CSS `RX` monogram badge rather than an SVG `RooxelLogo` component.)*
 
 ---
 
@@ -30,7 +30,7 @@ import { HomeLineDuotone } from '@solar-icons/react/line-duotone/home';
 import { Home } from '@solar-icons/react/line-duotone/home';
 ```
 
-All shared icons are curated and re-exported from `src/core/icons/index.ts`, which is also wrapped by `<SolarProvider>` (`src/core/icons/SolarProvider.tsx`) inside `src/app/providers.tsx` to provide consistent sizing, stroke weight (`1.5`), and RTL mirror helpers (`SolarRtlFlip` CSS utility in `src/styles/globals.css`).
+All shared icons are curated and re-exported from `src/core/icons/index.ts`, which pairs with `'use client'` `<SolarProvider>` (`src/core/icons/SolarProvider.tsx` and `src/core/icons/solar-context.ts`) mounted inside `src/providers/AppProviders.tsx` for consistent sizing and stroke defaults (`1.5`).
 
 ---
 
@@ -88,12 +88,10 @@ function DynamicIcon({ name }: { name: SolarIconName }) {
 ## 4. Automated Validation Tooling
 
 1. **Package-backed CLI validator (`npm run icons:check` / `scripts/validate-solar-icons.js`):**
-   - Scans every `.ts` and `.tsx` file in `src/`.
+   - Scans every `.ts` and `.tsx` file in `src/` (excluding `node_modules`, `.next`, `out`, `dist`).
    - Verifies zero forbidden icon libraries (`lucide-react`, `@radix-ui/react-icons`, Heroicons, Tabler, Phosphor, etc.).
    - Rejects `@solar-icons/react` barrel imports and non-`line-duotone` style paths.
    - Resolves each import path against `node_modules/@solar-icons/react/dist/icons/line-duotone/<name>.d.mts` and confirms the named export exists in the installed package.
    - Rejects inline `<svg>` outside `src/core/icons/brand.tsx`.
 2. **ESLint enforcement (`eslint-solar-icons.js` in `eslint.config.js`):**
-   - Reports lint errors immediately on `@solar-icons/react` barrel imports or forbidden icon imports.
-
-Available icons can be inspected on disk at `node_modules/@solar-icons/react/dist/icons/line-duotone/`.
+   - Reports lint errors immediately on `@solar-icons/react` barrel imports or forbidden icon imports alongside `@next/eslint-plugin-next` core-web-vitals rules.

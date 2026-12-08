@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { Link } from 'react-router';
+import Image from 'next/image';
+import Link from 'next/link';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useTranslation } from 'react-i18next';
@@ -149,9 +150,12 @@ export function MFASetupView() {
 
               <TabsContent value="qr" className="space-y-4 text-center">
                 <div className="inline-block rounded-lg border bg-background p-4">
-                  <img
+                  <Image
                     src={mfaData.qrCodeUrl}
                     alt={t('auth.qrCode')}
+                    width={224}
+                    height={224}
+                    referrerPolicy="no-referrer"
                     className="h-56 w-56"
                   />
                 </div>
@@ -279,7 +283,7 @@ export function MFASetupView() {
             </div>
 
             <Button asChild className="w-full" size="lg">
-              <Link to="/dashboard">{t('auth.continueToDashboard')}</Link>
+              <Link href="/dashboard">{t('auth.continueToDashboard')}</Link>
             </Button>
           </CardContent>
         </Card>

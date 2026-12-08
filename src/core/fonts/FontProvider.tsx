@@ -2,20 +2,19 @@
 
 import * as React from 'react';
 import {
-  generateFontFaceCSS,
   generateFontCSSVariables,
   generateDirectionalFontCSS,
   getFontFamilyForLocale,
 } from './fonts';
 import { FontContext, type FontContextValue } from './font-context';
-import { getLocaleDirection, type SupportedLocale } from '@/i18n';
+import { DEFAULT_LOCALE, getLocaleDirection, type SupportedLocale } from '@/i18n';
 
 interface FontProviderProps {
   children: React.ReactNode;
   initialLocale?: SupportedLocale;
 }
 
-export function FontProvider({ children, initialLocale = 'en' }: FontProviderProps) {
+export function FontProvider({ children, initialLocale = DEFAULT_LOCALE }: FontProviderProps) {
   const [currentLocale, setCurrentLocale] = React.useState<SupportedLocale>(initialLocale);
   const [isLoaded, setIsLoaded] = React.useState(
     () => !(typeof document !== 'undefined' && 'fonts' in document)
@@ -34,8 +33,7 @@ export function FontProvider({ children, initialLocale = 'en' }: FontProviderPro
   }, []);
 
   const fontCSS = React.useMemo(
-    () =>
-      [generateFontFaceCSS(), generateFontCSSVariables(), generateDirectionalFontCSS()].join('\n\n'),
+    () => [generateFontCSSVariables(), generateDirectionalFontCSS()].join('\n\n'),
     []
   );
 

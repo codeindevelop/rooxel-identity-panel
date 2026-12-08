@@ -1,6 +1,7 @@
 'use client';
 
-import { NavLink } from 'react-router';
+import Link from 'next/link';
+import { usePathname } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/core/ui/badge';
 import { HomeIcon } from '@/core/icons';
@@ -14,6 +15,7 @@ interface SecondarySidebarProps {
 
 export function SecondarySidebar({ activeGroup }: SecondarySidebarProps) {
   const { t } = useTranslation();
+  const pathname = usePathname() || '';
   const collapsed = useUIStore((state) => state.sidebarCollapsed);
   const reducedMotion = useUIStore((state) => state.reducedMotion);
   const unreadCount = useNotificationStore(selectUnreadCount);
@@ -52,19 +54,20 @@ export function SecondarySidebar({ activeGroup }: SecondarySidebarProps) {
           const Icon = route.icon ?? HomeIcon;
           const badgeCount =
             route.meta?.badgeCountKey === 'notifications' ? unreadCount : 0;
+          const isActive =
+            pathname === route.path || pathname.startsWith(`${route.path}/`);
 
           return (
-            <NavLink
+            <Link
               key={route.id}
-              to={route.path}
-              className={({ isActive }) =>
-                cn(
-                  'flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
-                  isActive
-                    ? 'bg-primary/10 text-primary'
-                    : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
-                )
-              }
+              href={route.path}
+              aria-current={isActive ? 'page' : undefined}
+              className={cn(
+                'flex items-center justify-between gap-2 rounded-lg px-3 py-2 text-sm font-medium transition-colors',
+                isActive
+                  ? 'bg-primary/10 text-primary'
+                  : 'text-muted-foreground hover:bg-accent hover:text-accent-foreground'
+              )}
             >
               <span className="flex items-center gap-2.5 min-w-0">
                 <Icon className="h-4 w-4 shrink-0" aria-hidden />
@@ -75,7 +78,7 @@ export function SecondarySidebar({ activeGroup }: SecondarySidebarProps) {
                   {badgeCount}
                 </Badge>
               )}
-            </NavLink>
+            </Link>
           );
         })}
       </nav>

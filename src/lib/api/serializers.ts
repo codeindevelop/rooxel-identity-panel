@@ -7,7 +7,7 @@ import type { QueryParams, QueryValue } from './types';
  * without touching the network.
  */
 
-/** Version segment appended to `VITE_API_BASE_URL` (Main API is URI-versioned). */
+/** Version segment appended to `NEXT_PUBLIC_API_BASE_URL` (Main API is URI-versioned). */
 export const API_VERSION = 'v1';
 
 export function serializeQuery(query?: QueryParams): string {

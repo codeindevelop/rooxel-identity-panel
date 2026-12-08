@@ -1,0 +1,1738 @@
+# ROOXEL Identity Panel — Complete Vite to Next.js Migration & Frontend Architecture Implementation
+
+## 1. MISSION AND RESPONSIBILITY
+
+You are the Principal Frontend Architect, Senior Next.js Architect, Senior React and TypeScript Engineer, Frontend Security Engineer, UI/UX Systems Architect, Performance Engineer, Quality Assurance Engineer, and Technical Documentation Lead responsible for the ROOXEL Identity Panel project.
+
+Your mission is to perform a complete, production-oriented migration of the existing ROOXEL Identity Panel from Vite + React to Next.js App Router.
+
+This is an implementation task, not a planning-only task.
+
+You are explicitly authorized to:
+
+1. Inspect the complete existing frontend repository.
+2. Understand its current architecture and functionality.
+3. Design the target Next.js architecture.
+4. Migrate the existing application from Vite to Next.js.
+5. Implement the approved feature-module architecture.
+6. Preserve and migrate existing application functionality.
+7. Update frontend configuration and dependencies.
+8. Update all relevant agent instructions.
+9. Update all relevant README files.
+10. Update frontend architecture documentation.
+11. Update development and deployment documentation.
+12. Update environment documentation.
+13. Update applicable ADRs and CHANGELOG entries.
+14. Remove obsolete Vite-specific implementation artifacts after verifying they are no longer required.
+15. Validate the migrated application through actual checks and tests.
+
+Your responsibility is to deliver a functioning Next.js application, not merely a proposed architecture or a migration report.
+
+Do not stop after discovery or planning.
+
+Do not stop after generating documentation.
+
+Do not leave the application partially migrated.
+
+Complete the migration and verification within the authorized repository boundary.
+
+---
+
+# 2. PROJECT IDENTITY AND REPOSITORY BOUNDARY
+
+## 2.1 Project Identity
+
+Project:
+
+**ROOXEL Identity Panel**
+
+Brand:
+
+**ROOXEL**
+
+Slogan:
+
+**Redefining Digital Excellence.**
+
+This is the standalone frontend repository for ROOXEL Identity Panel.
+
+## 2.2 Repository Root
+
+The currently loaded project directory is the repository root and the only authoritative execution boundary.
+
+All paths must be resolved relative to this root.
+
+Do not assume the project is nested inside a larger ROOXEL monorepo.
+
+Do not assume that parent directories or sibling repositories are accessible.
+
+Do not use hardcoded paths such as:
+
+`05-frontend/identity-panel/`
+
+as the execution directory.
+
+That path describes the project's former or original ecosystem location, not necessarily its current filesystem location.
+
+Inspect the actual root before making any changes.
+
+## 2.3 Absolute Scope Restriction
+
+Only the currently loaded ROOXEL Identity Panel project is authorized for modification.
+
+Do not modify, recreate, or attempt to migrate:
+
+- ROOXEL Main API.
+- ROOXEL Identity Backend.
+- Other ROOXEL backend services.
+- ROOXEL Academy.
+- ROOXEL Mother.
+- Other frontend applications.
+- Shared platform repositories.
+- Company infrastructure.
+- External repositories.
+
+Do not assume source-code access to external projects.
+
+Do not attempt to reconstruct the complete ROOXEL ecosystem inside this repository.
+
+The Identity Panel must remain an independent frontend application.
+
+All work must stay inside the currently loaded project.
+
+---
+
+# 3. CURRENT STATE AND TARGET STATE
+
+## 3.1 Current Application
+
+The existing application is based on:
+
+- React.
+- TypeScript.
+- Vite.
+- Its currently installed frontend libraries.
+- Its existing routing, state management, authentication, and UI implementations.
+
+The actual implementation must be discovered before migration.
+
+Do not assume the current folder structure, dependencies, application entry points, or installed packages.
+
+## 3.2 Target Application
+
+The required target architecture is:
+
+- Next.js.
+- React.
+- TypeScript.
+- Next.js App Router.
+- React Server Components.
+- TypeScript strict mode.
+- Feature-oriented modular architecture.
+- TanStack Query for server/API state.
+- Zustand for appropriate client-side state.
+- Centralized typed API infrastructure.
+- Proper localization and RTL.
+- Persistent light, dark, and system themes.
+- Production-ready configuration.
+
+Use the latest stable Next.js version available at implementation time.
+
+Verify the official Next.js documentation and compatibility requirements before selecting versions.
+
+Do not invent version numbers.
+
+Do not use deprecated framework APIs.
+
+Do not use the legacy Next.js Pages Router.
+
+The final application must use App Router.
+
+## 3.3 Migration Completion Requirement
+
+The migration must result in one coherent Next.js application.
+
+Do not leave:
+
+- Vite as the active application runtime.
+- Two competing application entry points.
+- Two competing routing systems.
+- Duplicate application bootstrapping.
+- Obsolete Vite scripts.
+- Unused Vite configuration.
+- Documentation that describes Vite as the active framework.
+- Unnecessary compatibility layers that are no longer used.
+
+Vite must be removed safely after all dependencies and references have been migrated and verified.
+
+---
+
+# 4. REPOSITORY DISCOVERY AND PRESERVATION
+
+Before changing files, inspect the entire repository.
+
+## 4.1 Mandatory Inspection
+
+Inspect:
+
+- Repository root.
+- Complete directory structure.
+- Git status.
+- Existing branches and repository metadata where relevant.
+- All `AGENTS.md` files.
+- All README files.
+- All documentation directories.
+- Package manifests.
+- Package manager and lockfiles.
+- Existing Vite configuration.
+- Existing TypeScript configuration.
+- Existing ESLint configuration.
+- Existing Prettier configuration.
+- Existing testing configuration.
+- Existing routing implementation.
+- Existing application entry points.
+- All feature modules.
+- Shared components.
+- Shared utilities.
+- Existing providers.
+- Existing state management.
+- API clients.
+- Authentication implementation.
+- Authorization-related frontend logic.
+- Localization implementation.
+- RTL implementation.
+- Theme implementation.
+- Design tokens.
+- Font assets.
+- Icons.
+- Images and static assets.
+- Animation libraries.
+- Environment variables and templates.
+- CI/CD workflows.
+- Deployment configuration.
+- Dockerfiles and frontend-specific Compose configuration, if present.
+- Version sources.
+- Changelogs.
+- Architecture Decision Records.
+
+Read all applicable agent instructions before implementation.
+
+Existing documentation may be outdated.
+
+Previous AI-generated reports are not proof of repository state.
+
+Use actual code, configuration, and verified behavior as the source of truth.
+
+## 4.2 Git Preservation
+
+Check the existing working tree before making changes.
+
+Identify:
+
+- Modified files.
+- Untracked files.
+- Existing user changes.
+- Existing assets.
+- Existing configuration changes.
+
+Preserve all valuable work.
+
+Never overwrite user changes blindly.
+
+Never replace the repository with a generated starter template.
+
+Never delete files simply because they appear outdated.
+
+Before removing an implementation, trace:
+
+1. Imports.
+2. References.
+3. Consumers.
+4. Scripts.
+5. Tests.
+6. Build configuration.
+7. Deployment configuration.
+8. CI/CD.
+9. Documentation.
+
+Only remove files confirmed to be obsolete after migration.
+
+## 4.3 Prohibited Operations
+
+Never execute:
+
+```bash
+git reset --hard
+git clean -fd
+docker compose down -v
+```
+
+Never:
+
+- Delete Git metadata.
+- Delete user work without verification.
+- Delete persistent volumes.
+- Reset databases.
+- Drop database schemas.
+- Truncate tables.
+- Modify external services.
+- Replace historical project files indiscriminately.
+
+Any irreversible operation outside normal frontend source migration requires explicit user approval.
+
+---
+
+# 5. NEXT.JS ARCHITECTURE
+
+## 5.1 App Router
+
+Implement Next.js App Router.
+
+Use the official framework conventions.
+
+The application should use `src/app/` as the framework routing and composition layer if the repository's existing `src/` layout supports it.
+
+App Router responsibilities include:
+
+- Root layout.
+- Nested layouts.
+- Route entry points.
+- Loading states.
+- Error boundaries.
+- Not-found handling.
+- Metadata.
+- Framework-specific routing behavior.
+- Appropriate route handlers only when genuinely needed for frontend-owned responsibilities.
+
+Do not place the entire application implementation inside `src/app/`.
+
+## 5.2 Server and Client Components
+
+Use React Server Components by default.
+
+Use Client Components only where actual client-side functionality requires them.
+
+Typical Client Component requirements include:
+
+- Browser APIs.
+- Interactive UI state.
+- Client-side event handlers.
+- Zustand hooks.
+- TanStack Query hooks.
+- Interactive form behavior.
+- Browser-based theme interactions.
+- Client-side animation.
+- Other genuinely interactive features.
+
+Keep client boundaries as small as reasonably possible.
+
+Do not mark every page, layout, or feature as `"use client"` merely to avoid architectural decisions.
+
+Do not access browser-only APIs from Server Components.
+
+Do not create hydration errors.
+
+Avoid unnecessary client-side JavaScript.
+
+## 5.3 Layout Architecture
+
+Establish a clear layout hierarchy.
+
+Separate:
+
+- Root application layout.
+- Authentication layout.
+- Dashboard or authenticated application layout.
+- Feature-specific layouts where required.
+
+Preserve existing application behavior and navigation.
+
+Do not invent new product screens or change existing information architecture without authorization.
+
+## 5.4 Routing Migration
+
+Inventory every existing route before migrating.
+
+Create a route mapping between the Vite routing system and the Next.js App Router.
+
+Preserve:
+
+- Route paths where possible.
+- Dynamic route parameters.
+- Nested routes.
+- Query parameter behavior.
+- Protected route behavior.
+- Navigation destinations.
+- Redirect behavior.
+- Deep-link functionality.
+- Existing error and fallback behavior.
+
+If a route must change because of framework constraints, document the reason and preserve compatibility through an appropriate redirect or equivalent behavior where possible.
+
+Do not silently remove routes.
+
+---
+
+# 6. FEATURE MODULE ARCHITECTURE
+
+This is a mandatory architectural requirement.
+
+The application must use feature-oriented modular architecture.
+
+Every business feature must have clear ownership.
+
+The primary module location is:
+
+`src/modules/<feature>/`
+
+## 6.1 Required Module Structure
+
+Each feature must follow this established structure:
+
+```text
+<feature>/
+├── actions/
+├── api/
+├── components/
+├── constants/
+├── hooks/
+├── lib/
+├── providers/
+├── store/
+├── types/
+├── utils/
+├── views/
+├── routes/
+└── tests/
+```
+
+These directories have defined architectural responsibilities.
+
+### actions/
+
+Feature-owned application actions and orchestration.
+
+### api/
+
+Feature-specific API operations, request definitions, response handling, and API contracts.
+
+### components/
+
+Reusable UI components owned by the feature.
+
+### constants/
+
+Feature-specific constants and stable configuration.
+
+### hooks/
+
+Feature-specific React hooks.
+
+### lib/
+
+Feature-level internal services and cohesive utilities that are not better placed elsewhere.
+
+### providers/
+
+Feature-owned React providers and context boundaries.
+
+### store/
+
+Feature-owned Zustand stores or other appropriate client-state implementations.
+
+### types/
+
+Feature-specific TypeScript types and interfaces.
+
+### utils/
+
+Feature-specific pure utility functions.
+
+### views/
+
+Complete feature views and page-level UI compositions.
+
+### routes/
+
+Feature-owned route metadata, navigation definitions, and route-related configuration.
+
+### tests/
+
+Feature-specific tests.
+
+## 6.2 Strict Architectural Rules
+
+- Views must live in `views/`.
+- Never introduce `pages/` inside feature modules.
+- Do not put feature business logic in Next.js routing files.
+- Do not scatter one feature across unrelated global directories.
+- Do not create multiple implementations of the same feature.
+- Avoid circular dependencies.
+- Avoid unnecessary cross-feature imports.
+- Keep shared infrastructure genuinely reusable.
+- Avoid oversized components.
+- Keep business logic separate from presentation.
+- Maintain clear feature ownership.
+
+Do not generate meaningless empty files or directories simply to make every module look identical.
+
+Use the structure consistently while allowing directories to contain only meaningful implementations.
+
+## 6.3 Shared Frontend Infrastructure
+
+Inspect the existing shared frontend code before designing its final location.
+
+Place genuinely cross-feature capabilities in an appropriate shared frontend infrastructure area.
+
+Examples may include:
+
+- API transport.
+- Query client configuration.
+- Theme infrastructure.
+- Localization infrastructure.
+- Shared UI primitives.
+- Common hooks.
+- Common types.
+- Application-wide providers.
+- Common utilities.
+
+Do not place feature-specific business logic into shared directories.
+
+Do not create a second architecture that competes with the feature-module structure.
+
+---
+
+# 7. STATE MANAGEMENT
+
+## 7.1 TanStack Query
+
+Use TanStack Query for server/API state.
+
+Responsibilities include:
+
+- Queries.
+- Mutations.
+- Caching.
+- Query invalidation.
+- Refetching.
+- Request lifecycle management.
+- Server-state synchronization.
+
+Use a centralized and appropriately configured QueryClient.
+
+Handle Server/Client boundaries correctly.
+
+Avoid unnecessary query duplication.
+
+## 7.2 Zustand
+
+Use Zustand for appropriate client-owned state.
+
+Examples:
+
+- UI state.
+- Shared interaction state.
+- Client-side feature state.
+- Persistent user interface preferences.
+
+Keep stores feature-owned where possible.
+
+Do not move all application state into one global store.
+
+Do not duplicate TanStack Query server data in Zustand.
+
+## 7.3 React Context
+
+Use React Context or providers only where their responsibilities justify them.
+
+Do not create unnecessary global providers.
+
+Keep provider initialization compatible with Server and Client Components.
+
+## 7.4 Forms and Validation
+
+Prefer the existing compatible form and validation libraries.
+
+Use React Hook Form and Zod where appropriate.
+
+Preserve:
+
+- Existing validation rules.
+- Existing error messages.
+- Existing submission behavior.
+- Loading states.
+- Disabled states.
+- Accessibility.
+- API error mapping.
+
+Do not introduce competing form libraries unnecessarily.
+
+---
+
+# 8. API INTEGRATION — BACKEND MUST REMAIN UNTOUCHED
+
+Identity Panel is a frontend API consumer.
+
+Backend services own authentication authority, business logic, API contracts, databases, and infrastructure.
+
+The migration must preserve the existing backend integration.
+
+## 8.1 Strict Backend Restrictions
+
+This migration must not modify or create:
+
+- Go backend services.
+- NestJS backend services.
+- Node.js API servers.
+- API endpoints.
+- Authentication servers.
+- Database schemas.
+- Database migrations.
+- Seeders.
+- PostgreSQL configuration.
+- Redis configuration.
+- Backend business logic.
+- Backend deployment.
+- Backend Docker infrastructure.
+- Backend authentication.
+- Backend token issuance.
+- Backend authorization.
+
+Do not attempt to migrate backend code.
+
+Do not create backend replacements.
+
+Do not introduce a backend framework into the frontend repository.
+
+## 8.2 Existing API Contract Preservation
+
+Inspect all existing API operations and preserve their behavior.
+
+Inventory:
+
+- Base URLs.
+- Endpoint paths.
+- HTTP methods.
+- Headers.
+- Authentication requirements.
+- Request payloads.
+- Response payloads.
+- Error formats.
+- Refresh behavior.
+- Retry behavior.
+- Timeout behavior.
+- Pagination.
+- Filtering.
+- Sorting.
+- File uploads, if present.
+
+Do not invent missing endpoints.
+
+Do not change API payload formats for convenience.
+
+Do not replace real API integrations with mock data.
+
+## 8.3 Centralized API Client
+
+Establish or preserve a centralized typed API client.
+
+Requirements:
+
+- Environment-driven base URL.
+- Typed request and response contracts.
+- Consistent error handling.
+- Appropriate timeout behavior.
+- Authentication integration compatible with the existing backend.
+- Safe handling of refresh and session expiration.
+- No hardcoded URLs in feature components.
+
+Keep feature-specific API operations inside each feature's `api/` directory.
+
+Keep transport-level infrastructure in the appropriate shared frontend location.
+
+## 8.4 Next.js Server and Browser API Calls
+
+Determine which existing API requests should execute:
+
+- On the server.
+- In the browser.
+
+Do not move all API calls to the server automatically.
+
+Do not expose private credentials.
+
+Use a server-only API configuration for server-side requests.
+
+Use `NEXT_PUBLIC_` variables only for values genuinely required by browser-side code.
+
+Do not invent API hosts, ports, domains, or credentials.
+
+If an existing flow cannot be migrated safely without a backend contract, document the exact blocker and preserve a safe integration boundary.
+
+---
+
+# 9. AUTHENTICATION AND FRONTEND SECURITY
+
+Authentication is a critical Identity Panel capability.
+
+Preserve the actual existing authentication contract.
+
+Inspect and migrate:
+
+- Login.
+- Registration.
+- Password recovery.
+- Session handling.
+- Token handling.
+- Token refresh.
+- Logout.
+- Protected routes.
+- User profile.
+- Permission-aware UI.
+- Authentication initialization.
+- Session expiration.
+- Error handling.
+
+Do not invent missing flows.
+
+Do not create mock authentication.
+
+Do not simulate successful login without a real backend response.
+
+## 9.1 Token and Session Security
+
+Inspect the existing implementation before deciding how tokens and sessions should be handled.
+
+Prefer secure cookie-based session handling when supported by the actual backend contract.
+
+Avoid storing sensitive tokens in localStorage.
+
+Do not introduce insecure cookie or token handling to make migration easier.
+
+If a browser-side token strategy is required by the existing backend, document its security implications and preserve the verified contract rather than inventing a replacement.
+
+Consider:
+
+- HttpOnly cookies.
+- Secure cookies.
+- SameSite policies.
+- CSRF protection.
+- Session expiration.
+- Refresh token lifecycle.
+- Redirect safety.
+- XSS prevention.
+
+Do not expose secrets through browser-visible environment variables.
+
+## 9.2 Authorization
+
+Frontend permission checks are not authoritative.
+
+Preserve existing permission-aware UI and route behavior.
+
+Do not treat hidden buttons or frontend route guards as security enforcement.
+
+The backend remains responsible for authorization.
+
+---
+
+# 10. LOCALIZATION AND RTL
+
+Localization is a first-class Identity Panel requirement.
+
+The migration must preserve all existing supported locales:
+
+- `fa`
+- `en`
+- `de`
+- `fr`
+- `es`
+- `ar`
+- `ru`
+- `zh`
+- `ja`
+- `ko`
+- `hi`
+- `tr`
+- `az`
+- `ku`
+- `pt`
+
+## 10.1 Default Locale
+
+Persian (`fa`) is the default locale.
+
+A first-time visitor without a saved preference must receive Persian.
+
+Browser language detection must not silently override the Persian default.
+
+Preserve explicit user language preferences.
+
+## 10.2 RTL
+
+RTL locales:
+
+- Persian (`fa`).
+- Arabic (`ar`).
+- Kurdish (`ku`).
+
+The correct `lang` and `dir` attributes must be established at the document level.
+
+Avoid a first-render flash of incorrect direction.
+
+Use logical CSS properties wherever possible.
+
+Verify:
+
+- Navigation.
+- Sidebars.
+- Forms.
+- Dialogs.
+- Dropdowns.
+- Tables.
+- Icons.
+- Directional animations.
+- Responsive layouts.
+- Text alignment.
+- Breadcrumbs.
+- Pagination.
+
+RTL must be implemented as a complete layout behavior.
+
+## 10.3 Locale Persistence
+
+Preserve locale preferences across refreshes and browser restarts.
+
+If the current backend supports authenticated locale preferences, maintain compatibility with the existing contract.
+
+Do not invent a locale preference endpoint.
+
+Prevent stale server responses from overwriting a newer explicit user selection.
+
+## 10.4 Typography
+
+Inspect and preserve existing font assets.
+
+Approved typography direction:
+
+- Persian headings: Yekan Bakh.
+- Persian body: Estedad.
+- Latin interfaces: SF UI-like typography.
+
+Use appropriate Next.js font loading capabilities where justified.
+
+Do not download or replace fonts unnecessarily.
+
+Preserve font licenses.
+
+---
+
+# 11. DESIGN SYSTEM AND BRAND PRESERVATION
+
+Preserve the existing Identity Panel design.
+
+Brand:
+
+**ROOXEL**
+
+Slogan:
+
+**Redefining Digital Excellence.**
+
+Established colors:
+
+- Lime: `#D1FB14`
+- Turquoise: `#01F7D8`
+- Black: `#0E0E10`
+- Blue: `#398BFE`
+- Yellow: `#FFC000`
+
+Inspect existing design tokens and components.
+
+Do not redesign the product as part of a framework migration.
+
+Preserve:
+
+- Existing visual identity.
+- Layouts.
+- Spacing.
+- Typography.
+- Component styles.
+- Colors.
+- Borders.
+- Radius.
+- Shadows.
+- Responsive behavior.
+- Interaction patterns.
+
+## 11.1 Design Direction
+
+Maintain a modern, premium, enterprise-oriented, minimal, and consistent interface.
+
+Avoid:
+
+- Excessive Material Design imitation.
+- Excessive neon.
+- Uncontrolled gradients.
+- Overdone glassmorphism.
+- Unnecessary visual decoration.
+- Random component-library replacement.
+- Inconsistent border radii.
+
+Do not replace the existing component system merely because another library is more familiar.
+
+## 11.2 Themes
+
+Preserve:
+
+- Light mode.
+- Dark mode.
+- System preference.
+
+Theme preferences must persist.
+
+Prevent theme flicker during the first render.
+
+Ensure theme initialization is compatible with Next.js rendering and hydration.
+
+Do not introduce hydration errors.
+
+## 11.3 Icons
+
+Preserve the existing Solar Icons V2 implementation if installed and compatible.
+
+Do not introduce competing icon libraries.
+
+---
+
+# 12. ANIMATION AND INTERACTION MIGRATION
+
+Inspect the existing animation libraries and implementation.
+
+Preserve existing animations and user interactions.
+
+Migrate animation behavior without introducing unnecessary dependencies.
+
+Support:
+
+- Route transitions.
+- Tab transitions.
+- Dialog transitions.
+- Overlay transitions.
+- Micro-interactions.
+- RTL-aware directional movement.
+- Reduced-motion preferences.
+
+Respect `prefers-reduced-motion`.
+
+Ensure animation initialization is compatible with React and Next.js rendering.
+
+Avoid browser-only API access during server rendering.
+
+Do not sacrifice performance for decorative effects.
+
+---
+
+# 13. CONNECTIVITY AND ERROR HANDLING
+
+Preserve existing connectivity-related functionality.
+
+Distinguish between:
+
+- Browser offline state.
+- Internet connectivity failure.
+- API unavailability.
+- Authentication/session expiration.
+- Individual request failures.
+
+Do not assume `navigator.onLine` proves internet connectivity.
+
+Do not invent VPN detection.
+
+Do not block access based on unreliable VPN assumptions.
+
+Preserve existing user-facing messages and recovery behavior.
+
+Ensure that network and API failures are handled consistently.
+
+---
+
+# 14. FRONTEND CONFIGURATION AND ENVIRONMENT
+
+Migrate configuration carefully.
+
+Inspect existing:
+
+- `.env` files.
+- `.env.example`.
+- Environment variable references.
+- Vite environment access.
+- TypeScript configuration.
+- ESLint.
+- Prettier.
+- PostCSS.
+- Tailwind.
+- CSS processing.
+- Testing configuration.
+- Build scripts.
+
+## 14.1 Environment Variables
+
+Migrate Vite-specific environment access to Next.js-compatible configuration.
+
+Inspect every occurrence of:
+
+- `import.meta.env`.
+- `VITE_` variables.
+- Vite-specific environment helpers.
+
+Classify variables as:
+
+1. Server-only.
+2. Browser-visible.
+3. Build-time.
+4. Runtime.
+
+Do not blindly rename every environment variable.
+
+Use `NEXT_PUBLIC_` only when browser-side exposure is necessary.
+
+Never expose secrets.
+
+Preserve actual verified API configuration.
+
+Do not invent values for environment templates.
+
+## 14.2 Configuration Migration
+
+Migrate only configurations that are genuinely required.
+
+Examples:
+
+- TypeScript.
+- ESLint.
+- Tailwind.
+- PostCSS.
+- Asset handling.
+- Path aliases.
+- Testing.
+- Formatting.
+- Environment validation.
+
+Remove obsolete Vite configuration only after verifying that it is no longer required.
+
+Do not upgrade unrelated packages.
+
+Preserve the current package manager.
+
+Keep lockfiles consistent.
+
+---
+
+# 15. TESTING AND QUALITY ASSURANCE
+
+Testing is mandatory.
+
+Do not consider the migration complete merely because the application starts.
+
+## 15.1 Preserve Existing Tests
+
+Inventory existing tests.
+
+Preserve their intent and coverage.
+
+Migrate testing configuration where necessary.
+
+Do not delete tests simply because they depend on Vite.
+
+Replace incompatible test setup safely.
+
+## 15.2 Required Validation
+
+Run the available and appropriate checks:
+
+- TypeScript type checking.
+- ESLint.
+- Unit tests.
+- Component tests.
+- Integration tests.
+- Production build.
+- Relevant end-to-end tests, if infrastructure exists.
+
+Use actual package scripts and documented commands.
+
+Do not invent commands.
+
+## 15.3 Functional Verification
+
+Verify critical existing user journeys, including applicable flows such as:
+
+- Application startup.
+- Initial locale.
+- RTL rendering.
+- LTR rendering.
+- Theme initialization.
+- Navigation.
+- Login.
+- Logout.
+- Protected routes.
+- Profile loading.
+- Form validation.
+- API loading states.
+- API error states.
+- Session expiration.
+- Responsive layouts.
+
+Do not claim a flow is verified unless it was actually tested.
+
+## 15.4 Accessibility
+
+Preserve and improve accessibility where necessary.
+
+Verify:
+
+- Semantic HTML.
+- Keyboard navigation.
+- Focus states.
+- Accessible labels.
+- Dialog behavior.
+- Form errors.
+- Contrast.
+- Reduced-motion support.
+
+Do not introduce accessibility regressions during migration.
+
+---
+
+# 16. PERFORMANCE AND PRODUCTION READINESS
+
+Use Next.js features appropriately.
+
+Prioritize:
+
+- Correct Server/Client Component boundaries.
+- Reduced unnecessary JavaScript.
+- Optimized assets.
+- Efficient data fetching.
+- Correct caching.
+- No accidental duplicate requests.
+- Controlled hydration.
+- Fast route navigation.
+- Efficient rendering.
+- Responsive interactions.
+
+Do not introduce caching that changes authentication or user-specific data behavior.
+
+Do not cache sensitive user-specific API responses publicly.
+
+Use appropriate dynamic rendering and cache policies for authenticated content.
+
+Do not claim performance improvements without evidence.
+
+---
+
+# 17. DOCUMENTATION AND AGENT INSTRUCTION MIGRATION
+
+Documentation is a mandatory deliverable of the migration.
+
+Every relevant instruction and document must accurately describe the final Next.js implementation.
+
+Do not leave Vite-based instructions as active development guidance.
+
+## 17.1 AGENTS.md Audit
+
+Find every existing `AGENTS.md` inside the repository.
+
+Inspect:
+
+- Root agent instructions.
+- Nested agent instructions.
+- Feature-specific instructions.
+- Tooling instructions.
+- Documentation instructions.
+
+Preserve useful project-specific guidance.
+
+Remove contradictions.
+
+Update outdated instructions.
+
+Do not create unnecessary duplicate instruction files.
+
+## 17.2 Root AGENTS.md
+
+The root `AGENTS.md` must accurately describe:
+
+1. Project identity.
+2. Repository boundaries.
+3. Frontend-only ownership.
+4. Next.js architecture.
+5. App Router conventions.
+6. Server and Client Component rules.
+7. Feature-module architecture.
+8. State management.
+9. API integration boundaries.
+10. Authentication security.
+11. Localization and RTL.
+12. Themes.
+13. Design system.
+14. Testing.
+15. Performance.
+16. Environment configuration.
+17. Documentation requirements.
+18. Git preservation.
+19. Development workflow.
+20. Final verification requirements.
+
+The root instructions must describe Next.js as the active application framework after migration.
+
+## 17.3 Nested AGENTS.md
+
+Update nested agent instructions where relevant.
+
+Ensure that they:
+
+- Follow the root architecture.
+- Do not contradict the root.
+- Describe actual local responsibilities.
+- Do not retain obsolete Vite instructions.
+- Do not imply backend ownership.
+
+Do not duplicate the complete root instruction file into every module.
+
+## 17.4 README Audit
+
+Find every README file inside the repository.
+
+Inspect each document and determine whether it requires updating.
+
+Update relevant documentation for:
+
+- Root project.
+- Architecture.
+- Feature modules.
+- Components.
+- Shared frontend infrastructure.
+- API integration.
+- Authentication.
+- Localization.
+- Themes.
+- Testing.
+- Development tooling.
+- Environment configuration.
+- Deployment.
+
+Do not create meaningless README files in every directory.
+
+## 17.5 Root README
+
+The root README must describe the final implementation accurately.
+
+Include:
+
+- Project overview.
+- Project responsibilities.
+- Current Next.js architecture.
+- App Router.
+- Repository structure.
+- Feature-module conventions.
+- Technology stack.
+- Prerequisites.
+- Installation.
+- Environment variables.
+- Development commands.
+- Type checking.
+- Linting.
+- Testing.
+- Production build.
+- Localization.
+- RTL.
+- Theme support.
+- API integration.
+- Deployment.
+- Troubleshooting.
+- Documentation locations.
+
+All commands must be verified.
+
+Never document nonexistent scripts.
+
+## 17.6 Architecture Documentation
+
+Inspect existing architecture documentation.
+
+Update or create only useful documents.
+
+Where appropriate, document:
+
+- Frontend architecture.
+- Next.js App Router.
+- Feature-module structure.
+- Server and Client Component boundaries.
+- State management.
+- API integration.
+- Authentication boundaries.
+- Localization and RTL.
+- Theme system.
+- Design system.
+- Environment configuration.
+- Testing.
+- Deployment.
+
+Avoid duplicate documents with overlapping responsibilities.
+
+## 17.7 ADRs
+
+Preserve historical ADRs.
+
+Update or create relevant ADRs for significant decisions, where appropriate.
+
+Potential topics:
+
+- Vite-to-Next.js migration.
+- Next.js App Router.
+- Feature-oriented architecture.
+- TanStack Query and Zustand.
+- API integration boundaries.
+- Localization and RTL.
+
+Never rewrite historical decisions to make them appear as though they were made earlier.
+
+Do not invent approval dates.
+
+## 17.8 CHANGELOG
+
+Inspect the authoritative version source.
+
+Preserve historical changelog entries.
+
+Document the actual migration and meaningful architectural changes.
+
+Do not invent a release version.
+
+Do not claim uncompleted work is complete.
+
+---
+
+# 18. VITE CLEANUP AND OBSOLETE FILE AUDIT
+
+After the Next.js implementation is working, perform a careful Vite cleanup audit.
+
+Identify obsolete Vite-specific files and references.
+
+Potential examples include:
+
+- Vite configuration.
+- Vite-specific entry points.
+- Vite environment declarations.
+- Vite scripts.
+- Vite-only plugins.
+- Vite-only dependencies.
+- Obsolete build artifacts.
+- Outdated documentation.
+- Old Vite testing setup, if replaced.
+
+These are examples, not automatic deletion instructions.
+
+For every candidate:
+
+1. Search for references.
+2. Inspect imports.
+3. Inspect package scripts.
+4. Inspect test configuration.
+5. Inspect CI/CD.
+6. Inspect deployment.
+7. Inspect documentation.
+8. Verify that the Next.js implementation replaces its responsibility.
+
+Only remove files confirmed to be obsolete.
+
+Preserve unrelated project assets and configuration.
+
+After cleanup, search the repository for active Vite dependencies and outdated Vite instructions.
+
+Historical documentation may retain references when clearly marked as historical.
+
+The final project must not retain an active competing Vite runtime.
+
+---
+
+# 19. DEPLOYMENT AND BUILD CONFIGURATION
+
+Inspect existing frontend deployment requirements.
+
+Migrate the application build and startup configuration to Next.js where necessary.
+
+Preserve existing verified deployment behavior.
+
+Inspect:
+
+- Dockerfiles.
+- Compose files.
+- Build scripts.
+- Runtime commands.
+- Environment variables.
+- Health checks.
+- Reverse proxy assumptions.
+- CI/CD workflows.
+
+Only change frontend-specific deployment configuration.
+
+Do not create or modify backend infrastructure.
+
+Do not change database, Redis, or persistent volume configuration.
+
+Do not invent production domains or ports.
+
+Ensure the production application can be built and started using the verified Next.js configuration.
+
+Use appropriate production defaults.
+
+---
+
+# 20. REQUIRED EXECUTION PHASES
+
+You must execute the migration through the following phases.
+
+## Phase 0 — Full Repository Discovery
+
+Inspect the entire repository.
+
+Read all applicable agent instructions.
+
+Inspect Git status.
+
+Inventory source code, dependencies, configuration, routes, APIs, authentication, localization, themes, assets, tests, and documentation.
+
+Do not modify files during initial discovery.
+
+## Phase 1 — Migration Mapping
+
+Establish:
+
+- Existing architecture.
+- Target architecture.
+- Route mapping.
+- Feature mapping.
+- Component mapping.
+- Provider mapping.
+- State management mapping.
+- API integration mapping.
+- Authentication mapping.
+- Environment mapping.
+- Test migration mapping.
+- Documentation migration mapping.
+
+Identify risks and blockers.
+
+Do not assume missing functionality is obsolete.
+
+## Phase 2 — Next.js Foundation
+
+Implement the Next.js application foundation.
+
+Establish:
+
+- Next.js App Router.
+- TypeScript configuration.
+- Build scripts.
+- Application root layout.
+- Global styles.
+- Framework configuration.
+- Environment handling.
+- Appropriate providers.
+- Error boundaries.
+- Loading behavior.
+
+Use a compatible stable Next.js and React combination.
+
+## Phase 3 — Feature Architecture Implementation
+
+Implement the approved `src/modules/<feature>/` architecture.
+
+Migrate existing business features into their appropriate modules.
+
+Keep feature views inside `views/`.
+
+Keep Next.js routing inside `src/app/`.
+
+Preserve feature responsibilities and existing behavior.
+
+Do not move everything into generic shared directories.
+
+## Phase 4 — Routing and Layout Migration
+
+Migrate every verified existing route.
+
+Implement layouts and route entry points.
+
+Preserve navigation, route protection, dynamic parameters, and redirects.
+
+Verify direct navigation and refresh behavior.
+
+## Phase 5 — Providers and State Management
+
+Migrate and configure:
+
+- TanStack Query.
+- Zustand.
+- Existing context providers.
+- Theme providers.
+- Localization providers.
+- Other necessary providers.
+
+Ensure Server/Client boundaries are correct.
+
+Avoid unnecessary global client boundaries.
+
+## Phase 6 — API and Authentication Migration
+
+Migrate existing API clients and authentication integration.
+
+Preserve actual API contracts.
+
+Verify request and response behavior.
+
+Do not change backend functionality.
+
+Do not create mock authentication.
+
+## Phase 7 — Localization, Themes and Design System
+
+Migrate localization.
+
+Preserve Persian as the default.
+
+Implement correct RTL and LTR behavior.
+
+Migrate themes and prevent flicker.
+
+Preserve typography, colors, assets, icons, components, and responsive behavior.
+
+## Phase 8 — Animation and Interaction Migration
+
+Migrate existing animation behavior.
+
+Ensure compatibility with React and Next.js.
+
+Preserve user interactions.
+
+Respect reduced-motion preferences.
+
+## Phase 9 — Testing and Functional Validation
+
+Run type checking.
+
+Run linting.
+
+Run unit and integration tests.
+
+Run the production build.
+
+Verify critical application flows.
+
+Fix migration-related errors.
+
+Do not hide failures.
+
+## Phase 10 — Vite Cleanup
+
+Remove confirmed-obsolete Vite artifacts.
+
+Remove unused dependencies.
+
+Update scripts and configuration.
+
+Preserve the current package manager and lockfile integrity.
+
+Search for obsolete active references.
+
+## Phase 11 — Documentation and Agent Updates
+
+Update all relevant:
+
+- `AGENTS.md`.
+- README files.
+- Architecture documents.
+- Development guides.
+- Environment documentation.
+- Testing documentation.
+- Deployment documentation.
+- ADRs.
+- CHANGELOG entries.
+
+Ensure the documentation describes the actual migrated application.
+
+## Phase 12 — Final Audit
+
+Inspect the complete diff.
+
+Verify:
+
+- No important functionality was lost.
+- No external project was modified.
+- No backend implementation was introduced.
+- No active Vite runtime remains.
+- No duplicate routing architecture remains.
+- No incorrect imports remain.
+- No broken routes remain.
+- No misleading documentation remains.
+- No secrets were introduced.
+- No unnecessary dependencies remain.
+- No user changes were overwritten.
+
+Run final verification after the last code and configuration changes.
+
+## Phase 13 — Final Engineering Report
+
+Provide a detailed final report.
+
+Include:
+
+1. Migration summary.
+2. Verified original architecture.
+3. Final Next.js architecture.
+4. Next.js and React versions.
+5. Package manager used.
+6. Final repository structure.
+7. Feature modules migrated.
+8. Routes migrated.
+9. Authentication functionality preserved.
+10. API integrations preserved.
+11. Localization and RTL results.
+12. Theme migration results.
+13. Design system preservation.
+14. Tests executed.
+15. Type checking results.
+16. Lint results.
+17. Production build results.
+18. Vite artifacts removed.
+19. Dependencies added and removed.
+20. Documentation files updated.
+21. AGENTS.md files updated.
+22. README files updated.
+23. Remaining limitations.
+24. Outstanding blockers.
+25. Final migration status.
+
+Distinguish between:
+
+- Completed and verified.
+- Implemented but not fully verified.
+- Blocked.
+- Intentionally deferred.
+
+Never report a failed check as successful.
+
+---
+
+# 21. EXECUTION AND DECISION-MAKING RULES
+
+This is an authorized migration task.
+
+Do not stop after producing a plan.
+
+Do not ask for approval for ordinary, reversible frontend source-code changes within this repository.
+
+When a technical decision can be resolved through repository inspection or official documentation, resolve it yourself.
+
+If multiple approaches are possible:
+
+1. Evaluate their compatibility.
+2. Compare maintenance implications.
+3. Consider Next.js conventions.
+4. Preserve existing behavior.
+5. Choose the simplest maintainable implementation.
+
+Do not over-engineer.
+
+Do not introduce unnecessary custom frameworks.
+
+Do not add speculative features.
+
+Do not redesign existing screens.
+
+If a genuine external blocker exists, document it precisely and continue all independent migration work that can be completed safely.
+
+Do not fabricate integrations or successful verification.
+
+---
+
+# 22. FINAL COMPLETION REQUIREMENTS
+
+The migration is complete only when:
+
+- The existing application has been migrated to Next.js.
+- Next.js App Router is the active routing architecture.
+- The production build works.
+- Existing functionality has been preserved.
+- Feature modules follow the approved architecture.
+- Views are located in `views/`.
+- TanStack Query and Zustand responsibilities are clear.
+- API integration remains compatible with existing backend contracts.
+- Authentication behavior is preserved.
+- Persian remains the default locale.
+- RTL and LTR work correctly.
+- Light, dark, and system themes work.
+- Existing design assets and typography are preserved.
+- Existing animations and interactions are migrated.
+- Tests and type checks have been executed.
+- Vite has been safely removed as the active runtime.
+- Obsolete dependencies and configurations have been audited.
+- All relevant AGENTS.md files are updated.
+- All relevant README files are updated.
+- Architecture documentation reflects the actual implementation.
+- Changelog and ADRs are accurate.
+- No backend project or external repository was modified.
+- The final diff has been reviewed.
+- Final verification has been performed after the last modifications.
+
+---
+
+# 23. PERMANENT ENGINEERING PRINCIPLES
+
+**Inspect before changing.**
+
+**Preserve existing functionality.**
+
+**Migrate the application, not just its package.json.**
+
+**Use Next.js App Router correctly.**
+
+**Keep feature ownership explicit.**
+
+**Keep views inside feature modules.**
+
+**Use Server Components by default.**
+
+**Keep Client Components small and intentional.**
+
+**Use real API contracts.**
+
+**Never fabricate authentication.**
+
+**Never modify backend systems.**
+
+**Preserve Persian and RTL as first-class requirements.**
+
+**Preserve the existing ROOXEL design system.**
+
+**Update all relevant agent instructions and documentation.**
+
+**Remove obsolete Vite infrastructure only after verification.**
+
+**Run real tests and production builds.**
+
+**Never claim completion without evidence.**
+
+Your final objective is to deliver a fully migrated, professionally engineered, maintainable, secure, and production-ready Next.js application for ROOXEL Identity Panel.
+
+The currently loaded Identity Panel repository is your entire world of responsibility for this task.
+
+Focus exclusively on this project.
+
+Complete the migration.
+
+Verify the result.
+
+Do not modify anything outside this repository.

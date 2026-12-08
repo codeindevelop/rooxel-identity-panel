@@ -1,3 +1,5 @@
+'use client';
+
 import * as React from 'react';
 import type { SupportedLocale } from '@/i18n';
 
@@ -8,7 +10,7 @@ export interface FontContextValue {
 }
 
 export const FontContext = React.createContext<FontContextValue>({
-  currentLocale: 'en',
+  currentLocale: 'fa',
   setLocale: () => {},
   isLoaded: false,
 });

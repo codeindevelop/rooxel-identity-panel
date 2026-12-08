@@ -1,13 +1,9 @@
-'use client';
-
 import type { RouteConfig, RouteGroup } from '@/routes/types';
 import { SettingsIcon } from '@/core/icons';
-import { SettingsView } from '../views/SettingsView';
 
 export const settingsRoutes: RouteConfig[] = [
   {
     path: '/settings',
-    element: <SettingsView />,
     id: 'settings.index',
     label: 'navigation.settings',
     icon: SettingsIcon,

@@ -1,6 +1,6 @@
 'use client';
 
-import { Link } from 'react-router';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/core/ui/button';
 import { HomeIcon, HourglassIcon } from '@/core/icons';
@@ -27,7 +27,7 @@ export function ComingSoon({ titleKey, descriptionKey }: ComingSoonProps) {
         </div>
         <p className="text-muted-foreground/80 text-sm">{t('errors.comingSoonBadge')}</p>
         <Button asChild variant="outline">
-          <Link to="/dashboard">
+          <Link href="/dashboard">
             <HomeIcon className="me-2 h-4 w-4" aria-hidden />
             {t('errors.backToDashboard')}
           </Link>

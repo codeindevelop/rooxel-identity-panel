@@ -1,13 +1,17 @@
 'use client';
 
 import * as React from 'react';
-import { Link, Outlet } from 'react-router';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/core/ui/button';
 import { CloseIcon, HamburgerMenuIcon } from '@/core/icons';
 import { supportedLocales } from '@/i18n';
 
-export function PublicLayout() {
+interface PublicLayoutProps {
+  children: React.ReactNode;
+}
+
+export function PublicLayout({ children }: PublicLayoutProps) {
   const { t, i18n } = useTranslation();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
@@ -15,7 +19,7 @@ export function PublicLayout() {
     <div className="min-h-screen bg-background flex flex-col">
       <header className="sticky top-0 z-30 border-b bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/60">
         <div className="container mx-auto flex h-16 items-center justify-between px-4">
-          <Link to="/" className="font-bold text-xl" aria-label="ROOXEL">
+          <Link href="/" className="font-bold text-xl" aria-label="ROOXEL">
             ROOXEL
           </Link>
 
@@ -34,10 +38,10 @@ export function PublicLayout() {
             </select>
 
             <Button variant="ghost" size="sm" asChild className="hidden md:inline-flex">
-              <Link to="/signin">{t('auth.signIn')}</Link>
+              <Link href="/signin">{t('auth.signIn')}</Link>
             </Button>
             <Button variant="default" size="sm" asChild className="hidden md:inline-flex">
-              <Link to="/signup">{t('auth.signUp')}</Link>
+              <Link href="/signup">{t('auth.signUp')}</Link>
             </Button>
 
             <button
@@ -72,12 +76,12 @@ export function PublicLayout() {
             </select>
             <div className="flex flex-col gap-2">
               <Button variant="outline" asChild className="w-full">
-                <Link to="/signin" onClick={() => setMobileMenuOpen(false)}>
+                <Link href="/signin" onClick={() => setMobileMenuOpen(false)}>
                   {t('auth.signIn')}
                 </Link>
               </Button>
               <Button variant="default" asChild className="w-full">
-                <Link to="/signup" onClick={() => setMobileMenuOpen(false)}>
+                <Link href="/signup" onClick={() => setMobileMenuOpen(false)}>
                   {t('auth.signUp')}
                 </Link>
               </Button>
@@ -86,9 +90,7 @@ export function PublicLayout() {
         )}
       </header>
 
-      <main className="flex-1">
-        <Outlet />
-      </main>
+      <main className="flex-1">{children}</main>
 
       <footer className="border-t bg-background/50 py-6 text-center text-sm text-muted-foreground">
         &copy; {new Date().getFullYear()} ROOXEL

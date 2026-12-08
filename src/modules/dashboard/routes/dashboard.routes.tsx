@@ -1,13 +1,9 @@
-'use client';
-
 import type { RouteConfig, RouteGroup } from '@/routes/types';
 import { HomeIcon } from '@/core/icons';
-import { DashboardView } from '../views/DashboardView';
 
 export const dashboardRoutes: RouteConfig[] = [
   {
     path: '/dashboard',
-    element: <DashboardView />,
     id: 'dashboard.index',
     label: 'navigation.dashboard',
     icon: HomeIcon,

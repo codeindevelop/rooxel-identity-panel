@@ -3,8 +3,13 @@ import { render, waitFor } from '@testing-library/react';
 import { I18nextProvider } from 'react-i18next';
 import fs from 'node:fs';
 import path from 'node:path';
-import i18n, { getLocaleDirection, supportedLocales, type SupportedLocale } from '@/i18n';
-import { LocaleProvider, ThemeProvider } from '@/app/providers';
+import i18n, {
+  DEFAULT_LOCALE,
+  getLocaleDirection,
+  supportedLocales,
+  type SupportedLocale,
+} from '@/i18n';
+import { LocaleProvider, ThemeProvider } from '@/providers';
 import { FontProvider } from '@/core/fonts/FontProvider';
 import { useAuthStore, useUIStore } from '@/store';
 
@@ -32,7 +37,9 @@ describe('15-locale i18n parity, RTL/LTR direction, typography, and theme provid
     await i18n.changeLanguage('en');
   });
 
-  it('ships all 15 required locales with 100% key parity and real non-English translations', () => {
+  it('defaults to Persian (fa) and ships all 15 required locales with 100% key parity', () => {
+    expect(DEFAULT_LOCALE).toBe('fa');
+    expect(i18n.options.fallbackLng).toContain('fa');
     const expectedCodes: SupportedLocale[] = [
       'fa',
       'en',

@@ -1,1 +1,0 @@
-export { AppProviders, Providers, ThemeProvider, LocaleProvider } from './providers/index';

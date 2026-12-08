@@ -1,6 +1,6 @@
 'use client';
 
-import { Link } from 'react-router';
+import Link from 'next/link';
 import { format } from 'date-fns';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/core/ui/button';
@@ -144,7 +144,7 @@ export function AccountSummaryCard({ user, securityScore }: AccountSummaryCardPr
         </div>
 
         <Button variant="outline" asChild className="w-full">
-          <Link to="/security">
+          <Link href="/security">
             <span>{t('dashboard.improveSecurity')}</span>
             <ArrowRightIcon className="ms-1.5 h-3.5 w-3.5 rtl:rotate-180" aria-hidden />
           </Link>

@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Link, Outlet } from 'react-router';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/core/ui/button';
 import {
@@ -15,7 +15,7 @@ import { supportedLocales } from '@/i18n';
 import { useUIStore, type ThemeMode } from '@/store';
 
 interface AuthLayoutProps {
-  children?: React.ReactNode;
+  children: React.ReactNode;
 }
 
 export function AuthLayout({ children }: AuthLayoutProps) {
@@ -29,7 +29,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
     <div className="min-h-screen bg-background flex flex-col">
       <header className="h-16 border-b px-4 sm:px-6 flex items-center justify-between">
         <Link
-          to="/signin"
+          href="/signin"
           className="flex items-center gap-2 font-bold text-lg tracking-tight"
         >
           <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-primary-foreground text-xs font-bold">
@@ -87,7 +87,7 @@ export function AuthLayout({ children }: AuthLayoutProps) {
       </header>
 
       <main className="flex-1 flex items-center justify-center p-4 sm:p-6">
-        <div className="w-full max-w-md">{children || <Outlet />}</div>
+        <div className="w-full max-w-md">{children}</div>
       </main>
 
       <footer className="py-4 px-6 text-center text-xs text-muted-foreground border-t">

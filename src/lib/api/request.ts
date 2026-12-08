@@ -1,4 +1,5 @@
 import { apiBaseUrl } from '@/config/env';
+import { getMainApiServerUrl } from '@/config/server-env';
 import { ApiError } from './errors';
 import { buildUrl, serialiseBody } from './serializers';
 import { getAuthBridge } from './auth-bridge';
@@ -46,7 +47,9 @@ export async function performRequest<T>(options: RequestOptions): Promise<T> {
     withAuth = true,
   } = options;
 
-  const url = buildUrl(apiBaseUrl, path, query);
+  const serverBase = typeof window === 'undefined' ? getMainApiServerUrl() : null;
+  const baseUrl = serverBase || apiBaseUrl;
+  const url = buildUrl(baseUrl, path, query);
   const payload = serialiseBody(body);
 
   const finalHeaders: Record<string, string> = {

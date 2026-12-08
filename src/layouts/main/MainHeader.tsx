@@ -1,6 +1,6 @@
 'use client';
 
-import { Link } from 'react-router';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Badge } from '@/core/ui/badge';
 import { Button } from '@/core/ui/button';
@@ -47,7 +47,7 @@ export function MainHeader({ pageTitle, onOpenMobileMenu }: MainHeaderProps) {
 
       <div className="flex items-center gap-2">
         <Button variant="ghost" size="icon-sm" asChild className="relative">
-          <Link to="/notifications" aria-label={t('navigation.notifications')}>
+          <Link href="/notifications" aria-label={t('navigation.notifications')}>
             <BellIcon className="h-5 w-5" aria-hidden />
             {unreadCount > 0 && (
               <Badge

@@ -1,6 +1,6 @@
 'use client';
 
-import { Link } from 'react-router';
+import Link from 'next/link';
 import { useTranslation } from 'react-i18next';
 import { Button } from '@/core/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/core/ui/card';
@@ -75,7 +75,7 @@ export function QuickActionsCard() {
               asChild
               className="h-24 flex-col gap-2 justify-center"
             >
-              <Link to={action.href}>
+              <Link href={action.href}>
                 <div className={cn('p-2.5 rounded-xl', action.color)}>
                   <action.Icon className="h-5 w-5" aria-hidden />
                 </div>

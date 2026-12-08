@@ -1,7 +1,8 @@
 'use client';
 
 import * as React from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { useTranslation } from 'react-i18next';
 import { toast } from 'sonner';
 import { isApiError } from '@/lib/api';
@@ -16,9 +17,9 @@ import { AuthBrandHeader } from '../components/AuthBrandHeader';
 
 export function VerifyEmailView() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
-  const [searchParams] = useSearchParams();
-  const queryToken = searchParams.get('token');
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const queryToken = searchParams?.get('token') ?? null;
 
   const [code, setCode] = React.useState(queryToken || '');
   const [status, setStatus] = React.useState<'idle' | 'success' | 'error'>('idle');
@@ -50,7 +51,7 @@ export function VerifyEmailView() {
       await verifyMutation.mutateAsync({ token: tokenValue });
       setStatus('success');
       toast.success(t('auth.emailVerified'));
-      window.setTimeout(() => navigate('/signin', { replace: true }), 1500);
+      window.setTimeout(() => router.replace('/signin'), 1500);
     } catch (error) {
       const msg = isApiError(error)
         ? error.firstMessage
@@ -88,7 +89,7 @@ export function VerifyEmailView() {
           </CardHeader>
           <CardContent>
             <Button asChild className="w-full">
-              <Link to="/signin">
+              <Link href="/signin">
                 <ArrowLeftIcon className="me-2 h-4 w-4 rtl:rotate-180" />
                 {t('auth.signIn')}
               </Link>
@@ -169,7 +170,7 @@ export function VerifyEmailView() {
           </div>
 
           <div className="text-center">
-            <Link to="/signin" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
+            <Link href="/signin" className="inline-flex items-center gap-1 text-sm text-primary hover:underline">
               <ArrowLeftIcon className="h-3.5 w-3.5 rtl:rotate-180" />
               <span>{t('auth.backToSignIn')}</span>
             </Link>

@@ -18,6 +18,9 @@ import az from './locales/az.json';
 import ku from './locales/ku.json';
 import pt from './locales/pt.json';
 
+export const LOCALE_STORAGE_KEY = 'rooxel-locale';
+export const DEFAULT_LOCALE = 'fa' as const;
+
 const resources = {
   en: { translation: en },
   fa: { translation: fa },
@@ -36,30 +39,31 @@ const resources = {
   pt: { translation: pt },
 };
 
-i18n
-  .use(LanguageDetector)
-  .use(initReactI18next)
-  .init({
-    resources,
-    fallbackLng: 'en',
-    lng: 'en',
-    debug: import.meta.env.DEV,
-    interpolation: {
-      escapeValue: false,
-    },
-    detection: {
-      order: ['localStorage', 'navigator', 'htmlTag'],
-      caches: ['localStorage'],
-      lookupLocalStorage: 'rooxel-locale',
-    },
-    react: {
-      useSuspense: false,
-    },
-  });
+if (typeof window !== 'undefined') {
+  i18n.use(LanguageDetector);
+}
+
+i18n.use(initReactI18next).init({
+  resources,
+  fallbackLng: DEFAULT_LOCALE,
+  lng: DEFAULT_LOCALE,
+  debug: process.env.NODE_ENV === 'development',
+  interpolation: {
+    escapeValue: false,
+  },
+  detection: {
+    order: ['localStorage'],
+    caches: ['localStorage'],
+    lookupLocalStorage: LOCALE_STORAGE_KEY,
+  },
+  react: {
+    useSuspense: false,
+  },
+});
 
 export const supportedLocales = [
-  { code: 'en', name: 'English', nativeName: 'English', rtl: false },
   { code: 'fa', name: 'Persian', nativeName: 'فارسی', rtl: true },
+  { code: 'en', name: 'English', nativeName: 'English', rtl: false },
   { code: 'de', name: 'German', nativeName: 'Deutsch', rtl: false },
   { code: 'fr', name: 'French', nativeName: 'Français', rtl: false },
   { code: 'es', name: 'Spanish', nativeName: 'Español', rtl: false },
@@ -76,6 +80,10 @@ export const supportedLocales = [
 ] as const;
 
 export type SupportedLocale = (typeof supportedLocales)[number]['code'];
+
+export function isSupportedLocale(value: string | null | undefined): value is SupportedLocale {
+  return Boolean(value && supportedLocales.some((locale) => locale.code === value));
+}
 
 export function getLocaleDirection(locale: SupportedLocale): 'ltr' | 'rtl' {
   const found = supportedLocales.find((l) => l.code === locale);

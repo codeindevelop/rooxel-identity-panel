@@ -1,4 +1,4 @@
-import { Link } from 'react-router';
+import Link from 'next/link';
 
 interface AuthBrandHeaderProps {
   title: string;
@@ -9,7 +9,7 @@ export function AuthBrandHeader({ title, description }: AuthBrandHeaderProps) {
   return (
     <div className="mb-8 text-center">
       <Link
-        to="/"
+        href="/"
         className="mb-4 inline-flex items-center gap-2 text-2xl font-bold tracking-tight text-foreground"
       >
         <span className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-primary text-sm font-bold text-primary-foreground">

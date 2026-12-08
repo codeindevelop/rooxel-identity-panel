@@ -1,10 +1,8 @@
-import type { ComponentType, ReactElement } from 'react';
+import type { ComponentType } from 'react';
 
 export interface RouteConfig {
   /** Path segment for this route */
   path: string;
-  /** Component to render */
-  element: ReactElement;
   /** Route identifier for navigation */
   id: string;
   /** Human-readable label (i18n key) */
