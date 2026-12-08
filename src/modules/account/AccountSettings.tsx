@@ -7,15 +7,14 @@ import { z } from 'zod';
 import { Button } from '@/core/ui/button';
 import { Input } from '@/core/ui/input';
 import { Label } from '@/core/ui/label';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/core/ui/card';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/core/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/core/ui/tabs';
 import { Separator } from '@/core/ui/separator';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store';
 import { authService } from '@/modules/auth/services/auth.service';
 import { toast } from 'sonner';
-import { MailIcon as Mail, UserIcon as User, LockIcon as Lock, TrashBinMinimalisticIcon as Trash2, DangerIcon as AlertTriangle, DownloadIcon as Download, RefreshIcon as Loader2, CheckIcon as Check, CopyIcon as Copy } from '@/core/icons';
-import { cn } from '@/core/utils/cn';
+import { MailIcon as Mail, UserIcon as User, TrashBinMinimalisticIcon as Trash2, DangerIcon as AlertTriangle, DownloadIcon as Download, CheckIcon as Check } from '@/core/icons';
 import { Badge } from '@/core/ui/badge';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/core/ui/alert-dialog';
 
@@ -71,7 +70,7 @@ export function AccountSettings() {
     },
   });
 
-  const handleEmailChange = async (data: EmailChangeFormData) => {
+  const handleEmailChange = async (_data: EmailChangeFormData) => {
     setIsLoading(true);
     try {
       // This would call an API to change email
@@ -366,33 +365,5 @@ export function AccountSettings() {
         </TabsContent>
       </Tabs>
     </div>
-  );
-}
-
-function AlertTriangle({ className, ...props }: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
-      <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z" />
-      <line x1="12" y1="9" x2="12" y2="13" />
-      <line x1="12" y1="17" x2="12.01" y2="17" />
-    </svg>
-  );
-}
-
-function Download({ className, ...props }: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <polyline points="7 10 12 15 17 10" />
-      <line x1="12" y1="15" x2="12" y2="3" />
-    </svg>
-  );
-}
-
-function Check({ className, ...props }: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
-      <polyline points="20 6 9 17 4 12" />
-    </svg>
   );
 }

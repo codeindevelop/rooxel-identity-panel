@@ -18,7 +18,7 @@ export function ResetPassword() {
   const [searchParams] = useSearchParams();
   const [isLoading, setIsLoading] = React.useState(false);
   const [isSubmitted, setIsSubmitted] = React.useState(false);
-  const [showPassword, setShowPassword] = React.useState(false);
+  const [showPassword] = React.useState(false);
   const token = searchParams.get('token');
 
   const {

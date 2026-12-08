@@ -1,5 +1,5 @@
 import { api, ApiError } from '@/lib/api';
-import { useAuthStore } from '@/store';
+import { useAuthStore, type CurrentUser } from '@/store';
 import type { SignInFormData, SignUpFormData, ForgotPasswordFormData, ResetPasswordFormData, MFASetupFormData, VerifyEmailFormData } from '../types';
 
 export interface AuthTokens {
@@ -9,21 +9,11 @@ export interface AuthTokens {
   refreshExpiresIn: number;
 }
 
-export interface User {
-  id: string;
-  email: string;
-  username?: string;
-  displayName?: string;
-  avatarUrl?: string;
-  roles: string[];
-  permissions: string[];
-  locale: string;
-  timezone: string;
-  emailVerified: boolean;
-  phoneVerified: boolean;
-  mfaEnabled: boolean;
-  createdAt: string;
-  updatedAt: string;
+export interface User extends CurrentUser {
+  roles?: string[];
+  permissions?: string[];
+  firstName?: string;
+  lastName?: string;
 }
 
 export interface MFASetupResponse {
@@ -147,13 +137,13 @@ export const authService = {
     await api.delete('/auth/me/avatar');
   },
 
-  async getSessions(): Promise<Array<{ id: string; userAgent: string; ip: string; createdAt: string; lastUsedAt: string }>> {
-    const response = await api.get('/auth/sessions');
+  async getSessions(): Promise<Array<{ id: string; device: string; browser: string; os: string; ip: string; location: string; current: boolean; lastActive: string; createdAt: string }>> {
+    const response = await api.get<Array<{ id: string; device: string; browser: string; os: string; ip: string; location: string; current: boolean; lastActive: string; createdAt: string }>>('/auth/sessions');
     return response;
   },
 
-  async getDevices(): Promise<Array<{ id: string; name: string; userAgent: string; ip: string; trusted: boolean; createdAt: string }>> {
-    const response = await api.get('/auth/devices');
+  async getDevices(): Promise<Array<{ id: string; name: string; type: string; trusted: boolean; lastActive: string }>> {
+    const response = await api.get<Array<{ id: string; name: string; type: string; trusted: boolean; lastActive: string }>>('/auth/devices');
     return response;
   },
 

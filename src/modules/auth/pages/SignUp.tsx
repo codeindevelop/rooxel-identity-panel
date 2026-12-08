@@ -22,7 +22,7 @@ export function SignUp() {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const { setSession } = useAuthStore();
-  const [showPassword, setShowPassword] = React.useState(false);
+  const [showPassword] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(false);
   const callbackUrl = searchParams.get('callbackUrl') || '/dashboard';
 

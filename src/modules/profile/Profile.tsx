@@ -7,7 +7,7 @@ import { z } from 'zod';
 import { Button } from '@/core/ui/button';
 import { Input } from '@/core/ui/input';
 import { Label } from '@/core/ui/label';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/core/ui/card';
+import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/core/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/core/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/core/ui/avatar';
 import { Separator } from '@/core/ui/separator';
@@ -41,14 +41,13 @@ type ProfileFormData = z.infer<typeof profileSchema>;
 export function Profile() {
   const { t } = useTranslation();
   const { user, updateUser } = useAuthStore();
-  const [isLoading, setIsLoading] = React.useState(false);
+  const [activeTab, setActiveTab] = React.useState('personal');
   const [isSaving, setIsSaving] = React.useState(false);
   const [avatarUploading, setAvatarUploading] = React.useState(false);
 
   const {
     register,
     handleSubmit,
-    setValue,
     reset,
     formState: { errors, isDirty, isValid },
   } = useForm<ProfileFormData>({
@@ -138,7 +137,7 @@ export function Profile() {
     setAvatarUploading(true);
     try {
       const result = await authService.uploadAvatar(file);
-      updateUser({ ...user, avatarUrl: result.avatarUrl } as any);
+      updateUser({ ...user, avatarUrl: result.avatarUrl } as CurrentUser);
       toast.success(t('profile.avatarUpdated'));
     } catch (error) {
       if (error instanceof Error) {
@@ -149,23 +148,6 @@ export function Profile() {
     } finally {
       setAvatarUploading(false);
       event.target.value = '';
-    }
-  };
-
-  const handleAvatarRemove = async () => {
-    setAvatarUploading(true);
-    try {
-      await authService.deleteAvatar();
-      updateUser({ ...user, avatarUrl: undefined } as any);
-      toast.success(t('profile.avatarRemoved'));
-    } catch (error) {
-      if (error instanceof Error) {
-        toast.error(t('errors.error'), { description: error.message });
-      } else {
-        toast.error(t('errors.error'), { description: t('profile.removeFailed') });
-      }
-    } finally {
-      setAvatarUploading(false);
     }
   };
 
@@ -231,7 +213,7 @@ export function Profile() {
                   <div className="flex items-center justify-center gap-2">
                     {user?.emailVerified && (
                       <Badge variant="secondary" className="gap-1">
-                        <Check className="h-3 w-3" />
+                        <CheckIcon className="h-3 w-3" />
                         {t('account.emailVerified')}
                       </Badge>
                     )}
@@ -302,7 +284,7 @@ export function Profile() {
         {/* Main content */}
         <div className="lg:col-span-3">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            <Tabs defaultValue={activeTab} onValueChange={setActiveTab} className="space-y-6">
+            <Tabs value={activeTab} onValueChange={setActiveTab} className="space-y-6">
               <TabsList className="grid w-full grid-cols-3">
                 <TabsTrigger value="personal">{t('profile.personalInfo')}</TabsTrigger>
                 <TabsTrigger value="contact">{t('profile.contactInfo')}</TabsTrigger>

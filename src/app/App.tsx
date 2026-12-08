@@ -58,6 +58,7 @@ export function App() {
       <BrowserRouter>
         <Providers>
           <Routes>
+            <Route path="/" element={<Navigate to="/dashboard" replace />} />
             {/* Public routes - accessible to unauthenticated users */}
             <Route element={<PublicLayout />}>
               <Route path="/signin" element={<PublicOnlyRoute><SignIn /></PublicOnlyRoute>} />

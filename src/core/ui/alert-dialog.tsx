@@ -10,14 +10,26 @@ function AlertDialog({ ...props }: AlertDialogPrimitive.Root.Props) {
 
 function AlertDialogTrigger({
   asChild,
+  children,
   ...props
 }: AlertDialogPrimitive.Trigger.Props & { asChild?: boolean }) {
+  if (asChild && React.isValidElement(children)) {
+    return (
+      <AlertDialogPrimitive.Trigger
+        data-slot="alert-dialog-trigger"
+        render={children}
+        {...props}
+      />
+    )
+  }
+
   return (
     <AlertDialogPrimitive.Trigger
       data-slot="alert-dialog-trigger"
-      asChild={asChild}
       {...props}
-    />
+    >
+      {children}
+    </AlertDialogPrimitive.Trigger>
   )
 }
 

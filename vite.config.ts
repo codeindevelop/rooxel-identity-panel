@@ -51,7 +51,9 @@ export default defineConfig(({ mode }) => {
       alias: aliases,
     },
     server: {
+      host: '0.0.0.0',
       port: 3000,
+      allowedHosts: true,
       proxy: {
         [apiBaseUrl]: {
           target: proxyTarget,
@@ -61,6 +63,7 @@ export default defineConfig(({ mode }) => {
       },
     },
     preview: {
+      host: '0.0.0.0',
       port: 3000,
     },
     build: {

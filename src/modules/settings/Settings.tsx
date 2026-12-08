@@ -5,7 +5,6 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Button } from '@/core/ui/button';
-import { Input } from '@/core/ui/input';
 import { Label } from '@/core/ui/label';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/core/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/core/ui/tabs';
@@ -20,17 +19,13 @@ import { PaletteIcon as Palette } from '@solar-icons/react/line-duotone/palette'
 import { BellIcon as Bell } from '@solar-icons/react/line-duotone/bell';
 import { ShieldIcon as Shield } from '@solar-icons/react/line-duotone/shield';
 import { GlobeIcon as Globe } from '@solar-icons/react/line-duotone/globe';
-import { ClockCircleIcon as Clock } from '@solar-icons/react/line-duotone/clock-circle';
 import { CheckIcon as Check } from '@solar-icons/react/line-duotone/check';
 import { DisketteIcon as Save } from '@solar-icons/react/line-duotone/diskette';
 import { SunIcon as Sun } from '@solar-icons/react/line-duotone/sun';
 import { MoonIcon as Moon } from '@solar-icons/react/line-duotone/moon';
 import { MonitorIcon as Monitor } from '@solar-icons/react/line-duotone/monitor';
 import { LayersIcon as Layers } from '@solar-icons/react/line-duotone/layers';
-import { LetterIcon as Mail } from '@solar-icons/react/line-duotone/letter';
-import { SmartphoneIcon as Smartphone } from '@solar-icons/react/line-duotone/smartphone';
 import { cn } from '@/core/utils/cn';
-import { Badge } from '@/core/ui/badge';
 
 const appearanceSchema = z.object({
   theme: z.enum(['light', 'dark', 'system']),
@@ -188,7 +183,7 @@ export function Settings() {
     }
   };
 
-  const handleNotificationsSave = async (data: NotificationsFormData) => {
+  const handleNotificationsSave = async (_data: NotificationsFormData) => {
     setIsSaving(true);
     try {
       // await authService.updateNotificationPreferences(data);
@@ -200,7 +195,7 @@ export function Settings() {
     }
   };
 
-  const handlePrivacySave = async (data: PrivacyFormData) => {
+  const handlePrivacySave = async (_data: PrivacyFormData) => {
     setIsSaving(true);
     try {
       // await authService.updatePrivacySettings(data);

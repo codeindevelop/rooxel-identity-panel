@@ -13,7 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store';
 import { authService } from '@/modules/auth/services/auth.service';
 import { toast } from 'sonner';
-import { Lock, Key, Shield, Smartphone, Check, Copy, Trash2, EyeIcon as Eye, EyeClosedIcon as EyeOff } from '@/core/icons';
+import { LockIcon as Lock, KeyIcon as Key, ShieldIcon as Shield, SmartphoneIcon as Smartphone, CheckIcon as Check, CopyIcon as Copy, TrashBinMinimalisticIcon as Trash2, EyeIcon as Eye, EyeClosedIcon as EyeOff } from '@/core/icons';
 import { cn } from '@/core/utils/cn';
 import { Badge } from '@/core/ui/badge';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/core/ui/alert-dialog';
