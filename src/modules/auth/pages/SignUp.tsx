@@ -15,13 +15,13 @@ import { authService } from '../services/auth.service';
 import { signUpSchema, type SignUpFormData } from '../types';
 import { useAuthStore } from '@/store';
 import { toast } from 'sonner';
-import { Mail, Lock, User, Eye, EyeOff, Github, Chrome, UserCheck } from 'lucide-react';
+import { MailIcon, LockIcon, UserIcon, GithubIcon, ChromeIcon, UserCheckIcon } from '@/core/icons'
 
 export function SignUp() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { setAuth } = useAuthStore();
+  const { setSession } = useAuthStore();
   const [showPassword, setShowPassword] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(false);
   const callbackUrl = searchParams.get('callbackUrl') || '/dashboard';
@@ -50,7 +50,7 @@ export function SignUp() {
       } else {
         // If no verification needed, we need to sign in
         const signInResult = await authService.signIn({ email: data.email, password: data.password });
-        setAuth(signInResult.tokens, signInResult.user);
+        setSession(signInResult.tokens, signInResult.user);
         toast.success(t('auth.signIn'), { description: t('common.welcome') });
         navigate(callbackUrl, { replace: true });
       }
@@ -104,7 +104,7 @@ export function SignUp() {
                 type="email"
                 placeholder={t('auth.enterEmail')}
                 error={errors.email?.message}
-                icon={<Mail className="h-4 w-4" />}
+                icon={<MailIcon className="h-4 w-4" />}
                 {...register('email')}
                 disabled={isLoading}
                 autoComplete="email"
@@ -119,7 +119,7 @@ export function SignUp() {
                 type="text"
                 placeholder={t('auth.enterUsername')}
                 error={errors.username?.message}
-                icon={<User className="h-4 w-4" />}
+                icon={<UserIcon className="h-4 w-4" />}
                 {...register('username')}
                 disabled={isLoading}
                 autoComplete="username"
@@ -133,7 +133,7 @@ export function SignUp() {
                 type="text"
                 placeholder={t('auth.enterDisplayName')}
                 error={errors.displayName?.message}
-                icon={<UserCheck className="h-4 w-4" />}
+                icon={<UserCheckIcon className="h-4 w-4" />}
                 {...register('displayName')}
                 disabled={isLoading}
                 autoComplete="name"
@@ -147,7 +147,7 @@ export function SignUp() {
                 type={showPassword ? 'text' : 'password'}
                 placeholder={t('auth.enterPassword')}
                 error={errors.password?.message}
-                icon={<Lock className="h-4 w-4" />}
+                icon={<LockIcon className="h-4 w-4" />}
                 {...register('password')}
                 disabled={isLoading}
                 autoComplete="new-password"
@@ -175,7 +175,7 @@ export function SignUp() {
                 type={showPassword ? 'text' : 'password'}
                 placeholder={t('auth.enterPassword')}
                 error={errors.confirmPassword?.message}
-                icon={<Lock className="h-4 w-4" />}
+                icon={<LockIcon className="h-4 w-4" />}
                 {...register('confirmPassword')}
                 disabled={isLoading}
                 autoComplete="new-password"
@@ -210,11 +210,11 @@ export function SignUp() {
 
           <div className="space-y-3">
             <Button variant="outline" className="w-full" onClick={() => handleOAuthSignUp('google')} disabled={isLoading}>
-              <Chrome className="mr-2 h-4 w-4" />
+              <ChromeIcon className="mr-2 h-4 w-4" />
               {t('auth.signInWithGoogle')}
             </Button>
             <Button variant="outline" className="w-full" onClick={() => handleOAuthSignUp('github')} disabled={isLoading}>
-              <Github className="mr-2 h-4 w-4" />
+              <GithubIcon className="mr-2 h-4 w-4" />
               {t('auth.signInWithGitHub')}
             </Button>
           </div>

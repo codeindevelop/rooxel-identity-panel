@@ -1,11 +1,10 @@
 'use client';
 
-import * as React from 'react';
 import { Link } from 'react-router';
 import { Button } from '@/core/ui/button';
 import { useTranslation } from 'react-i18next';
 import { HomeIcon } from '@solar-icons/react/line-duotone/home';
-import { SearchIcon } from '@solar-icons/react/line-duotone/search';
+import { MagnifierIcon as SearchIcon } from '@solar-icons/react/line-duotone/magnifier';
 import { RefreshIcon } from '@solar-icons/react/line-duotone/refresh';
 
 export function Error404() {

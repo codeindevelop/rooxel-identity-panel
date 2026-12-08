@@ -14,7 +14,7 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store';
 import { authService } from '@/modules/auth/services/auth.service';
 import { toast } from 'sonner';
-import { Mail, User, Lock, Trash2, AlertTriangle, Download, Loader2, Check, Copy } from 'lucide-react';
+import { MailIcon as Mail, UserIcon as User, LockIcon as Lock, TrashBinMinimalisticIcon as Trash2, DangerIcon as AlertTriangle, DownloadIcon as Download, RefreshIcon as Loader2, CheckIcon as Check, CopyIcon as Copy } from '@/core/icons';
 import { cn } from '@/core/utils/cn';
 import { Badge } from '@/core/ui/badge';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/core/ui/alert-dialog';

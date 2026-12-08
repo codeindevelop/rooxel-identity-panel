@@ -1,8 +1,7 @@
 'use client';
 
-import * as React from 'react';
 import { Dashboard } from '../Dashboard';
-import { RouteConfig } from '@/routes/types';
+import type { RouteConfig } from '@/routes/types';
 import { LayoutListIcon } from '@solar-icons/react/line-duotone/layout-list';
 
 /**

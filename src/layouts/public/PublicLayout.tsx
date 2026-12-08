@@ -1,17 +1,16 @@
 'use client';
 
 import * as React from 'react';
-import { Outlet, Link, useLocation } from 'react-router';
+import { Outlet, Link } from 'react-router';
 import { cn } from '@/core/utils/cn';
 import { Button } from '@/core/ui/button';
 import { useTranslation } from 'react-i18next';
-import { Globe, Menu, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import i18n from '@/i18n';
 import { supportedLocales } from '@/i18n';
 
 export function PublicLayout() {
   const { t } = useTranslation();
-  const location = useLocation();
   const [mobileMenuOpen, setMobileMenuOpen] = React.useState(false);
 
   return (

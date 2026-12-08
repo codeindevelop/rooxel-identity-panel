@@ -12,16 +12,17 @@ import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/core/ui/tabs';
 import { Avatar, AvatarFallback, AvatarImage } from '@/core/ui/avatar';
 import { Separator } from '@/core/ui/separator';
 import { useTranslation } from 'react-i18next';
-import { useAuthStore } from '@/store';
+import { useAuthStore, type CurrentUser } from '@/store';
 import { authService } from '@/modules/auth/services/auth.service';
 import { toast } from 'sonner';
-import { User, Mail, MapPin, Link as LinkIcon, Calendar, Loader2, Camera, Trash2, Check, Save } from 'lucide-react';
+import { UserIcon, MailIcon, MapPinIcon, LinkIcon, CameraIcon, CheckIcon, SaveIcon, ShieldIcon, DangerIcon } from '@/core/icons';
+import { Badge } from '@/core/ui/badge';
 import { cn } from '@/core/utils/cn';
 
 const profileSchema = z.object({
   displayName: z.string().min(1, 'validation.required').max(100, 'validation.maxLength'),
-  firstName: z.string().max(50, 'validation.maxLength').optional(),
-  lastName: z.string().max(50, 'validation.maxLength').optional(),
+  givenName: z.string().max(50, 'validation.maxLength').optional(),
+  familyName: z.string().max(50, 'validation.maxLength').optional(),
   middleName: z.string().max(50, 'validation.maxLength').optional(),
   bio: z.string().max(500, 'validation.maxLength').optional(),
   website: z.string().url('validation.url').optional().or(z.literal('')),
@@ -37,43 +38,12 @@ const profileSchema = z.object({
 
 type ProfileFormData = z.infer<typeof profileSchema>;
 
-interface ProfileData {
-  id: string;
-  email: string;
-  username?: string;
-  displayName?: string;
-  firstName?: string;
-  lastName?: string;
-  middleName?: string;
-  bio?: string;
-  website?: string;
-  location?: string;
-  phoneNumber?: string;
-  dateOfBirth?: string;
-  gender?: string;
-  pronouns?: string;
-  twitter?: string;
-  linkedin?: string;
-  github?: string;
-  avatarUrl?: string;
-  roles: string[];
-  permissions: string[];
-  locale: string;
-  timezone: string;
-  emailVerified: boolean;
-  phoneVerified: boolean;
-  mfaEnabled: boolean;
-  createdAt: string;
-  updatedAt: string;
-}
-
 export function Profile() {
   const { t } = useTranslation();
   const { user, updateUser } = useAuthStore();
   const [isLoading, setIsLoading] = React.useState(false);
   const [isSaving, setIsSaving] = React.useState(false);
   const [avatarUploading, setAvatarUploading] = React.useState(false);
-  const [activeTab, setActiveTab] = React.useState('personal');
 
   const {
     register,
@@ -85,8 +55,8 @@ export function Profile() {
     resolver: zodResolver(profileSchema),
     defaultValues: {
       displayName: '',
-      firstName: '',
-      lastName: '',
+      givenName: '',
+      familyName: '',
       middleName: '',
       bio: '',
       website: '',
@@ -105,8 +75,8 @@ export function Profile() {
     if (user) {
       reset({
         displayName: user.displayName || '',
-        firstName: user.firstName || '',
-        lastName: user.lastName || '',
+        givenName: user.givenName || '',
+        familyName: user.familyName || '',
         middleName: user.middleName || '',
         bio: user.bio || '',
         website: user.website || '',
@@ -125,8 +95,20 @@ export function Profile() {
   const onSubmit = async (data: ProfileFormData) => {
     setIsSaving(true);
     try {
-      const updatedUser = await authService.updateProfile(data);
-      updateUser(updatedUser);
+      // Map form fields (givenName/familyName) to API format (firstName/lastName)
+      const apiData = {
+        ...data,
+        firstName: data.givenName,
+        lastName: data.familyName,
+      };
+      const updatedUser = await authService.updateProfile(apiData);
+      // Map API response (firstName/lastName) to store format (givenName/familyName)
+      const mappedUser = {
+        ...updatedUser,
+        givenName: updatedUser.firstName ?? updatedUser.givenName ?? '',
+        familyName: updatedUser.lastName ?? updatedUser.familyName ?? '',
+      } as CurrentUser;
+      updateUser(mappedUser);
       toast.success(t('profile.changesSaved'), { description: t('profile.profileUpdated') });
     } catch (error) {
       if (error instanceof Error) {
@@ -228,7 +210,7 @@ export function Profile() {
                         avatarUploading && 'opacity-50 pointer-events-none'
                       )}
                     >
-                      <Camera className="h-4 w-4" />
+                      <CameraIcon className="h-4 w-4" />
                       <input
                         id="avatar-upload"
                         type="file"
@@ -255,7 +237,7 @@ export function Profile() {
                     )}
                     {user?.mfaEnabled && (
                       <Badge variant="secondary" className="gap-1">
-                        <Shield className="h-3 w-3" />
+                        <ShieldIcon className="h-3 w-3" />
                         {t('security.mfaEnabled')}
                       </Badge>
                     )}
@@ -267,8 +249,8 @@ export function Profile() {
                 {/* Navigation tabs */}
                 <nav className="space-y-1" role="tablist" aria-label="Profile sections">
                   {[
-                    { id: 'personal', label: t('profile.personalInfo'), icon: User },
-                    { id: 'contact', label: t('profile.contactInfo'), icon: Mail },
+                    { id: 'personal', label: t('profile.personalInfo'), icon: UserIcon },
+                    { id: 'contact', label: t('profile.contactInfo'), icon: MailIcon },
                     { id: 'social', label: t('profile.socialLinks'), icon: LinkIcon },
                   ].map((tab) => (
                     <button
@@ -320,252 +302,260 @@ export function Profile() {
         {/* Main content */}
         <div className="lg:col-span-3">
           <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
-            {/* Personal Info Tab */}
-            <TabsContent id="personal-panel" role="tabpanel" aria-labelledby="personal-tab" className={activeTab === 'personal' ? 'block' : 'hidden'}>
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <User className="h-5 w-5" />
-                    {t('profile.personalInfo')}
-                  </CardTitle>
-                  <CardDescription>{t('profile.personalInfoDescription')}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label htmlFor="displayName">{t('profile.displayName')}</Label>
-                      <Input
-                        id="displayName"
-                        placeholder={t('profile.enterDisplayName')}
-                        error={errors.displayName?.message}
-                        {...register('displayName')}
-                        disabled={isSaving}
-                      />
+            <Tabs defaultValue={activeTab} onValueChange={setActiveTab} className="space-y-6">
+              <TabsList className="grid w-full grid-cols-3">
+                <TabsTrigger value="personal">{t('profile.personalInfo')}</TabsTrigger>
+                <TabsTrigger value="contact">{t('profile.contactInfo')}</TabsTrigger>
+                <TabsTrigger value="social">{t('profile.socialLinks')}</TabsTrigger>
+              </TabsList>
+
+              {/* Personal Info Tab */}
+              <TabsContent value="personal" className="space-y-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <UserIcon className="h-5 w-5" />
+                      {t('profile.personalInfo')}
+                    </CardTitle>
+                    <CardDescription>{t('profile.personalInfoDescription')}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <div className="grid gap-4 md:grid-cols-2">
+                      <div className="space-y-2">
+                        <Label htmlFor="displayName">{t('profile.displayName')}</Label>
+                        <Input
+                          id="displayName"
+                          placeholder={t('profile.enterDisplayName')}
+                          error={errors.displayName?.message}
+                          {...register('displayName')}
+                          disabled={isSaving}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="username">{t('auth.username')}</Label>
+                        <Input
+                          id="username"
+                          value={user?.username || ''}
+                          disabled
+                          className="bg-muted"
+                        />
+                        <p className="text-xs text-muted-foreground">{t('profile.usernameCannotChange')}</p>
+                      </div>
                     </div>
+
+                    <div className="grid gap-4 md:grid-cols-3">
+                      <div className="space-y-2">
+                        <Label htmlFor="givenName">{t('profile.firstName')}</Label>
+                        <Input
+                          id="givenName"
+                          placeholder={t('profile.enterFirstName')}
+                          {...register('givenName')}
+                          disabled={isSaving}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="middleName">{t('profile.middleName')}</Label>
+                        <Input
+                          id="middleName"
+                          placeholder={t('profile.enterMiddleName')}
+                          {...register('middleName')}
+                          disabled={isSaving}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="familyName">{t('profile.lastName')}</Label>
+                        <Input
+                          id="familyName"
+                          placeholder={t('profile.enterLastName')}
+                          {...register('familyName')}
+                          disabled={isSaving}
+                        />
+                      </div>
+                    </div>
+
                     <div className="space-y-2">
-                      <Label htmlFor="username">{t('auth.username')}</Label>
+                      <Label htmlFor="bio">{t('profile.bio')}</Label>
+                      <textarea
+                        id="bio"
+                        className="w-full min-h-[100px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                        placeholder={t('profile.enterBio')}
+                        {...register('bio')}
+                        disabled={isSaving}
+                        rows={4}
+                      />
+                      <p className="text-xs text-muted-foreground">{t('profile.bioDescription')}</p>
+                    </div>
+
+                    <div className="grid gap-4 md:grid-cols-2">
+                      <div className="space-y-2">
+                        <Label htmlFor="website">{t('profile.website')}</Label>
+                        <Input
+                          id="website"
+                          type="url"
+                          placeholder="https://example.com"
+                          error={errors.website?.message}
+                          icon={<LinkIcon className="h-4 w-4" />}
+                          {...register('website')}
+                          disabled={isSaving}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="location">{t('profile.location')}</Label>
+                        <Input
+                          id="location"
+                          placeholder={t('profile.enterLocation')}
+                          icon={<MapPinIcon className="h-4 w-4" />}
+                          {...register('location')}
+                          disabled={isSaving}
+                        />
+                      </div>
+                    </div>
+
+                    <div className="grid gap-4 md:grid-cols-3">
+                      <div className="space-y-2">
+                        <Label htmlFor="dateOfBirth">{t('profile.dateOfBirth')}</Label>
+                        <Input
+                          id="dateOfBirth"
+                          type="date"
+                          {...register('dateOfBirth')}
+                          disabled={isSaving}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="gender">{t('profile.gender')}</Label>
+                        <Input
+                          id="gender"
+                          placeholder={t('profile.enterGender')}
+                          {...register('gender')}
+                          disabled={isSaving}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="pronouns">{t('profile.pronouns')}</Label>
+                        <Input
+                          id="pronouns"
+                          placeholder={t('profile.enterPronouns')}
+                          {...register('pronouns')}
+                          disabled={isSaving}
+                        />
+                      </div>
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              {/* Contact Info Tab */}
+              <TabsContent value="contact" className="space-y-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <MailIcon className="h-5 w-5" />
+                      {t('profile.contactInfo')}
+                    </CardTitle>
+                    <CardDescription>{t('profile.contactInfoDescription')}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <div className="space-y-2">
+                      <Label htmlFor="email">{t('auth.email')}</Label>
                       <Input
-                        id="username"
-                        value={user?.username || ''}
+                        id="email"
+                        type="email"
+                        value={user?.email || ''}
                         disabled
                         className="bg-muted"
                       />
-                      <p className="text-xs text-muted-foreground">{t('profile.usernameCannotChange')}</p>
-                    </div>
-                  </div>
-
-                  <div className="grid gap-4 md:grid-cols-3">
-                    <div className="space-y-2">
-                      <Label htmlFor="firstName">{t('profile.firstName')}</Label>
-                      <Input
-                        id="firstName"
-                        placeholder={t('profile.enterFirstName')}
-                        {...register('firstName')}
-                        disabled={isSaving}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="middleName">{t('profile.middleName')}</Label>
-                      <Input
-                        id="middleName"
-                        placeholder={t('profile.enterMiddleName')}
-                        {...register('middleName')}
-                        disabled={isSaving}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="lastName">{t('profile.lastName')}</Label>
-                      <Input
-                        id="lastName"
-                        placeholder={t('profile.enterLastName')}
-                        {...register('lastName')}
-                        disabled={isSaving}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="bio">{t('profile.bio')}</Label>
-                    <textarea
-                      id="bio"
-                      className="w-full min-h-[100px] rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background file:border-0 file:bg-transparent file:text-sm file:font-medium placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-                      placeholder={t('profile.enterBio')}
-                      {...register('bio')}
-                      disabled={isSaving}
-                      rows={4}
-                    />
-                    <p className="text-xs text-muted-foreground">{t('profile.bioDescription')}</p>
-                  </div>
-
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label htmlFor="website">{t('profile.website')}</Label>
-                      <Input
-                        id="website"
-                        type="url"
-                        placeholder="https://example.com"
-                        error={errors.website?.message}
-                        icon={<LinkIcon className="h-4 w-4" />}
-                        {...register('website')}
-                        disabled={isSaving}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="location">{t('profile.location')}</Label>
-                      <Input
-                        id="location"
-                        placeholder={t('profile.enterLocation')}
-                        icon={<MapPin className="h-4 w-4" />}
-                        {...register('location')}
-                        disabled={isSaving}
-                      />
-                    </div>
-                  </div>
-
-                  <div className="grid gap-4 md:grid-cols-3">
-                    <div className="space-y-2">
-                      <Label htmlFor="dateOfBirth">{t('profile.dateOfBirth')}</Label>
-                      <Input
-                        id="dateOfBirth"
-                        type="date"
-                        {...register('dateOfBirth')}
-                        disabled={isSaving}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="gender">{t('profile.gender')}</Label>
-                      <Input
-                        id="gender"
-                        placeholder={t('profile.enterGender')}
-                        {...register('gender')}
-                        disabled={isSaving}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="pronouns">{t('profile.pronouns')}</Label>
-                      <Input
-                        id="pronouns"
-                        placeholder={t('profile.enterPronouns')}
-                        {...register('pronouns')}
-                        disabled={isSaving}
-                      />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            {/* Contact Info Tab */}
-            <TabsContent id="contact-panel" role="tabpanel" aria-labelledby="contact-tab" className={activeTab === 'contact' ? 'block' : 'hidden'}>
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <Mail className="h-5 w-5" />
-                    {t('profile.contactInfo')}
-                  </CardTitle>
-                  <CardDescription>{t('profile.contactInfoDescription')}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="space-y-2">
-                    <Label htmlFor="email">{t('auth.email')}</Label>
-                    <Input
-                      id="email"
-                      type="email"
-                      value={user?.email || ''}
-                      disabled
-                      className="bg-muted"
-                    />
-                    <p className="text-xs text-muted-foreground">{t('profile.emailCannotChange')}</p>
-                    {user?.emailVerified ? (
-                      <Badge variant="secondary" className="gap-1 inline-flex">
-                        <Check className="h-3 w-3" />
-                        {t('account.emailVerified')}
-                      </Badge>
-                    ) : (
-                      <div className="flex items-center gap-2">
-                        <Badge variant="outline" className="gap-1">
-                          <AlertCircle className="h-3 w-3" />
-                          {t('account.emailNotVerified')}
+                      <p className="text-xs text-muted-foreground">{t('profile.emailCannotChange')}</p>
+                      {user?.emailVerified ? (
+                        <Badge variant="secondary" className="gap-1 inline-flex">
+                          <CheckIcon className="h-3 w-3" />
+                          {t('account.emailVerified')}
                         </Badge>
-                        <Button variant="outline" size="sm" onClick={async () => { try { await authService.resendVerificationEmail(); toast.success(t('auth.verificationEmailSent')); } catch { toast.error(t('errors.error')); } }}>
-                          {t('auth.resendEmail')}
-                        </Button>
+                      ) : (
+                        <div className="flex items-center gap-2">
+                          <Badge variant="outline" className="gap-1">
+                            <DangerIcon className="h-3 w-3" />
+                            {t('account.emailNotVerified')}
+                          </Badge>
+                          <Button variant="outline" size="sm" onClick={async () => { try { await authService.resendVerificationEmail(); toast.success(t('auth.verificationEmailSent')); } catch { toast.error(t('errors.error')); } }}>
+                            {t('auth.resendEmail')}
+                          </Button>
+                        </div>
+                      )}
+                    </div>
+
+                    <div className="space-y-2">
+                      <Label htmlFor="phoneNumber">{t('profile.phoneNumber')}</Label>
+                      <Input
+                        id="phoneNumber"
+                        type="tel"
+                        placeholder={t('profile.enterPhoneNumber')}
+                        error={errors.phoneNumber?.message}
+                        {...register('phoneNumber')}
+                        disabled={isSaving}
+                      />
+                      {user?.phoneVerified ? (
+                        <Badge variant="secondary" className="gap-1 inline-flex">
+                          <CheckIcon className="h-3 w-3" />
+                          {t('account.phoneVerified')}
+                        </Badge>
+                      ) : (
+                        <Badge variant="outline" className="gap-1">
+                          <DangerIcon className="h-3 w-3" />
+                          {t('account.phoneNotVerified')}
+                        </Badge>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+
+              {/* Social Links Tab */}
+              <TabsContent value="social" className="space-y-6">
+                <Card>
+                  <CardHeader>
+                    <CardTitle className="flex items-center gap-2">
+                      <LinkIcon className="h-5 w-5" />
+                      {t('profile.socialLinks')}
+                    </CardTitle>
+                    <CardDescription>{t('profile.socialLinksDescription')}</CardDescription>
+                  </CardHeader>
+                  <CardContent className="space-y-6">
+                    <div className="grid gap-4 md:grid-cols-2">
+                      <div className="space-y-2">
+                        <Label htmlFor="twitter">{t('profile.twitter')}</Label>
+                        <Input
+                          id="twitter"
+                          placeholder="@username"
+                          icon={<Twitter className="h-4 w-4" />}
+                          {...register('twitter')}
+                          disabled={isSaving}
+                        />
                       </div>
-                    )}
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label htmlFor="phoneNumber">{t('profile.phoneNumber')}</Label>
-                    <Input
-                      id="phoneNumber"
-                      type="tel"
-                      placeholder={t('profile.enterPhoneNumber')}
-                      error={errors.phoneNumber?.message}
-                      {...register('phoneNumber')}
-                      disabled={isSaving}
-                    />
-                    {user?.phoneVerified ? (
-                      <Badge variant="secondary" className="gap-1 inline-flex">
-                        <Check className="h-3 w-3" />
-                        {t('account.phoneVerified')}
-                      </Badge>
-                    ) : (
-                      <Badge variant="outline" className="gap-1">
-                        <AlertCircle className="h-3 w-3" />
-                        {t('account.phoneNotVerified')}
-                      </Badge>
-                    )}
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
-
-            {/* Social Links Tab */}
-            <TabsContent id="social-panel" role="tabpanel" aria-labelledby="social-tab" className={activeTab === 'social' ? 'block' : 'hidden'}>
-              <Card>
-                <CardHeader>
-                  <CardTitle className="flex items-center gap-2">
-                    <LinkIcon className="h-5 w-5" />
-                    {t('profile.socialLinks')}
-                  </CardTitle>
-                  <CardDescription>{t('profile.socialLinksDescription')}</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="grid gap-4 md:grid-cols-2">
-                    <div className="space-y-2">
-                      <Label htmlFor="twitter">{t('profile.twitter')}</Label>
-                      <Input
-                        id="twitter"
-                        placeholder="@username"
-                        icon={<Twitter className="h-4 w-4" />}
-                        {...register('twitter')}
-                        disabled={isSaving}
-                      />
+                      <div className="space-y-2">
+                        <Label htmlFor="linkedin">{t('profile.linkedin')}</Label>
+                        <Input
+                          id="linkedin"
+                          placeholder="username"
+                          icon={<Linkedin className="h-4 w-4" />}
+                          {...register('linkedin')}
+                          disabled={isSaving}
+                        />
+                      </div>
+                      <div className="space-y-2">
+                        <Label htmlFor="github">{t('profile.github')}</Label>
+                        <Input
+                          id="github"
+                          placeholder="username"
+                          icon={<Github className="h-4 w-4" />}
+                          {...register('github')}
+                          disabled={isSaving}
+                        />
+                      </div>
                     </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="linkedin">{t('profile.linkedin')}</Label>
-                      <Input
-                        id="linkedin"
-                        placeholder="username"
-                        icon={<Linkedin className="h-4 w-4" />}
-                        {...register('linkedin')}
-                        disabled={isSaving}
-                      />
-                    </div>
-                    <div className="space-y-2">
-                      <Label htmlFor="github">{t('profile.github')}</Label>
-                      <Input
-                        id="github"
-                        placeholder="username"
-                        icon={<Github className="h-4 w-4" />}
-                        {...register('github')}
-                        disabled={isSaving}
-                      />
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
-            </TabsContent>
+                  </CardContent>
+                </Card>
+              </TabsContent>
+            </Tabs>
 
             {/* Save button */}
             <div className="flex items-center justify-end gap-4 pt-4 border-t">
@@ -573,7 +563,7 @@ export function Profile() {
                 {t('common.cancel')}
               </Button>
               <Button type="submit" loading={isSaving} disabled={!isDirty || !isValid}>
-                <Save className="mr-2 h-4 w-4" />
+                <SaveIcon className="mr-2 h-4 w-4" />
                 {isSaving ? t('common.saving') : t('common.saveChanges')}
               </Button>
             </div>
@@ -583,10 +573,14 @@ export function Profile() {
     </div>
   );
 }
-
+/**
+ * Brand logos are the only inline SVGs permitted by the Solar Icons policy:
+ * Solar Icons V2 ships no third-party brand marks.
+ * Every application/UI icon must come from @solar-icons/react/line-duotone/*.
+ */
 function Twitter({ className, ...props }: React.SVGProps<SVGSVGElement>) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" {...props}>
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
       <path d="M23 3a10.9 10.9 0 0 1-3.14 1.53 4.48 4.48 0 0 0-7.86 3v1A10.66 10.66 0 0 1 3 4s-4 9 5 13a11.64 11.64 0 0 1-7 2c9 5 20 0 20-11.5a4.5 4.5 0 0 0-.08-.83A7.72 7.72 0 0 0 23 3z" />
     </svg>
   );
@@ -594,7 +588,7 @@ function Twitter({ className, ...props }: React.SVGProps<SVGSVGElement>) {
 
 function Linkedin({ className, ...props }: React.SVGProps<SVGSVGElement>) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" {...props}>
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
       <path d="M16 8a6 6 0 0 1 6 6v7h-4v-7a2 2 0 0 0-2-2 2 2 0 0 0-2 2v7h-4v-7a6 6 0 0 1 6-6z" />
       <rect x="2" y="9" width="4" height="12" />
       <circle cx="4" cy="4" r="2" />
@@ -604,64 +598,8 @@ function Linkedin({ className, ...props }: React.SVGProps<SVGSVGElement>) {
 
 function Github({ className, ...props }: React.SVGProps<SVGSVGElement>) {
   return (
-    <svg className={className} viewBox="0 0 24 24" fill="currentColor" {...props}>
-      <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0112 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z" />
-    </svg>
-  );
-}
-
-function AlertCircle({ className, ...props }: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
-      <circle cx="12" cy="12" r="10" />
-      <line x1="12" y1="8" x2="12" y2="12" />
-      <line x1="12" y1="16" x2="12.01" y2="16" />
-    </svg>
-  );
-}
-
-function Check({ className, ...props }: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
-      <polyline points="20 6 9 17 4 12" />
-    </svg>
-  );
-}
-
-function Shield({ className, ...props }: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
-      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
-    </svg>
-  );
-}
-
-function Save({ className, ...props }: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
-      <path d="M15.2 3a2.1 2.1 0 0 1 2 0l7 7a2.1 2.1 0 0 1 0 2.9l-4.5 4.5a2.1 2.1 0 0 1-2.9 0l-7-7a2.1 2.1 0 0 1 0-2.9Z" />
-      <path d="M21 15V5a2 2 0 0 0-2-2H9" />
-      <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
-      <path d="M8 16a2 2 0 0 0 2 2h4" />
-      <path d="M8 16v-4" />
-    </svg>
-  );
-}
-
-function MapPin({ className, ...props }: React.SVGProps<SVGSVGElement }) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
-      <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z" />
-      <circle cx="12" cy="10" r="3" />
-    </svg>
-  );
-}
-
-function LinkIcon({ className, ...props }: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
-      <path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71" />
-      <path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71" />
+    <svg className={className} viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M12 0C5.374 0 0 5.373 0 12c0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23A11.509 11.509 0 0 1 12 5.803c1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576C20.566 21.797 24 17.3 24 12c0-6.627-5.373-12-12-12z" />
     </svg>
   );
 }

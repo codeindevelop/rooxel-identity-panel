@@ -1,13 +1,12 @@
 'use client';
 
-import * as React from 'react';
 import { SignIn } from '../pages/SignIn';
 import { SignUp } from '../pages/SignUp';
 import { ForgotPassword } from '../pages/ForgotPassword';
 import { ResetPassword } from '../pages/ResetPassword';
 import { VerifyEmail } from '../pages/VerifyEmail';
 import { MFASetup } from '../pages/MFASetup';
-import { RouteConfig } from '@/routes/types';
+import type { RouteConfig } from '@/routes/types';
 
 /**
  * Auth module routes

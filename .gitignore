@@ -12,6 +12,14 @@ dist
 dist-ssr
 *.local
 
+# Environment files — only .env.example is ever committed.
+.env
+.env.*
+!.env.example
+
+# Test / coverage output
+coverage
+
 # Editor directories and files
 .vscode/*
 !.vscode/extensions.json

@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/core/ui/button';
@@ -11,11 +11,10 @@ import { useTranslation } from 'react-i18next';
 import { authService } from '../services/auth.service';
 import { forgotPasswordSchema, type ForgotPasswordFormData } from '../types';
 import { toast } from 'sonner';
-import { MailIcon, ArrowLeftIcon } from "@/core/icons"
+import { MailIcon, ArrowLeftIcon } from '@/core/icons';
 
 export function ForgotPassword() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [isLoading, setIsLoading] = React.useState(false);
   const [isSubmitted, setIsSubmitted] = React.useState(false);
 
@@ -56,7 +55,7 @@ export function ForgotPassword() {
           <CardContent className="space-y-4">
             <Button variant="outline" asChild>
               <Link to="/signin">
-                <ArrowLeft className="mr-2 h-4 w-4" />
+                <ArrowLeftIcon className="mr-2 h-4 w-4" />
                 {t('auth.backToSignIn')}
               </Link>
             </Button>
@@ -106,7 +105,7 @@ export function ForgotPassword() {
 
           <div className="text-center mt-6">
             <Link to="/signin" className="text-sm text-primary hover:underline">
-              <ArrowLeft className="inline h-3 w-3 mr-1" />
+              <ArrowLeftIcon className="inline h-3 w-3 mr-1" />
               {t('auth.backToSignIn')}
             </Link>
           </div>

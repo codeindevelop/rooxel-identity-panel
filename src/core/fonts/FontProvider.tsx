@@ -2,7 +2,8 @@
 
 import * as React from 'react';
 import { generateFontFaceCSS, generateFontCSSVariables, generateDirectionalFontCSS } from './fonts';
-import { supportedLocales, getLocaleDirection, SupportedLocale } from '@/i18n';
+import { getLocaleDirection } from '@/i18n';
+import type { SupportedLocale } from '@/i18n';
 
 /**
  * FontProvider - Centralized font management for ROOXEL Identity Panel
@@ -114,9 +115,9 @@ ${generateDirectionalFontCSS()}
   // Render preload links for critical fonts
   const preloadLinks = React.useMemo(() => {
     const criticalFonts = [
-      { href: '/fonts/estedad/Estedad[KSHD,wght].woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
-      { href: '/fonts/sf-ui/sf-ui-display-medium.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
-      { href: '/fonts/sf-ui/sf-ui-display-bold.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' },
+      { href: '/fonts/estedad/Estedad[KSHD,wght].woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' as const },
+      { href: '/fonts/sf-ui/sf-ui-display-medium.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' as const },
+      { href: '/fonts/sf-ui/sf-ui-display-bold.woff2', as: 'font', type: 'font/woff2', crossOrigin: 'anonymous' as const },
     ];
 
     return criticalFonts.map((font, index) => (

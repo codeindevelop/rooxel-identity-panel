@@ -1,22 +1,22 @@
 'use client';
 
 import * as React from 'react';
-import { Link, useNavigate } from 'react-router';
+import { Link } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/core/ui/button';
 import { Input } from '@/core/ui/input';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/core/ui/card';
+import { Card, CardContent } from '@/core/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/core/ui/tabs';
 import { useTranslation } from 'react-i18next';
 import { authService } from '../services/auth.service';
 import { mfaSetupSchema, type MFASetupFormData } from '../types';
 import { toast } from 'sonner';
-import { QrCode, Smartphone, Shield, Check, Copy, Loader2, AlertTriangle } from 'lucide-react';
+import { ShieldIcon, SmartphoneIcon, CheckIcon, CopyIcon, DangerIcon } from '@/core/icons';
+import { cn } from '@/core/utils/cn';
 
 export function MFASetup() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [isLoading, setIsLoading] = React.useState(false);
   const [step, setStep] = React.useState<'setup' | 'verify' | 'complete'>('setup');
   const [mfaData, setMfaData] = React.useState<{ secret: string; qrCodeUrl: string; backupCodes: string[] } | null>(null);
@@ -103,7 +103,7 @@ export function MFASetup() {
           <CardContent className="pt-0">
             <div className="space-y-6">
               <div className="text-center">
-                <Shield className="h-16 w-16 text-primary mx-auto mb-4" />
+                <ShieldIcon className="h-16 w-16 text-primary mx-auto mb-4" />
                 <h3 className="text-lg font-semibold">{t('auth.mfaStep1Title') || 'Download an authenticator app'}</h3>
                 <p className="text-muted-foreground mt-2 max-w-sm mx-auto">
                   {t('auth.mfaStep1Description') || 'We recommend Google Authenticator, Authy, or 1Password'}
@@ -112,15 +112,15 @@ export function MFASetup() {
 
               <div className="grid grid-cols-3 gap-4 text-center">
                 <div className="p-4 rounded-lg border">
-                  <Smartphone className="h-8 w-8 mx-auto mb-2 text-primary" />
+                  <SmartphoneIcon className="h-8 w-8 mx-auto mb-2 text-primary" />
                   <span className="text-sm font-medium">Google Authenticator</span>
                 </div>
                 <div className="p-4 rounded-lg border">
-                  <Smartphone className="h-8 w-8 mx-auto mb-2 text-primary" />
+                  <SmartphoneIcon className="h-8 w-8 mx-auto mb-2 text-primary" />
                   <span className="text-sm font-medium">Authy</span>
                 </div>
                 <div className="p-4 rounded-lg border">
-                  <Smartphone className="h-8 w-8 mx-auto mb-2 text-primary" />
+                  <SmartphoneIcon className="h-8 w-8 mx-auto mb-2 text-primary" />
                   <span className="text-sm font-medium">1Password</span>
                 </div>
               </div>
@@ -178,7 +178,7 @@ export function MFASetup() {
                         className="flex-1 font-mono text-center"
                       />
                       <Button variant="outline" onClick={() => navigator.clipboard.writeText(mfaData.secret)}>
-                        <Copy className="h-4 w-4" />
+                        <CopyIcon className="h-4 w-4" />
                       </Button>
                     </div>
                   </div>
@@ -198,7 +198,7 @@ export function MFASetup() {
                     type="text"
                     placeholder="000000"
                     error={errors.code?.message}
-                    icon={<Shield className="h-4 w-4" />}
+                    icon={<ShieldIcon className="h-4 w-4" />}
                     {...register('code')}
                     disabled={isLoading}
                     autoComplete="one-time-code"
@@ -210,14 +210,7 @@ export function MFASetup() {
                 </div>
 
                 <Button type="submit" className="w-full" size="lg" loading={isLoading}>
-                  {isLoading ? (
-                    <>
-                      <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                      {t('auth.verifying')}
-                    </>
-                  ) : (
-                    t('auth.verifyAndEnable')
-                  )}
+                  {t('auth.verifyAndEnable')}
                 </Button>
               </form>
             </Tabs>
@@ -242,14 +235,14 @@ export function MFASetup() {
           <CardContent className="pt-0">
             <div className="space-y-6">
               <div className="text-center">
-                <CheckCircle className="h-16 w-16 text-success mx-auto mb-4" />
+                <CheckIcon className="h-16 w-16 text-success mx-auto mb-4" />
               </div>
 
               <div className="space-y-4">
                 <div className="p-4 rounded-lg border bg-destructive/5">
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="font-medium flex items-center gap-2">
-                      <AlertTriangle className="h-4 w-4 text-warning" />
+                      <DangerIcon className="h-4 w-4 text-warning" />
                       {t('auth.backupCodesTitle')}
                     </h3>
                   </div>
@@ -273,16 +266,16 @@ export function MFASetup() {
                           className="h-6 w-6"
                         >
                           {copiedCodes.has(index) ? (
-                            <Check className="h-4 w-4 text-success" />
+                            <CheckIcon className="h-4 w-4 text-success" />
                           ) : (
-                            <Copy className="h-4 w-4" />
+                            <CopyIcon className="h-4 w-4" />
                           )}
                         </Button>
                       </div>
                     ))}
                   </div>
                   <Button variant="outline" onClick={copyAllCodes} className="w-full">
-                    <Copy className="mr-2 h-4 w-4" />
+                    <CopyIcon className="mr-2 h-4 w-4" />
                     {t('auth.copyAllCodes')}
                   </Button>
                 </div>
@@ -301,13 +294,4 @@ export function MFASetup() {
   }
 
   return null;
-}
-
-function CheckCircle({ className, ...props }: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
-      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
-      <polyline points="22 4 12 14.01 9 11.01" />
-    </svg>
-  );
 }

@@ -5,6 +5,14 @@ import { mergeProps } from "@base-ui/react/merge-props"
 import { useRender } from "@base-ui/react/use-render"
 import { cva, type VariantProps } from "class-variance-authority"
 import { cn } from "@/core/utils/cn"
+import { useIsMobile } from "@/core/hooks/use-media-query"
+import { Button } from "@/core/ui/button"
+import { Input } from "@/core/ui/input"
+import { Separator } from "@/core/ui/separator"
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetDescription } from "@/core/ui/sheet"
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/core/ui/tooltip"
+import { Skeleton } from "@/core/ui/skeleton"
+import { MenuIcon } from "@/core/icons"
 
 const SIDEBAR_COOKIE_NAME = "sidebar_state"
 const SIDEBAR_COOKIE_MAX_AGE = 60 * 60 * 24 * 7
@@ -244,7 +252,7 @@ function SidebarTrigger({
       data-sidebar="trigger"
       data-slot="sidebar-trigger"
       variant="ghost"
-      size="icon-sm"
+      size="icon"
       className={cn(className)}
       onClick={(event) => {
         onClick?.(event)
@@ -491,41 +499,56 @@ function SidebarMenuButton({
     tooltip?: string | React.ComponentProps<typeof TooltipContent>
   } & VariantProps<typeof sidebarMenuButtonVariants>) {
   const { isMobile, state } = useSidebar()
-  const comp = useRender({
-    defaultTagName: "button",
-    props: mergeProps<"button">(
-      {
-        className: cn(sidebarMenuButtonVariants({ variant, size }), className),
-      },
-      props
-    ),
-    render: !tooltip ? render : <TooltipTrigger render={render} />,
-    state: {
-      slot: "sidebar-menu-button",
-      sidebar: "menu-button",
-      size,
-      active: isActive,
-    },
-  })
 
   if (!tooltip) {
-    return comp
+    return useRender({
+      defaultTagName: "button",
+      props: mergeProps<"button">(
+        {
+          className: cn(sidebarMenuButtonVariants({ variant, size }), className),
+        },
+        props
+      ),
+      render,
+      state: {
+        slot: "sidebar-menu-button",
+        sidebar: "menu-button",
+        size,
+        active: isActive,
+      },
+    })
   }
 
-  if (typeof tooltip === "string") {
-    tooltip = {
-      children: tooltip,
-    }
-  }
+  const tooltipContent =
+    typeof tooltip === "string"
+      ? { children: tooltip }
+      : tooltip
 
   return (
     <Tooltip>
-      {comp}
+      <TooltipTrigger asChild>
+        {useRender({
+          defaultTagName: "button",
+          props: mergeProps<"button">(
+            {
+              className: cn(sidebarMenuButtonVariants({ variant, size }), className),
+            },
+            props
+          ),
+          render,
+          state: {
+            slot: "sidebar-menu-button",
+            sidebar: "menu-button",
+            size,
+            active: isActive,
+          },
+        })}
+      </TooltipTrigger>
       <TooltipContent
         side="right"
         align="center"
         hidden={state !== "collapsed" || isMobile}
-        {...tooltip}
+        {...tooltipContent}
       />
     </Tooltip>
   )

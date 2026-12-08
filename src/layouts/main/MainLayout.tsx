@@ -1,22 +1,18 @@
 'use client';
 
-import * as React from 'react';
-import { Outlet, NavLink, Link, useLocation } from 'react-router';
+import { Outlet, NavLink, Link } from 'react-router';
 import { cn } from '@/core/utils/cn';
 import { Button } from '@/core/ui/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@/core/ui/avatar';
+import { Avatar, AvatarImage } from '@/core/ui/avatar';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger } from '@/core/ui/dropdown-menu';
-import { Separator } from '@/core/ui/separator';
-import { useUIStore, useAuthStore } from '@/store';
+import { useAuthStore } from '@/store';
 import { useTranslation } from 'react-i18next';
 import { LayoutListIcon } from '@solar-icons/react/line-duotone/layout-list';
 import { UserIcon } from '@solar-icons/react/line-duotone/user';
 import { SettingsIcon } from '@solar-icons/react/line-duotone/settings';
 import { ShieldIcon } from '@solar-icons/react/line-duotone/shield';
 import { LogoutIcon } from '@solar-icons/react/line-duotone/logout';
-import { getLocaleDirection } from '@/i18n';
-import i18n from '@/i18n';
-import { CogIcon } from '@solar-icons/react/line-duotone/cog';
+import { SettingsIcon as CogIcon } from '@solar-icons/react/line-duotone/settings';
 
 const navigation = [
   { name: 'navigation.dashboard', href: '/dashboard', icon: LayoutListIcon },
@@ -28,12 +24,7 @@ const navigation = [
 
 export function MainLayout() {
   const { t } = useTranslation();
-  const location = useLocation();
-  const { isExpanded } = useUIStore();
-  const direction = getLocaleDirection(i18n.language as any);
-  const isRTL = direction === 'rtl';
-
-  const user = useAuthStore().user;
+  const { user } = useAuthStore();
 
   return (
     <div className="min-h-screen bg-background flex flex-col">
@@ -70,13 +61,11 @@ export function MainLayout() {
               >
                 <Avatar
                   className="w-8 h-8"
-                  fallback={
-                    <span className="flex items-center justify-center text-sm font-medium">
-                      {user?.displayName?.charAt(0) || user?.username?.charAt(0) || 'U'}
-                    </span>
-                  }
                 >
                   {user?.avatarUrl ? <AvatarImage src={user.avatarUrl} alt="" /> : null}
+                  <span className="flex items-center justify-center text-sm font-medium">
+                    {user?.displayName?.charAt(0) || user?.username?.charAt(0) || 'U'}
+                  </span>
                 </Avatar>
               </Button>
             </DropdownMenuTrigger>

@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { Error404 } from '@/core/pages/Error404';
 import { Error500 } from '@/core/pages/Error500';
-import { RouteConfig } from './types';
+import type { RouteConfig } from './types';
 
 /**
  * Core application routes (error pages, etc.)

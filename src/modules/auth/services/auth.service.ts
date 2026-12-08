@@ -62,7 +62,11 @@ export const authService = {
   async refreshTokens(): Promise<AuthTokens> {
     const { refreshToken } = useAuthStore.getState();
     if (!refreshToken) {
-      throw new ApiError('No refresh token available', 401);
+      throw new ApiError({
+        status: 401,
+        kind: 'http',
+        messages: ['No refresh token available'],
+      });
     }
     const response = await api.post<AuthTokens>('/auth/refresh', { refreshToken });
     return response;
@@ -129,7 +133,11 @@ export const authService = {
     });
 
     if (!response.ok) {
-      throw new ApiError('Failed to upload avatar', response.status);
+      throw new ApiError({
+        status: response.status,
+        kind: 'http',
+        messages: ['Failed to upload avatar'],
+      });
     }
 
     return response.json();
@@ -137,5 +145,36 @@ export const authService = {
 
   async deleteAvatar(): Promise<void> {
     await api.delete('/auth/me/avatar');
+  },
+
+  async getSessions(): Promise<Array<{ id: string; userAgent: string; ip: string; createdAt: string; lastUsedAt: string }>> {
+    const response = await api.get('/auth/sessions');
+    return response;
+  },
+
+  async getDevices(): Promise<Array<{ id: string; name: string; userAgent: string; ip: string; trusted: boolean; createdAt: string }>> {
+    const response = await api.get('/auth/devices');
+    return response;
+  },
+
+  async verifyMfa(data: MFASetupFormData): Promise<{ backupCodes: string[] }> {
+    const response = await api.post<{ backupCodes: string[] }>('/auth/mfa/verify', { code: data.code });
+    return response;
+  },
+
+  async revokeSession(sessionId: string): Promise<void> {
+    await api.post(`/auth/sessions/${sessionId}/revoke`);
+  },
+
+  async revokeAllSessions(): Promise<void> {
+    await api.post('/auth/sessions/revoke-all');
+  },
+
+  async removeDevice(deviceId: string): Promise<void> {
+    await api.post(`/auth/devices/${deviceId}/remove`);
+  },
+
+  async registerPasskey(name?: string): Promise<void> {
+    await api.post('/auth/passkeys/register', name ? { name } : {});
   },
 };

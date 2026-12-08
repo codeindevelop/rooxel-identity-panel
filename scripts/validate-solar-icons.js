@@ -1,141 +1,269 @@
 #!/usr/bin/env node
 
 /**
- * Solar Icons Validation Script
+ * Solar Icons V2 validation — `bun run icons:check`.
  *
- * This script validates that all Solar Icons imports follow the V2 convention:
- * - Path-based imports: @solar-icons/react/line-duotone/<icon-name>
- * - Named exports: { IconName }Icon (style is in path, NOT in export name)
+ * Validates the application source against the icon package that is actually
+ * installed in `node_modules`, so a typo, a renamed icon or a stale import
+ * fails the build instead of rendering a blank box at runtime.
+ *
+ * CHECKS
+ *   1. forbidden-libs  — no lucide-react / heroicons / react-icons / tabler /
+ *                        phosphor / react-feather / @radix-ui icons in src/
+ *   2. barrel-import   — never `from '@solar-icons/react'`
+ *   3. convention      — path imports only, export name must be `<Name>Icon`
+ *   4. exists          — the import path must resolve to a real module in the
+ *                        installed package AND the named export must exist in
+ *                        that module's type declarations
+ *   5. inline-svg      — inline `<svg>` is banned except in the brand-logo
+ *                        allowlist (`src/core/icons/brand.tsx`), because Solar
+ *                        ships no third-party brand marks
  *
  * Usage: node scripts/validate-solar-icons.js [directory]
- *   defaults to ./src if no directory specified
- *
- * Exit codes:
- *   0 - All imports are valid
- *   1 - Found invalid barrel imports or naming issues
+ * Exit codes: 0 = clean, 1 = violations found, 2 = environment problem
  */
 
-const fs = require('fs');
-const path = require('path');
+import fs from 'node:fs';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 
-const BARREL_IMPORT_PATTERN = /from\s+['"]@solar-icons\/react['"]/g;
-const LINE_DUOILNE_IMPORT_PATTERN = /from\s+['"]@solar-icons\/react\/line-duotone\//g;
+const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
+const SRC = path.resolve(ROOT, process.argv[2] ?? 'src');
+const PKG = path.join(ROOT, 'node_modules', '@solar-icons', 'react');
+const STYLE = 'line-duotone';
 
-function validateFile(filePath) {
-  const content = fs.readFileSync(filePath, 'utf-8');
-  const issues = [];
+/** Files permitted to contain inline SVG: third-party brand marks only. */
+const INLINE_SVG_ALLOWLIST = new Set([
+  path.join('src', 'core', 'icons', 'brand.tsx'),
+]);
 
-  // Check for barrel imports
-  const barrelMatches = content.match(BARREL_IMPORT_PATTERN);
-  if (barrelMatches) {
-    issues.push({
-      file: filePath,
-      type: 'barrel-import',
-      message:
-        "Found barrel import from '@solar-icons/react'. Use path-based imports instead:\n" +
-        "  ✅ CORRECT: import { HomeIcon } from '@solar-icons/react/line-duotone/home';\n" +
-        "  ❌ INCORRECT: import { Home } from '@solar-icons/react';",
-    });
+/** Icon libraries that must never appear in application source. */
+const FORBIDDEN_LIBRARIES = [
+  'lucide-react',
+  '@heroicons/react',
+  '@heroicons/20/outline',
+  '@heroicons/24/outline',
+  'react-icons',
+  '@tabler/icons-react',
+  'phosphor-react',
+  '@phosphor-icons/react',
+  'react-feather',
+  '@mui/icons-material',
+  'react-icomoon',
+  'iconify-react',
+  '@iconify/react',
+];
+
+const issues = [];
+
+function report(file, type, message) {
+  issues.push({ file, type, message });
+}
+
+function walk(dir, out = []) {
+  for (const entry of fs.readdirSync(dir, { withFileTypes: true })) {
+    if (['node_modules', 'dist', 'coverage'].includes(entry.name)) continue;
+    const full = path.join(dir, entry.name);
+    if (entry.isDirectory()) walk(full, out);
+    else if (/\.(ts|tsx)$/.test(entry.name)) out.push(full);
+  }
+  return out;
+}
+
+/** Strip block/line comments and template literals so they are not scanned. */
+function stripNoise(source) {
+  return source
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/(^|[^:])\/\/[^\n]*/g, '$1');
+}
+
+/** Load `<icon>.d.mts` and return the set of exported identifiers. */
+const exportCache = new Map();
+function exportsOf(iconName) {
+  if (exportCache.has(iconName)) return exportCache.get(iconName);
+
+  const decl = path.join(PKG, 'dist', 'icons', STYLE, `${iconName}.d.mts`);
+  if (!fs.existsSync(decl)) {
+    exportCache.set(iconName, null);
+    return null;
   }
 
-  // Check for line-duotone imports and validate export names
-  const lineDuotoneMatches = content.match(LINE_DUOILNE_IMPORT_PATTERN);
-  if (lineDuotoneMatches) {
-    // Find the import statement and verify it has Icon suffix (not LineDuotone)
-    const importStatements = content.match(/import\s+[^;]+\{[^}]+\}\s+from\s+['"]@solar-icons\/react\/line-duotone\/[^'"]+['"];?/g);
-    if (importStatements) {
-      for (const stmt of importStatements) {
-        // Extract the exported names
-        const namesMatch = stmt.match(/\{([^}]+)\}/);
-        if (namesMatch) {
-          const names = namesMatch[1].split(',').map(n => n.trim().split(':')[0].trim());
-          for (const name of names) {
-            // V2 convention: export should be { IconName }Icon (e.g., HomeIcon, UserIcon)
-            // NOT { IconName }LineDuotone
-            // The style (line-duotone) is in the path, not the export name
-            if (name.includes('LineDuotone')) {
-              issues.push({
-                file: filePath,
-                type: 'incorrect-suffix',
-                message:
-                  `Import "${name}" should NOT have "LineDuotone" suffix.\n` +
-                  `  ✅ CORRECT: import { ${name.replace('LineDuotone', 'Icon')} } from '...';\n` +
-                  `  ❌ INCORRECT: import { ${name} } from '...';\n` +
-                  `  (Style is specified in the import path, not the export name)`,
-              });
-            }
-            // Check that export name follows Icon suffix pattern
-            else if (!name.endsWith('Icon') && name.charAt(0) === name.charAt(0).toUpperCase()) {
-              issues.push({
-                file: filePath,
-                type: 'missing-icon-suffix',
-                message:
-                  `Import "${name}" should have "Icon" suffix.\n` +
-                  `  ✅ CORRECT: import { ${name}Icon } from '...';\n` +
-                  `  ❌ INCORRECT: import { ${name} } from '...';`,
-              });
-            }
-          }
-        }
+  const text = fs.readFileSync(decl, 'utf8');
+  const names = new Set();
+
+  for (const m of text.matchAll(/export\s+(?:declare\s+)?const\s+([A-Za-z0-9_$]+)/g)) {
+    names.add(m[1]);
+  }
+  for (const m of text.matchAll(/export\s+(?:declare\s+)?(?:class|function|type|interface)\s+([A-Za-z0-9_$]+)/g)) {
+    names.add(m[1]);
+  }
+  for (const m of text.matchAll(/export\s*\{([^}]+)\}/g)) {
+    for (const part of m[1].split(',')) {
+      const name = part.trim().split(/\s+as\s+/).pop()?.trim();
+      if (name) names.add(name);
+    }
+  }
+
+  exportCache.set(iconName, names);
+  return names;
+}
+
+function validateFile(file) {
+  const raw = fs.readFileSync(file, 'utf8');
+  const code = stripNoise(raw);
+  const rel = path.relative(ROOT, file);
+
+  // 1. Forbidden icon libraries -------------------------------------------
+  for (const lib of FORBIDDEN_LIBRARIES) {
+    const pattern = new RegExp(
+      `from\\s+['"]${lib.replace(/[/\\^$*+?.()|[\]{}]/g, '\\$&')}['"]`
+    );
+    if (pattern.test(code)) {
+      report(
+        rel,
+        'forbidden-lib',
+        `imports "${lib}" — every icon must come from ` +
+          `'@solar-icons/react/${STYLE}/<icon-name>'.`
+      );
+    }
+  }
+
+  // 2. Barrel import -------------------------------------------------------
+  if (/from\s+['"]@solar-icons\/react['"]/.test(code)) {
+    report(
+      rel,
+      'barrel-import',
+      "barrel import from '@solar-icons/react' — use a path import:\n" +
+        "    import { HomeIcon } from '@solar-icons/react/line-duotone/home';"
+    );
+  }
+
+  // 3 + 4. Convention and existence ---------------------------------------
+  const importRe =
+    /import\s+(?:type\s+)?\{([^}]+)\}\s+from\s+['"]@solar-icons\/react\/([a-z0-9-]+)\/([a-z0-9-]+)['"]/g;
+  for (const match of code.matchAll(importRe)) {
+    const [, specifiers, requestedStyle, iconName] = match;
+
+    if (requestedStyle !== STYLE) {
+      report(
+        rel,
+        'wrong-style',
+        `imports style "${requestedStyle}" — this project standardises on "${STYLE}".`
+      );
+    }
+
+    const available = exportsOf(iconName);
+    if (available === null) {
+      report(
+        rel,
+        'missing-module',
+        `module '@solar-icons/react/${STYLE}/${iconName}' does not exist in the ` +
+          'installed @solar-icons/react package.'
+      );
+      continue;
+    }
+
+    for (const rawSpecifier of specifiers.split(',')) {
+      const specifier = rawSpecifier.trim();
+      if (!specifier) continue;
+      const importedName = specifier.split(/\s+as\s+/)[0].trim();
+      if (!importedName) continue;
+
+      if (importedName.includes('LineDuotone')) {
+        report(
+          rel,
+          'incorrect-suffix',
+          `"${importedName}" carries a style suffix — the style lives in the ` +
+            'import path, not the export name.'
+        );
+        continue;
+      }
+
+      if (!/^[A-Z]/.test(importedName)) continue;
+
+      if (!importedName.endsWith('Icon')) {
+        report(
+          rel,
+          'missing-icon-suffix',
+          `"${importedName}" must use the "Icon" suffix (e.g. "${importedName}Icon").`
+        );
+        continue;
+      }
+
+      if (!available.has(importedName)) {
+        report(
+          rel,
+          'missing-export',
+          `'${iconName}' does not export "${importedName}". ` +
+            `Available: ${[...available].sort().slice(0, 12).join(', ')}` +
+            (available.size > 12 ? ', …' : '')
+        );
       }
     }
   }
 
-  return issues;
-}
-
-function walkDirectory(dir, fileIssues = []) {
-  const entries = fs.readdirSync(dir, { withFileTypes: true });
-
-  for (const entry of entries) {
-    const fullPath = path.join(dir, entry.name);
-
-    // Skip node_modules, dist, and other non-source directories
-    if (entry.name === 'node_modules' || entry.name === 'dist' || entry.name === '.next') {
-      continue;
-    }
-
-    if (entry.isDirectory()) {
-      walkDirectory(fullPath, fileIssues);
-    } else if (entry.isFile() && (entry.name.endsWith('.ts') || entry.name.endsWith('.tsx'))) {
-      const issues = validateFile(fullPath);
-      fileIssues.push(...issues);
-    }
+  // 5. Inline SVG policy ---------------------------------------------------
+  const relPosix = rel.split(path.sep).join('/');
+  if (/<svg[\s>]/.test(code) && !INLINE_SVG_ALLOWLIST.has(relPosix)) {
+    report(
+      rel,
+      'inline-svg',
+      'inline <svg> is not allowed — import a Solar icon instead. Third-party ' +
+        'brand marks are the only exception and must live in ' +
+        'src/core/icons/brand.tsx.'
+    );
   }
-
-  return fileIssues;
 }
 
 function main() {
-  const targetDir = process.argv[2] || './src';
-  const fullPath = path.resolve(targetDir);
-
-  console.log(`🔍 Validating Solar Icons imports in ${fullPath}...\n`);
-
-  if (!fs.existsSync(fullPath)) {
-    console.error(`❌ Directory does not exist: ${fullPath}`);
-    process.exit(1);
+  if (!fs.existsSync(SRC)) {
+    console.error(`❌ Source directory does not exist: ${SRC}`);
+    process.exit(2);
+  }
+  if (!fs.existsSync(PKG)) {
+    console.error(
+      `❌ @solar-icons/react is not installed — run \`bun install\` first.\n` +
+        `   Expected: ${PKG}`
+    );
+    process.exit(2);
   }
 
-  const issues = walkDirectory(fullPath);
+  const styleDir = path.join(PKG, 'dist', 'icons', STYLE);
+  if (!fs.existsSync(styleDir)) {
+    console.error(`❌ Icon style "${STYLE}" not found in the installed package.`);
+    process.exit(2);
+  }
+
+  const iconCount = fs
+    .readdirSync(styleDir)
+    .filter((f) => f.endsWith('.d.mts')).length;
+
+  console.log(`🔍 Solar Icons V2 check — ${path.relative(ROOT, SRC)}/`);
+  console.log(`   package: @solar-icons/react (${iconCount} ${STYLE} icons available)\n`);
+
+  const files = walk(SRC);
+  for (const file of files) validateFile(file);
 
   if (issues.length === 0) {
-    console.log('✅ All Solar Icons imports are valid!');
+    console.log(`✅ All Solar Icons imports are valid across ${files.length} files.`);
     process.exit(0);
   }
 
   console.log(`❌ Found ${issues.length} issue(s):\n`);
-
-  const seenFiles = new Set();
+  const byFile = new Map();
   for (const issue of issues) {
-    if (!seenFiles.has(issue.file)) {
-      console.log(`\n📄 ${path.relative(process.cwd(), issue.file)}:`);
-      seenFiles.add(issue.file);
+    if (!byFile.has(issue.file)) byFile.set(issue.file, []);
+    byFile.get(issue.file).push(issue);
+  }
+  for (const [file, fileIssues] of byFile) {
+    console.log(`📄 ${file}`);
+    for (const issue of fileIssues) {
+      console.log(`   • [${issue.type}] ${issue.message.replace(/\n/g, '\n     ')}`);
     }
-    console.log(`   - ${issue.message.replace(/\n/g, '\n     ')}`);
+    console.log('');
   }
 
-  console.log('\n📝 See docs/solar-icons.md for the import convention.');
+  console.log('📝 See docs/solar-icons.md for the import convention.');
   process.exit(1);
 }
 

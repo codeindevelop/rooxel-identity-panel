@@ -8,36 +8,25 @@ import { Button } from '@/core/ui/button';
 import { Badge } from '@/core/ui/badge';
 import { Skeleton } from '@/core/ui/skeleton';
 import { useAuthStore } from '@/store';
-import { Avatar, AvatarFallback, AvatarImage } from '@/core/ui/avatar';
-import { Separator } from '@/core/ui/separator';
 import { ScrollArea } from '@/core/ui/scroll-area';
 import { formatDistanceToNow, format } from 'date-fns';
 import {
-  LayoutDashboard,
   User,
   Shield,
   Activity,
-  Sessions,
-  DeviceDesktop,
-  Layers,
   Key,
-  Webhook,
-  CreditCard,
-  Users,
   Settings,
   ArrowUpRight,
   ArrowDownRight,
-  TrendingUp,
-  TrendingDown,
-  Mail,
   Lock,
-  Bell,
-  CheckCircle,
-  AlertCircle,
+  Mail,
   Clock,
   BarChart3,
+  Users as UsersIcon,
+  MonitorIcon as DeviceDesktopIcon,
+  LayersIcon as SessionsIcon,
 } from 'lucide-react';
-import { cn } from '@/core/utils/cn';
+import { cn } from 'cn';
 
 interface StatCardProps {
   title: string;
@@ -166,11 +155,11 @@ function ActivityFeed({ activities, loading }: { activities: ActivityItem[]; loa
       case 'mfaDisabled':
         return <Shield className="h-4 w-4 text-destructive" />;
       case 'deviceAdded':
-        return <DeviceDesktop className="h-4 w-4 text-primary" />;
+        return <DeviceDesktopIcon className="h-4 w-4 text-primary" />;
       case 'deviceRemoved':
-        return <DeviceDesktop className="h-4 w-4 text-destructive" />;
+        return <DeviceDesktopIcon className="h-4 w-4 text-destructive" />;
       case 'sessionRevoked':
-        return <Sessions className="h-4 w-4 text-warning" />;
+        return <SessionsIcon className="h-4 w-4 text-warning" />;
       default:
         return <Activity className="h-4 w-4 text-muted-foreground" />;
     }
@@ -229,7 +218,7 @@ function ActivityFeed({ activities, loading }: { activities: ActivityItem[]; loa
                         )}
                         {activity.device && (
                           <span className="flex items-center gap-1">
-                            <DeviceDesktop className="h-3 w-3" /> {activity.device}
+                            {activity.device}
                           </span>
                         )}
                         {activity.ip && <span>{activity.ip}</span>}
@@ -259,7 +248,7 @@ function ActiveSessions({ sessions, loading }: { sessions: SessionItem[]; loadin
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
-            <Sessions className="h-4 w-4" />
+            <SessionsIcon className="h-4 w-4" />
             {t('dashboard.activeSessions')}
           </CardTitle>
         </CardHeader>
@@ -278,7 +267,7 @@ function ActiveSessions({ sessions, loading }: { sessions: SessionItem[]; loadin
     <Card>
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
-          <Sessions className="h-4 w-4" />
+          <SessionsIcon className="h-4 w-4" />
           {t('dashboard.activeSessions')}
         </CardTitle>
         <CardDescription>{t('dashboard.activeSessionsDescription')}</CardDescription>
@@ -287,7 +276,7 @@ function ActiveSessions({ sessions, loading }: { sessions: SessionItem[]; loadin
         <div className="space-y-3">
           {sessions.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">
-              <Sessions className="h-12 w-12 mx-auto mb-4 opacity-50" />
+              <SessionsIcon className="h-12 w-12 mx-auto mb-4 opacity-50" />
               <p>{t('dashboard.noActiveSessions')}</p>
             </div>
           ) : (
@@ -295,7 +284,7 @@ function ActiveSessions({ sessions, loading }: { sessions: SessionItem[]; loadin
               <div key={session.id} className="flex items-center justify-between p-3 rounded-lg border hover:bg-accent transition-colors">
                 <div className="flex items-center gap-3">
                   <div className="p-2 rounded-lg bg-primary/10">
-                    <DeviceDesktop className="h-4 w-4 text-primary" />
+                    <DeviceDesktopIcon className="h-4 w-4 text-primary" />
                   </div>
                   <div>
                     <p className="font-medium flex items-center gap-2">
@@ -336,8 +325,8 @@ function QuickActions() {
     { label: t('navigation.profile'), href: '/profile', icon: User, color: 'bg-blue-100 text-blue-600 dark:bg-blue-900/30 dark:text-blue-400' },
     { label: t('navigation.security'), href: '/security', icon: Shield, color: 'bg-green-100 text-green-600 dark:bg-green-900/30 dark:text-green-400' },
     { label: t('navigation.account'), href: '/account', icon: Settings, color: 'bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400' },
-    { label: t('navigation.sessions'), href: '/sessions', icon: Sessions, color: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400' },
-    { label: t('navigation.devices'), href: '/devices', icon: DeviceDesktop, color: 'bg-pink-100 text-pink-600 dark:bg-pink-900/30 dark:text-pink-400' },
+    { label: t('navigation.sessions'), href: '/sessions', icon: SessionsIcon, color: 'bg-orange-100 text-orange-600 dark:bg-orange-900/30 dark:text-orange-400' },
+    { label: t('navigation.devices'), href: '/devices', icon: DeviceDesktopIcon, color: 'bg-pink-100 text-pink-600 dark:bg-pink-900/30 dark:text-pink-400' },
     { label: t('navigation.apiKeys'), href: '/api-keys', icon: Key, color: 'bg-indigo-100 text-indigo-600 dark:bg-indigo-900/30 dark:text-indigo-400' },
   ];
 
@@ -540,7 +529,7 @@ export function Dashboard() {
           title={t('dashboard.activeSessions')}
           value={stats.activeSessions}
           change={12}
-          icon={<Sessions className="h-5 w-5" />}
+          icon={<SessionsIcon className="h-5 w-5" />}
           iconColor="bg-primary/10 text-primary"
           href="/sessions"
           loading={loading}
@@ -557,7 +546,7 @@ export function Dashboard() {
           title={t('dashboard.teamMembers')}
           value={stats.teamMembers}
           change={-2}
-          icon={<Users className="h-5 w-5" />}
+          icon={<UsersIcon className="h-5 w-5" />}
           iconColor="bg-purple-100 text-purple-600 dark:bg-purple-900/30 dark:text-purple-400"
           href="/team"
           loading={loading}

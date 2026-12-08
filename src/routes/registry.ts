@@ -1,4 +1,4 @@
-import { RouteConfig, RouteGroup, NavigationItem, RouteRegistry } from './types';
+import type { RouteConfig, RouteGroup, NavigationItem, RouteRegistry } from './types';
 
 /**
  * Centralized route registry for feature-owned routing

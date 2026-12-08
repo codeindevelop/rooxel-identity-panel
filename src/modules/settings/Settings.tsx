@@ -16,7 +16,19 @@ import { useTranslation } from 'react-i18next';
 import { useAuthStore, useUIStore } from '@/store';
 import { authService } from '@/modules/auth/services/auth.service';
 import { toast } from 'sonner';
-import { Palette, Bell, Shield, Globe, Clock, Loader2, Check, Save, Sun, Moon, Monitor, Layers, Mail, Smartphone } from 'lucide-react';
+import { PaletteIcon as Palette } from '@solar-icons/react/line-duotone/palette';
+import { BellIcon as Bell } from '@solar-icons/react/line-duotone/bell';
+import { ShieldIcon as Shield } from '@solar-icons/react/line-duotone/shield';
+import { GlobeIcon as Globe } from '@solar-icons/react/line-duotone/globe';
+import { ClockCircleIcon as Clock } from '@solar-icons/react/line-duotone/clock-circle';
+import { CheckIcon as Check } from '@solar-icons/react/line-duotone/check';
+import { DisketteIcon as Save } from '@solar-icons/react/line-duotone/diskette';
+import { SunIcon as Sun } from '@solar-icons/react/line-duotone/sun';
+import { MoonIcon as Moon } from '@solar-icons/react/line-duotone/moon';
+import { MonitorIcon as Monitor } from '@solar-icons/react/line-duotone/monitor';
+import { LayersIcon as Layers } from '@solar-icons/react/line-duotone/layers';
+import { LetterIcon as Mail } from '@solar-icons/react/line-duotone/letter';
+import { SmartphoneIcon as Smartphone } from '@solar-icons/react/line-duotone/smartphone';
 import { cn } from '@/core/utils/cn';
 import { Badge } from '@/core/ui/badge';
 
@@ -621,58 +633,5 @@ export function Settings() {
         </TabsContent>
       </Tabs>
     </div>
-  );
-}
-
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
-      <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z" />
-    </svg>
-  );
-}
-
-function Monitor({ className, ...props }: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
-      <rect x="2" y="3" width="20" height="14" rx="2" />
-      <line x1="8" y1="21" x2="16" y2="21" />
-      <line x1="12" y1="17" x2="12" y2="21" />
-    </svg>
-  );
-}
-
-function Layers({ className, ...props }: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
-      <polygon points="12 2 2 7 12 12 22 7 12 2" />
-      <polyline points="2 17 12 22 22 17" />
-      <polyline points="2 12 12 17 22 12" />
-    </svg>
-  );
-}
-
-function Mail({ className, ...props }: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
-      <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z" />
-      <polyline points="22,6 12,13 2,6" />
-    </svg>
-  );
-}
-
-function Smartphone({ className, ...props }: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
-      <rect x="5" y="2" width="14" height="20" rx="2" />
-      <line x1="12" y1="18" x2="12.01" y2="18" />
-    </svg>
-  );
-}
-
-function Clock({ className, ...props }: React.SVGProps<SVGSVGElement>) {
-  return (
-    <svg className={className} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" {...props}>
-      <circle cx="12" cy="12" r="10" />
-      <polyline points="12 6 12 12 16 14" />
-    </svg>
   );
 }

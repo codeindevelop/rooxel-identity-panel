@@ -1,7 +1,7 @@
 'use client';
 
 import * as React from 'react';
-import { Link, useNavigate, useSearchParams } from 'react-router';
+import { Link, useSearchParams } from 'react-router';
 import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/core/ui/button';
@@ -11,15 +11,14 @@ import { useTranslation } from 'react-i18next';
 import { authService } from '../services/auth.service';
 import { resetPasswordSchema, type ResetPasswordFormData } from '../types';
 import { toast } from 'sonner';
-import { Lock, Eye, EyeOff, ArrowLeft } from 'lucide-react';
+import { LockIcon, ArrowLeftIcon } from '@/core/icons';
 
 export function ResetPassword() {
   const { t } = useTranslation();
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const [showPassword, setShowPassword] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(false);
   const [isSubmitted, setIsSubmitted] = React.useState(false);
+  const [showPassword, setShowPassword] = React.useState(false);
   const token = searchParams.get('token');
 
   const {
@@ -35,8 +34,6 @@ export function ResetPassword() {
   });
 
   const password = watch('password');
-  const strength = password.length >= 8 ? 1 : 0;
-  const strengthLabels = ['', t('security.weak'), t('security.fair'), t('security.good'), t('security.strong'), t('security.veryStrong')];
 
   const onSubmit = async (data: ResetPasswordFormData) => {
     if (!data.token) {
@@ -64,14 +61,14 @@ export function ResetPassword() {
       <div className="w-full max-w-md mx-auto">
         <Card>
           <CardHeader className="text-center">
-            <Lock className="h-12 w-12 text-success mx-auto mb-4" />
+            <LockIcon className="h-12 w-12 text-success mx-auto mb-4" />
             <CardTitle>{t('auth.passwordResetSuccess')}</CardTitle>
             <CardDescription>{t('auth.passwordChangedDescription') || 'Your password has been reset successfully. You can now sign in with your new password.'}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <Button asChild>
               <Link to="/signin">
-                <ArrowLeft className="mr-2 h-4 w-4" />
+                <ArrowLeftIcon className="mr-2 h-4 w-4" />
                 {t('auth.signIn')}
               </Link>
             </Button>
@@ -86,14 +83,14 @@ export function ResetPassword() {
       <div className="w-full max-w-md mx-auto">
         <Card>
           <CardHeader className="text-center">
-            <Lock className="h-12 w-12 text-destructive mx-auto mb-4" />
+            <LockIcon className="h-12 w-12 text-destructive mx-auto mb-4" />
             <CardTitle>{t('auth.invalidToken')}</CardTitle>
             <CardDescription>{t('auth.invalidTokenDescription') || 'This password reset link is invalid or has expired. Please request a new one.'}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-4">
             <Button asChild>
               <Link to="/forgot-password">
-                <ArrowLeft className="mr-2 h-4 w-4" />
+                <ArrowLeftIcon className="mr-2 h-4 w-4" />
                 {t('auth.requestNewLink')}
               </Link>
             </Button>
@@ -125,7 +122,7 @@ export function ResetPassword() {
                 type={showPassword ? 'text' : 'password'}
                 placeholder={t('auth.enterPassword')}
                 error={errors.password?.message}
-                icon={<Lock className="h-4 w-4" />}
+                icon={<LockIcon className="h-4 w-4" />}
                 {...register('password')}
                 disabled={isLoading}
                 autoComplete="new-password"
@@ -150,7 +147,7 @@ export function ResetPassword() {
                 type={showPassword ? 'text' : 'password'}
                 placeholder={t('auth.enterPassword')}
                 error={errors.confirmPassword?.message}
-                icon={<Lock className="h-4 w-4" />}
+                icon={<LockIcon className="h-4 w-4" />}
                 {...register('confirmPassword')}
                 disabled={isLoading}
                 autoComplete="new-password"
@@ -166,7 +163,7 @@ export function ResetPassword() {
 
           <div className="text-center mt-6">
             <Link to="/signin" className="text-sm text-primary hover:underline">
-              <ArrowLeft className="inline h-3 w-3 mr-1" />
+              <ArrowLeftIcon className="inline h-3 w-3 mr-1" />
               {t('auth.backToSignIn')}
             </Link>
           </div>

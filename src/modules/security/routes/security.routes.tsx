@@ -1,8 +1,7 @@
 'use client';
 
-import * as React from 'react';
 import { SecuritySettings } from '../SecuritySettings';
-import { RouteConfig } from '@/routes/types';
+import type { RouteConfig } from '@/routes/types';
 import { ShieldIcon } from '@solar-icons/react/line-duotone/shield';
 
 /**

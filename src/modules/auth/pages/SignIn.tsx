@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Button } from '@/core/ui/button';
 import { Input } from '@/core/ui/input';
-import { Card, CardHeader, CardTitle, CardDescription, CardContent, CardFooter } from '@/core/ui/card';
+import { Card, CardContent } from '@/core/ui/card';
 import { Checkbox } from '@/core/ui/checkbox';
 import { Label } from '@/core/ui/label';
 import { Separator } from '@/core/ui/separator';
@@ -15,13 +15,13 @@ import { authService } from '../services/auth.service';
 import { signInSchema, type SignInFormData } from '../types';
 import { useAuthStore } from '@/store';
 import { toast } from 'sonner';
-import { MailIcon, LockIcon, EyeIcon, EyeOffIcon, GithubIcon, ChromeIcon } from "@/core/icons"
+import { MailIcon, LockIcon, GithubIcon, ChromeIcon } from "@/core/icons"
 
 export function SignIn() {
   const { t } = useTranslation();
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
-  const { setAuth } = useAuthStore();
+  const { setSession } = useAuthStore();
   const [showPassword, setShowPassword] = React.useState(false);
   const [isLoading, setIsLoading] = React.useState(false);
   const callbackUrl = searchParams.get('callbackUrl') || '/dashboard';
@@ -41,7 +41,7 @@ export function SignIn() {
     setIsLoading(true);
     try {
       const result = await authService.signIn(data);
-      setAuth(result.tokens, result.user);
+      setSession(result.tokens, result.user);
       toast.success(t('auth.signIn'), { description: t('common.welcome') });
       navigate(callbackUrl, { replace: true });
     } catch (error) {

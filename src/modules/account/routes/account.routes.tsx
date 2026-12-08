@@ -1,8 +1,7 @@
 'use client';
 
-import * as React from 'react';
 import { AccountSettings } from '../AccountSettings';
-import { RouteConfig } from '@/routes/types';
+import type { RouteConfig } from '@/routes/types';
 import { SettingsIcon } from '@solar-icons/react/line-duotone/settings';
 
 /**

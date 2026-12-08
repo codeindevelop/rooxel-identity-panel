@@ -44,7 +44,7 @@ import { CopyIcon } from '@solar-icons/react/line-duotone/copy';
 import { DownloadIcon } from '@solar-icons/react/line-duotone/download';
 import { TrashBinMinimalisticIcon } from '@solar-icons/react/line-duotone/trash-bin-minimalistic';
 import { CameraIcon } from '@solar-icons/react/line-duotone/camera';
-import { SearchIcon } from '@solar-icons/react/line-duotone/search';
+import { MagnifierIcon as SearchIcon } from '@solar-icons/react/line-duotone/magnifier';
 import { EyeIcon } from '@solar-icons/react/line-duotone/eye';
 import { EyeClosedIcon } from '@solar-icons/react/line-duotone/eye-closed';
 import { PenIcon } from '@solar-icons/react/line-duotone/pen';
@@ -55,7 +55,7 @@ import { InfoCircleIcon } from '@solar-icons/react/line-duotone/info-circle';
 import { HelpIcon } from '@solar-icons/react/line-duotone/help';
 import { CheckCircleIcon } from '@solar-icons/react/line-duotone/check-circle';
 import { CloseCircleIcon } from '@solar-icons/react/line-duotone/close-circle';
-import { MailIcon } from '@solar-icons/react/line-duotone/mail';
+import { LetterIcon as MailIcon } from '@solar-icons/react/line-duotone/letter';
 import { LockIcon } from '@solar-icons/react/line-duotone/lock';
 import { SmartphoneIcon } from '@solar-icons/react/line-duotone/smartphone';
 import { QrCodeIcon } from '@solar-icons/react/line-duotone/qr-code';
@@ -68,18 +68,94 @@ import { ShareIcon } from '@solar-icons/react/line-duotone/share';
 import { FilterIcon } from '@solar-icons/react/line-duotone/filter';
 import { SortIcon } from '@solar-icons/react/line-duotone/sort';
 import { LinkCircleIcon } from '@solar-icons/react/line-duotone/link-circle';
-import { MoreHorizontalIcon } from '@solar-icons/react/line-duotone/more-horizontal';
-import { MinusVerticalIcon } from '@solar-icons/react/line-duotone/minus-vertical';
+import { MenuDotsIcon as MoreHorizontalIcon } from '@solar-icons/react/line-duotone/menu-dots';
+import { MinusIcon as MinusVerticalIcon } from '@solar-icons/react/line-duotone/minus';
 import { CalendarIcon } from '@solar-icons/react/line-duotone/calendar';
-import { MapPinIcon } from '@solar-icons/react/line-duotone/map-pin';
-import { SaveIcon } from '@solar-icons/react/line-duotone/save';
+import { MapPointIcon as MapPinIcon } from '@solar-icons/react/line-duotone/map-point';
+import { DisketteIcon as SaveIcon } from '@solar-icons/react/line-duotone/diskette';
 import { UserCheckIcon } from '@solar-icons/react/line-duotone/user-check';
 import { CircleIcon } from '@solar-icons/react/line-duotone/circle';
 import { PaletteIcon } from '@solar-icons/react/line-duotone/palette';
-import { ClockIcon } from '@solar-icons/react/line-duotone/clock';
-import { GithubIcon } from '@solar-icons/react/line-duotone/github';
-import { ChromeIcon } from '@solar-icons/react/line-duotone/chrome';
-import { XIcon } from '@solar-icons/react/line-duotone/x';
+import { ClockCircleIcon as ClockIcon } from '@solar-icons/react/line-duotone/clock-circle';
+import { CloseIcon as XIcon } from '@solar-icons/react/line-duotone/close';
+
+// Third-party brand marks (Solar Icons ships no brand logos).
+import { GithubIcon, ChromeIcon } from './brand';
+
+// Additional icons for sidebar and other components
+import { HamburgerMenuIcon as MenuIcon } from '@solar-icons/react/line-duotone/hamburger-menu';
+import { EyeClosedIcon as EyeOffIcon } from '@solar-icons/react/line-duotone/eye-closed';
+
+// Public surface: re-export every Solar icon this module imports so that
+// consumers can use `@/core/icons` as the single icon entry point.
+export {
+  HomeIcon,
+  UserIcon,
+  SettingsIcon,
+  ShieldIcon,
+  BellIcon,
+  LogoutIcon,
+  HamburgerMenuIcon,
+  CloseIcon,
+  AltArrowDownIcon,
+  AltArrowRightIcon,
+  AltArrowLeftIcon,
+  AltArrowUpIcon,
+  GlobeIcon,
+  MoonIcon,
+  SunIcon,
+  MonitorIcon,
+  LayersIcon,
+  KeyIcon,
+  LinkIcon,
+  CardIcon,
+  UserRoundedIcon,
+  RefreshIcon,
+  DangerIcon,
+  CheckIcon,
+  CopyIcon,
+  DownloadIcon,
+  TrashBinMinimalisticIcon,
+  CameraIcon,
+  SearchIcon,
+  EyeIcon,
+  EyeClosedIcon,
+  PenIcon,
+  AddIcon,
+  ArrowLeftIcon,
+  ArrowRightIcon,
+  InfoCircleIcon,
+  HelpIcon,
+  CheckCircleIcon,
+  CloseCircleIcon,
+  MailIcon,
+  LockIcon,
+  SmartphoneIcon,
+  QrCodeIcon,
+  FolderIcon,
+  FileTextIcon,
+  BookmarkIcon,
+  StarIcon,
+  HeartIcon,
+  ShareIcon,
+  FilterIcon,
+  SortIcon,
+  LinkCircleIcon,
+  MoreHorizontalIcon,
+  MinusVerticalIcon,
+  CalendarIcon,
+  MapPinIcon,
+  SaveIcon,
+  UserCheckIcon,
+  CircleIcon,
+  PaletteIcon,
+  ClockIcon,
+  XIcon,
+  GithubIcon,
+  ChromeIcon,
+  MenuIcon,
+  EyeOffIcon,
+};
 
 // Icon mapping helper component with fallback support
 export interface IconProps extends React.SVGProps<SVGSVGElement> {
@@ -137,7 +213,6 @@ export const SolarIconMap = {
   eye: EyeIcon,
   eyeOff: EyeClosedIcon,
   edit: PenIcon,
-  plus: AddIcon,
   arrowLeft: ArrowLeftIcon,
   arrowRight: ArrowRightIcon,
   info: InfoCircleIcon,

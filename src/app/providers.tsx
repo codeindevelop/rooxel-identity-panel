@@ -1,10 +1,10 @@
 'use client';
 
 import * as React from 'react';
-import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { Toaster } from 'sonner';
 import { TooltipProvider } from '@/core/ui/tooltip';
-import { queryClient } from '@/lib/query-client';
+import { createQueryClient } from '@/lib/query';
 import { useAuthStore } from '@/store';
 import { useEffect } from 'react';
 import i18n from '@/i18n';
@@ -14,8 +14,10 @@ interface ProvidersProps {
   children: React.ReactNode;
 }
 
+const queryClient = createQueryClient();
+
 export function Providers({ children }: ProvidersProps) {
-  const { isAuthenticated, user, accessToken } = useAuthStore();
+  const { user } = useAuthStore();
 
   useEffect(() => {
     if (user?.locale && i18n.language !== user.locale) {
@@ -50,7 +52,7 @@ export function Providers({ children }: ProvidersProps) {
   );
 }
 
-export function LocaleProvider({ children }: ProvidersProps) {
+export function LocaleProvider() {
   return (
     <select
       value={i18n.language}

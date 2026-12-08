@@ -1,8 +1,7 @@
 'use client';
 
-import * as React from 'react';
 import { Profile } from '../Profile';
-import { RouteConfig } from '@/routes/types';
+import type { RouteConfig } from '@/routes/types';
 import { UserIcon } from '@solar-icons/react/line-duotone/user';
 
 /**

@@ -9,16 +9,14 @@ import { Input } from '@/core/ui/input';
 import { Label } from '@/core/ui/label';
 import { Card, CardHeader, CardTitle, CardDescription, CardContent } from '@/core/ui/card';
 import { Tabs, TabsList, TabsTrigger, TabsContent } from '@/core/ui/tabs';
-import { Separator } from '@/core/ui/separator';
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '@/store';
 import { authService } from '@/modules/auth/services/auth.service';
 import { toast } from 'sonner';
-import { Lock, Key, Shield, Smartphone, QrCode, Loader2, Check, Eye, EyeOff, Copy, Trash2, AlertTriangle } from 'lucide-react';
+import { Lock, Key, Shield, Smartphone, Check, Copy, Trash2, EyeIcon as Eye, EyeClosedIcon as EyeOff } from '@/core/icons';
 import { cn } from '@/core/utils/cn';
 import { Badge } from '@/core/ui/badge';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/core/ui/alert-dialog';
-import { Switch } from '@/core/ui/switch';
 
 const passwordChangeSchema = z.object({
   currentPassword: z.string().min(1, 'validation.required'),
@@ -134,9 +132,9 @@ export function SecuritySettings() {
   const handleMfaSetup = async () => {
     setIsLoading(true);
     try {
-      const result = await authService.setupMfa();
+      const result = await authService.setupMFA();
       setMfaSecret(result.secret);
-      setMfaQrCode(result.qrCode);
+      setMfaQrCode(result.qrCodeUrl);
       setBackupCodes(result.backupCodes);
       setMfaSetupStep('qrcode');
     } catch (error) {
@@ -153,7 +151,7 @@ export function SecuritySettings() {
   const handleMfaVerify = async (data: MfaSetupFormData) => {
     setIsLoading(true);
     try {
-      await authService.verifyMfa(data.code);
+      await authService.verifyMfa({ code: data.code });
       toast.success(t('security.mfaEnabled'));
       setMfaSetupStep('idle');
       mfaForm.reset();
@@ -171,7 +169,7 @@ export function SecuritySettings() {
   const handleMfaDisable = async () => {
     setIsLoading(true);
     try {
-      await authService.disableMfa();
+      await authService.disableMFA('');
       toast.success(t('security.mfaDisabled'));
     } catch (error) {
       if (error instanceof Error) {
