@@ -46,6 +46,10 @@ export interface CurrentUser {
   twitter: string | null;
   linkedin: string | null;
   github: string | null;
+  firstName?: string | null;
+  lastName?: string | null;
+  roles?: string[];
+  permissions?: string[];
 }
 
 export interface SessionTokens {

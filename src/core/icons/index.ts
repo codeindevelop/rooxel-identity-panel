@@ -5,21 +5,24 @@
  * SOLAR ICONS V2 CONVENTION (MANDATORY):
  * - Import icons via path: @solar-icons/react/line-duotone/<kebab-case-icon-name>
  * - NEVER use barrel imports: from '@solar-icons/react'
- * - Each icon exports as: { CamelCaseName }Icon (style is in the import path, not the export name)
- *
- * @see https://docs.solaricons.com/ for icon naming reference
- * @see .agents/skills/solar-icons/SKILL.md for project conventions
+ * - Each icon exports as: { CamelCaseName }Icon
  */
 
 import * as React from 'react';
 
-// Navigation & UI icons
+// Navigation & Layout icons
 import { HomeIcon } from '@solar-icons/react/line-duotone/home';
 import { UserIcon } from '@solar-icons/react/line-duotone/user';
+import { UserIdIcon } from '@solar-icons/react/line-duotone/user-id';
 import { SettingsIcon } from '@solar-icons/react/line-duotone/settings';
 import { ShieldIcon } from '@solar-icons/react/line-duotone/shield';
+import { ShieldCheckIcon } from '@solar-icons/react/line-duotone/shield-check';
+import { ShieldUserIcon } from '@solar-icons/react/line-duotone/shield-user';
+import { ShieldStarIcon } from '@solar-icons/react/line-duotone/shield-star';
+import { ShieldKeyholeIcon } from '@solar-icons/react/line-duotone/shield-keyhole';
 import { BellIcon } from '@solar-icons/react/line-duotone/bell';
 import { LogoutIcon } from '@solar-icons/react/line-duotone/logout';
+import { Logout2Icon } from '@solar-icons/react/line-duotone/logout-2';
 import { HamburgerMenuIcon } from '@solar-icons/react/line-duotone/hamburger-menu';
 import { CloseIcon } from '@solar-icons/react/line-duotone/close';
 import { AltArrowDownIcon } from '@solar-icons/react/line-duotone/alt-arrow-down';
@@ -30,15 +33,24 @@ import { GlobeIcon } from '@solar-icons/react/line-duotone/globe';
 import { MoonIcon } from '@solar-icons/react/line-duotone/moon';
 import { SunIcon } from '@solar-icons/react/line-duotone/sun';
 import { MonitorIcon } from '@solar-icons/react/line-duotone/monitor';
+import { LaptopIcon } from '@solar-icons/react/line-duotone/laptop';
+import { TabletIcon } from '@solar-icons/react/line-duotone/tablet';
+import { SmartphoneIcon } from '@solar-icons/react/line-duotone/smartphone';
+import { Smartphone2Icon } from '@solar-icons/react/line-duotone/smartphone-2';
+import { DevicesIcon } from '@solar-icons/react/line-duotone/devices';
 import { LayersIcon } from '@solar-icons/react/line-duotone/layers';
 import { KeyIcon } from '@solar-icons/react/line-duotone/key';
+import { KeyMinimalisticIcon } from '@solar-icons/react/line-duotone/key-minimalistic';
 import { LinkIcon } from '@solar-icons/react/line-duotone/link';
 import { CardIcon } from '@solar-icons/react/line-duotone/card';
 import { UserRoundedIcon } from '@solar-icons/react/line-duotone/user-rounded';
 
-// Actions & Status icons
+// Actions, Security & Status icons
 import { RefreshIcon } from '@solar-icons/react/line-duotone/refresh';
+import { RestartIcon } from '@solar-icons/react/line-duotone/restart';
 import { DangerIcon } from '@solar-icons/react/line-duotone/danger';
+import { DangerTriangleIcon } from '@solar-icons/react/line-duotone/danger-triangle';
+import { DangerCircleIcon } from '@solar-icons/react/line-duotone/danger-circle';
 import { CheckIcon } from '@solar-icons/react/line-duotone/check';
 import { CopyIcon } from '@solar-icons/react/line-duotone/copy';
 import { DownloadIcon } from '@solar-icons/react/line-duotone/download';
@@ -57,7 +69,8 @@ import { CheckCircleIcon } from '@solar-icons/react/line-duotone/check-circle';
 import { CloseCircleIcon } from '@solar-icons/react/line-duotone/close-circle';
 import { LetterIcon as MailIcon } from '@solar-icons/react/line-duotone/letter';
 import { LockIcon } from '@solar-icons/react/line-duotone/lock';
-import { SmartphoneIcon } from '@solar-icons/react/line-duotone/smartphone';
+import { LockKeyholeIcon } from '@solar-icons/react/line-duotone/lock-keyhole';
+import { LockUnlockedIcon } from '@solar-icons/react/line-duotone/lock-unlocked';
 import { QrCodeIcon } from '@solar-icons/react/line-duotone/qr-code';
 import { FolderIcon } from '@solar-icons/react/line-duotone/folder';
 import { FileTextIcon } from '@solar-icons/react/line-duotone/file-text';
@@ -77,24 +90,43 @@ import { UserCheckIcon } from '@solar-icons/react/line-duotone/user-check';
 import { CircleIcon } from '@solar-icons/react/line-duotone/circle';
 import { PaletteIcon } from '@solar-icons/react/line-duotone/palette';
 import { ClockCircleIcon as ClockIcon } from '@solar-icons/react/line-duotone/clock-circle';
+import { HistoryIcon } from '@solar-icons/react/line-duotone/history';
+import { HourglassIcon } from '@solar-icons/react/line-duotone/hourglass';
+import { FingerprintIcon } from '@solar-icons/react/line-duotone/fingerprint';
+import { Scanner2Icon } from '@solar-icons/react/line-duotone/scanner-2';
+import { Pulse2Icon } from '@solar-icons/react/line-duotone/pulse-2';
+import { Chart2Icon } from '@solar-icons/react/line-duotone/chart-2';
+import { DatabaseIcon } from '@solar-icons/react/line-duotone/database';
+import { Server2Icon } from '@solar-icons/react/line-duotone/server-2';
 import { CloseIcon as XIcon } from '@solar-icons/react/line-duotone/close';
-
-// Third-party brand marks (Solar Icons ships no brand logos).
-import { GithubIcon, ChromeIcon } from './brand';
-
-// Additional icons for sidebar and other components
 import { HamburgerMenuIcon as MenuIcon } from '@solar-icons/react/line-duotone/hamburger-menu';
 import { EyeClosedIcon as EyeOffIcon } from '@solar-icons/react/line-duotone/eye-closed';
 
-// Public surface: re-export every Solar icon this module imports so that
-// consumers can use `@/core/icons` as the single icon entry point.
+// Third-party brand marks (Solar Icons ships no brand logos)
+import {
+  GithubIcon,
+  GoogleIcon,
+  TwitterIcon,
+  LinkedinIcon,
+  ChromeIcon,
+} from './brand';
+
+export { useSolarConfig, defaultSolarConfig, type SolarConfig } from './solar-context';
+export { SolarProvider } from './SolarProvider';
+
 export {
   HomeIcon,
   UserIcon,
+  UserIdIcon,
   SettingsIcon,
   ShieldIcon,
+  ShieldCheckIcon,
+  ShieldUserIcon,
+  ShieldStarIcon,
+  ShieldKeyholeIcon,
   BellIcon,
   LogoutIcon,
+  Logout2Icon,
   HamburgerMenuIcon,
   CloseIcon,
   AltArrowDownIcon,
@@ -105,13 +137,22 @@ export {
   MoonIcon,
   SunIcon,
   MonitorIcon,
+  LaptopIcon,
+  TabletIcon,
+  SmartphoneIcon,
+  Smartphone2Icon,
+  DevicesIcon,
   LayersIcon,
   KeyIcon,
+  KeyMinimalisticIcon,
   LinkIcon,
   CardIcon,
   UserRoundedIcon,
   RefreshIcon,
+  RestartIcon,
   DangerIcon,
+  DangerTriangleIcon,
+  DangerCircleIcon,
   CheckIcon,
   CopyIcon,
   DownloadIcon,
@@ -130,7 +171,8 @@ export {
   CloseCircleIcon,
   MailIcon,
   LockIcon,
-  SmartphoneIcon,
+  LockKeyholeIcon,
+  LockUnlockedIcon,
   QrCodeIcon,
   FolderIcon,
   FileTextIcon,
@@ -150,14 +192,24 @@ export {
   CircleIcon,
   PaletteIcon,
   ClockIcon,
+  HistoryIcon,
+  HourglassIcon,
+  FingerprintIcon,
+  Scanner2Icon,
+  Pulse2Icon,
+  Chart2Icon,
+  DatabaseIcon,
+  Server2Icon,
   XIcon,
-  GithubIcon,
-  ChromeIcon,
   MenuIcon,
   EyeOffIcon,
+  GithubIcon,
+  GoogleIcon,
+  TwitterIcon,
+  LinkedinIcon,
+  ChromeIcon,
 };
 
-// Icon mapping helper component with fallback support
 export interface IconProps extends React.SVGProps<SVGSVGElement> {
   size?: number | string;
   weight?: string;
@@ -165,19 +217,21 @@ export interface IconProps extends React.SVGProps<SVGSVGElement> {
   className?: string;
 }
 
-/**
- * Universal Icon mapper mapping standard names or direct components
- */
 export const SolarIconMap = {
-  // Navigation & Layout
   home: HomeIcon,
   dashboard: HomeIcon,
   user: UserIcon,
+  userId: UserIdIcon,
   settings: SettingsIcon,
   cog: SettingsIcon,
   shield: ShieldIcon,
+  shieldCheck: ShieldCheckIcon,
+  shieldUser: ShieldUserIcon,
+  shieldStar: ShieldStarIcon,
+  shieldKeyhole: ShieldKeyholeIcon,
   bell: BellIcon,
   logout: LogoutIcon,
+  logout2: Logout2Icon,
   menu: HamburgerMenuIcon,
   close: CloseIcon,
   chevronDown: AltArrowDownIcon,
@@ -188,22 +242,28 @@ export const SolarIconMap = {
   moon: MoonIcon,
   sun: SunIcon,
   monitor: MonitorIcon,
+  laptop: LaptopIcon,
+  tablet: TabletIcon,
+  smartphone: SmartphoneIcon,
+  smartphone2: Smartphone2Icon,
+  devices: DevicesIcon,
   layers: LayersIcon,
   key: KeyIcon,
+  keyMinimalistic: KeyMinimalisticIcon,
   link: LinkIcon,
   card: CardIcon,
   users: UserRoundedIcon,
-  // Additional UI icons
-  panelLeft: HamburgerMenuIcon, // PanelLeftIcon replacement
-  chevron: AltArrowRightIcon, // ChevronRightIcon replacement
-  dot: AltArrowRightIcon, // Circle (dot) icon
-  dots: MoreHorizontalIcon, // MoreHorizontalIcon replacement
-  minus: MinusVerticalIcon, // MinusIcon replacement
+  panelLeft: HamburgerMenuIcon,
+  chevron: AltArrowRightIcon,
+  dot: AltArrowRightIcon,
+  dots: MoreHorizontalIcon,
+  minus: MinusVerticalIcon,
   plus: AddIcon,
-
-  // Actions & Status
   refresh: RefreshIcon,
-  alertTriangle: DangerIcon,
+  restart: RestartIcon,
+  alertTriangle: DangerTriangleIcon,
+  danger: DangerIcon,
+  dangerCircle: DangerCircleIcon,
   check: CheckIcon,
   copy: CopyIcon,
   download: DownloadIcon,
@@ -221,18 +281,18 @@ export const SolarIconMap = {
   closeCircle: CloseCircleIcon,
   mail: MailIcon,
   lock: LockIcon,
-  smartphone: SmartphoneIcon,
+  lockKeyhole: LockKeyholeIcon,
+  lockUnlocked: LockUnlockedIcon,
   qrcode: QrCodeIcon,
   folder: FolderIcon,
   file: FileTextIcon,
+  bookmark: BookmarkIcon,
   star: StarIcon,
   heart: HeartIcon,
   share: ShareIcon,
   filter: FilterIcon,
   sort: SortIcon,
   externalLink: LinkCircleIcon,
-
-  // Additional icons
   calendar: CalendarIcon,
   mapPin: MapPinIcon,
   save: SaveIcon,
@@ -240,14 +300,21 @@ export const SolarIconMap = {
   circle: CircleIcon,
   palette: PaletteIcon,
   clock: ClockIcon,
-
-  // Social and brand icons
+  history: HistoryIcon,
+  hourglass: HourglassIcon,
+  fingerprint: FingerprintIcon,
+  scanner: Scanner2Icon,
+  pulse: Pulse2Icon,
+  chart: Chart2Icon,
+  database: DatabaseIcon,
+  server: Server2Icon,
   github: GithubIcon,
+  google: GoogleIcon,
+  twitter: TwitterIcon,
+  linkedin: LinkedinIcon,
   chrome: ChromeIcon,
-
-  // Close/X icon
   x: XIcon,
-  closeAlternative: XIcon, // Alternative for X icon (used in dialogs, sheets)
+  closeAlternative: XIcon,
 };
 
 export type SolarIconName = keyof typeof SolarIconMap;

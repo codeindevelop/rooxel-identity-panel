@@ -1,35 +1,29 @@
 'use client';
 
-import { AccountSettings } from '../AccountSettings';
-import type { RouteConfig } from '@/routes/types';
-import { SettingsIcon } from '@solar-icons/react/line-duotone/settings';
+import type { RouteConfig, RouteGroup } from '@/routes/types';
+import { UserIdIcon } from '@/core/icons';
+import { AccountView } from '../views/AccountView';
 
-/**
- * Account module routes
- * Account routes require authentication and use the main layout
- */
 export const accountRoutes: RouteConfig[] = [
   {
     path: '/account',
-    element: <AccountSettings />,
+    element: <AccountView />,
     id: 'account.index',
     label: 'navigation.account',
-    icon: SettingsIcon,
+    icon: UserIdIcon,
     layout: 'main',
     requiresAuth: true,
     meta: {
       title: 'navigation.account',
-      description: 'account.description',
+      description: 'account.accountSettingsDescription',
     },
   },
 ];
 
-/**
- * Account route group
- */
-export const accountRouteGroup = {
+export const accountRouteGroup: RouteGroup = {
   id: 'account',
   title: 'navigation.account',
+  icon: UserIdIcon,
   routes: accountRoutes,
   order: 3,
 };

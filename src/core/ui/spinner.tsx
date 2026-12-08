@@ -1,4 +1,4 @@
-import { cn } from "cn"
+import { cn } from "@/core/utils/cn"
 import { RefreshIcon } from "@/core/icons"
 
 function Spinner({ className, ...props }: React.ComponentProps<"svg">) {

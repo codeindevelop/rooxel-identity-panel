@@ -1,24 +1,21 @@
 'use client';
 
-import { SignIn } from '../pages/SignIn';
-import { SignUp } from '../pages/SignUp';
-import { ForgotPassword } from '../pages/ForgotPassword';
-import { ResetPassword } from '../pages/ResetPassword';
-import { VerifyEmail } from '../pages/VerifyEmail';
-import { MFASetup } from '../pages/MFASetup';
-import type { RouteConfig } from '@/routes/types';
+import type { RouteConfig, RouteGroup } from '@/routes/types';
+import { ForgotPasswordView } from '../views/ForgotPasswordView';
+import { MFASetupView } from '../views/MFASetupView';
+import { OAuthCallbackView } from '../views/OAuthCallbackView';
+import { ResetPasswordView } from '../views/ResetPasswordView';
+import { SignInView } from '../views/SignInView';
+import { SignUpView } from '../views/SignUpView';
+import { VerifyEmailView } from '../views/VerifyEmailView';
 
-/**
- * Auth module routes
- * All auth routes are public-only (redirect authenticated users to dashboard)
- */
 export const authRoutes: RouteConfig[] = [
   {
     path: '/signin',
-    element: <SignIn />,
+    element: <SignInView />,
     id: 'auth.signin',
     label: 'auth.signIn',
-    layout: 'public',
+    layout: 'auth',
     isPublicOnly: true,
     meta: {
       title: 'auth.signIn',
@@ -27,10 +24,10 @@ export const authRoutes: RouteConfig[] = [
   },
   {
     path: '/signup',
-    element: <SignUp />,
+    element: <SignUpView />,
     id: 'auth.signup',
     label: 'auth.signUp',
-    layout: 'public',
+    layout: 'auth',
     isPublicOnly: true,
     meta: {
       title: 'auth.signUp',
@@ -39,10 +36,10 @@ export const authRoutes: RouteConfig[] = [
   },
   {
     path: '/forgot-password',
-    element: <ForgotPassword />,
+    element: <ForgotPasswordView />,
     id: 'auth.forgot-password',
     label: 'auth.forgotPassword',
-    layout: 'public',
+    layout: 'auth',
     isPublicOnly: true,
     meta: {
       title: 'auth.forgotPassword',
@@ -51,10 +48,10 @@ export const authRoutes: RouteConfig[] = [
   },
   {
     path: '/reset-password',
-    element: <ResetPassword />,
+    element: <ResetPasswordView />,
     id: 'auth.reset-password',
     label: 'auth.resetPassword',
-    layout: 'public',
+    layout: 'auth',
     isPublicOnly: true,
     meta: {
       title: 'auth.resetPassword',
@@ -63,23 +60,33 @@ export const authRoutes: RouteConfig[] = [
   },
   {
     path: '/verify-email',
-    element: <VerifyEmail />,
+    element: <VerifyEmailView />,
     id: 'auth.verify-email',
     label: 'auth.verifyEmail',
-    layout: 'public',
-    isPublicOnly: true,
+    layout: 'auth',
     meta: {
       title: 'auth.verifyEmail',
       description: 'auth.verifyEmailDescription',
     },
   },
   {
+    path: '/auth/oauth/callback',
+    element: <OAuthCallbackView />,
+    id: 'auth.oauth-callback',
+    label: 'auth.oauthCallbackTitle',
+    layout: 'auth',
+    meta: {
+      title: 'auth.oauthCallbackTitle',
+      description: 'auth.oauthCallbackDescription',
+    },
+  },
+  {
     path: '/mfa-setup',
-    element: <MFASetup />,
+    element: <MFASetupView />,
     id: 'auth.mfa-setup',
     label: 'auth.setupMfa',
-    layout: 'public',
-    isPublicOnly: true,
+    layout: 'auth',
+    requiresAuth: true,
     meta: {
       title: 'auth.setupMfa',
       description: 'auth.setupMfaDescription',
@@ -87,10 +94,7 @@ export const authRoutes: RouteConfig[] = [
   },
 ];
 
-/**
- * Auth route group for navigation (not used in nav, but for organization)
- */
-export const authRouteGroup = {
+export const authRouteGroup: RouteGroup = {
   id: 'auth',
   title: 'auth.title',
   routes: authRoutes,

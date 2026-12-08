@@ -1,5 +1,5 @@
 import * as React from "react"
-import { cn } from "cn"
+import { cn } from "@/core/utils/cn"
 import { OTPInput, OTPInputContext } from "input-otp"
 import { MinusVerticalIcon as MinusIcon } from "@/core/icons"
 

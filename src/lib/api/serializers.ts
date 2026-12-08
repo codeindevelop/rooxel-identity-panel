@@ -10,14 +10,6 @@ import type { QueryParams, QueryValue } from './types';
 /** Version segment appended to `VITE_API_BASE_URL` (Main API is URI-versioned). */
 export const API_VERSION = 'v1';
 
-/**
- * Flatten a query object into a query string.
- *
- * - `undefined` and `null` are omitted entirely (never `key=undefined`).
- * - Arrays are repeated: `{ tag: ['a', 'b'] }` → `tag=a&tag=b`.
- * - Booleans and numbers are stringified.
- * - Values are URL-encoded.
- */
 export function serializeQuery(query?: QueryParams): string {
   if (!query) return '';
 
@@ -31,28 +23,30 @@ export function serializeQuery(query?: QueryParams): string {
       }
       continue;
     }
-    params.append(key, String(value as Exclude<QueryValue, null | undefined | ReadonlyArray<string | number>>));
+    params.append(
+      key,
+      String(value as Exclude<QueryValue, null | undefined | ReadonlyArray<string | number>>)
+    );
   }
 
   const serialised = params.toString();
   return serialised ? `?${serialised}` : '';
 }
 
-/**
- * Build the final request URL.
- *
- * `VITE_API_BASE_URL` (default `/api`) + `/v1` + `path` + query, e.g.
- * `/api` + `/v1` + `/auth/me` → `/api/v1/auth/me`, which matches the
- * `setGlobalPrefix('api')` + `VersioningType.URI` configuration of Main API.
- */
 export function buildUrl(baseUrl: string, path: string, query?: QueryParams): string {
   const normalisedBase = baseUrl.replace(/\/+$/, '');
   const normalisedPath = path.startsWith('/') ? path : `/${path}`;
   return `${normalisedBase}/${API_VERSION}${normalisedPath}${serializeQuery(query)}`;
 }
 
-/** JSON body serialiser that returns `undefined` when there is nothing to send. */
-export function serialiseBody(body: unknown): string | undefined {
+/**
+ * Body serialiser that passes FormData through untouched and JSON-encodes
+ * everything else, returning `undefined` when there is nothing to send.
+ */
+export function serialiseBody(body: unknown): BodyInit | undefined {
   if (body === undefined || body === null) return undefined;
+  if (typeof FormData !== 'undefined' && body instanceof FormData) {
+    return body;
+  }
   return JSON.stringify(body);
 }

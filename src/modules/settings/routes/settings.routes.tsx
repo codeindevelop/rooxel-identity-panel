@@ -1,35 +1,29 @@
 'use client';
 
-import { Settings as SettingsComponent } from '../Settings';
-import type { RouteConfig } from '@/routes/types';
-import { SettingsIcon as CogIcon } from '@solar-icons/react/line-duotone/settings';
+import type { RouteConfig, RouteGroup } from '@/routes/types';
+import { SettingsIcon } from '@/core/icons';
+import { SettingsView } from '../views/SettingsView';
 
-/**
- * Settings module routes
- * Settings routes require authentication and use the main layout
- */
 export const settingsRoutes: RouteConfig[] = [
   {
     path: '/settings',
-    element: <SettingsComponent />,
+    element: <SettingsView />,
     id: 'settings.index',
     label: 'navigation.settings',
-    icon: CogIcon,
+    icon: SettingsIcon,
     layout: 'main',
     requiresAuth: true,
     meta: {
       title: 'navigation.settings',
-      description: 'settings.description',
+      description: 'settings.settingsDescription',
     },
   },
 ];
 
-/**
- * Settings route group
- */
-export const settingsRouteGroup = {
+export const settingsRouteGroup: RouteGroup = {
   id: 'settings',
   title: 'navigation.settings',
+  icon: SettingsIcon,
   routes: settingsRoutes,
-  order: 5,
+  order: 6,
 };

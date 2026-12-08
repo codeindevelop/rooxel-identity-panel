@@ -1,17 +1,13 @@
 'use client';
 
-import { SecuritySettings } from '../SecuritySettings';
-import type { RouteConfig } from '@/routes/types';
-import { ShieldIcon } from '@solar-icons/react/line-duotone/shield';
+import type { RouteConfig, RouteGroup } from '@/routes/types';
+import { ShieldIcon } from '@/core/icons';
+import { SecurityView } from '../views/SecurityView';
 
-/**
- * Security module routes
- * Security routes require authentication and use the main layout
- */
 export const securityRoutes: RouteConfig[] = [
   {
     path: '/security',
-    element: <SecuritySettings />,
+    element: <SecurityView />,
     id: 'security.index',
     label: 'navigation.security',
     icon: ShieldIcon,
@@ -19,17 +15,15 @@ export const securityRoutes: RouteConfig[] = [
     requiresAuth: true,
     meta: {
       title: 'navigation.security',
-      description: 'security.description',
+      description: 'security.securitySettingsDescription',
     },
   },
 ];
 
-/**
- * Security route group
- */
-export const securityRouteGroup = {
+export const securityRouteGroup: RouteGroup = {
   id: 'security',
   title: 'navigation.security',
+  icon: ShieldIcon,
   routes: securityRoutes,
   order: 4,
 };

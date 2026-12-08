@@ -1,20 +1,28 @@
-/**
- * Font definitions for the ROOXEL Identity Panel
- * Centralized font configuration with RTL/LTR support
- */
+import estedadVariableWoff2 from '@/core/assets/fonts/estedad/Estedad[KSHD,wght].woff2';
+import sfUiThinWoff from '@/core/assets/fonts/sf-ui/sf-ui-display-thin.woff';
+import sfUiThinOtf from '@/core/assets/fonts/sf-ui/sf-ui-display-thin.otf';
+import sfUiUltralightWoff from '@/core/assets/fonts/sf-ui/sf-ui-display-ultralight.woff';
+import sfUiUltralightOtf from '@/core/assets/fonts/sf-ui/sf-ui-display-ultralight.otf';
+import sfUiLightWoff from '@/core/assets/fonts/sf-ui/sf-ui-display-light.woff';
+import sfUiLightOtf from '@/core/assets/fonts/sf-ui/sf-ui-display-light.otf';
+import sfUiMediumWoff from '@/core/assets/fonts/sf-ui/sf-ui-display-medium.woff';
+import sfUiMediumOtf from '@/core/assets/fonts/sf-ui/sf-ui-display-medium.otf';
+import sfUiSemiboldWoff from '@/core/assets/fonts/sf-ui/sf-ui-display-semibold.woff';
+import sfUiSemiboldOtf from '@/core/assets/fonts/sf-ui/sf-ui-display-semibold.otf';
+import sfUiBoldWoff from '@/core/assets/fonts/sf-ui/sf-ui-display-bold.woff';
+import sfUiBoldOtf from '@/core/assets/fonts/sf-ui/sf-ui-display-bold.otf';
+import sfUiHeavyWoff from '@/core/assets/fonts/sf-ui/sf-ui-display-heavy.woff';
+import sfUiHeavyOtf from '@/core/assets/fonts/sf-ui/sf-ui-display-heavy.otf';
+import sfUiBlackWoff from '@/core/assets/fonts/sf-ui/sf-ui-display-black.woff';
+import sfUiBlackOtf from '@/core/assets/fonts/sf-ui/sf-ui-display-black.otf';
+import { getLocaleDirection, type SupportedLocale } from '@/i18n';
 
 export interface FontDefinition {
-  /** Font family name as used in CSS */
   family: string;
-  /** Font weight */
   weight: number;
-  /** Font style */
   style: 'normal' | 'italic';
-  /** Font display strategy */
   display: 'auto' | 'block' | 'swap' | 'fallback' | 'optional';
-  /** Whether this font is variable */
   variable?: boolean;
-  /** Local font file paths (for self-hosted fonts) */
   localPaths?: {
     woff2?: string;
     woff?: string;
@@ -24,8 +32,8 @@ export interface FontDefinition {
 }
 
 /**
- * Estedad Variable Font (RTL - Persian/Arabic)
- * Single variable font file with weight axis (KSHD, wght)
+ * Estedad Variable Font (RTL - Persian/Arabic/Kurdish)
+ * Uses actual bundled asset from src/core/assets/fonts/estedad/
  */
 export const estedadFont: FontDefinition = {
   family: 'Estedad Variable',
@@ -34,13 +42,13 @@ export const estedadFont: FontDefinition = {
   display: 'swap',
   variable: true,
   localPaths: {
-    woff2: '/fonts/estedad/Estedad[KSHD,wght].woff2',
+    woff2: estedadVariableWoff2,
   },
 };
 
 /**
- * SF UI Display Font Weights (LTR - Latin scripts)
- * Static font weights for better rendering on Latin scripts
+ * SF UI Display Font Weights (LTR - Latin and other scripts)
+ * Uses actual bundled .woff and .otf assets from src/core/assets/fonts/sf-ui/
  */
 export const sfUiFonts: FontDefinition[] = [
   {
@@ -48,185 +56,146 @@ export const sfUiFonts: FontDefinition[] = [
     weight: 100,
     style: 'normal',
     display: 'swap',
-    localPaths: {
-      woff2: '/fonts/sf-ui/sf-ui-display-thin.woff2',
-      woff: '/fonts/sf-ui/sf-ui-display-thin.woff',
-      otf: '/fonts/sf-ui/sf-ui-display-thin.otf',
-    },
+    localPaths: { woff: sfUiThinWoff, otf: sfUiThinOtf },
   },
   {
     family: 'SF UI Display',
     weight: 200,
     style: 'normal',
     display: 'swap',
-    localPaths: {
-      woff2: '/fonts/sf-ui/sf-ui-display-ultralight.woff2',
-      woff: '/fonts/sf-ui/sf-ui-display-ultralight.woff',
-      otf: '/fonts/sf-ui/sf-ui-display-ultralight.otf',
-    },
+    localPaths: { woff: sfUiUltralightWoff, otf: sfUiUltralightOtf },
   },
   {
     family: 'SF UI Display',
     weight: 300,
     style: 'normal',
     display: 'swap',
-    localPaths: {
-      woff2: '/fonts/sf-ui/sf-ui-display-light.woff2',
-      woff: '/fonts/sf-ui/sf-ui-display-light.woff',
-      otf: '/fonts/sf-ui/sf-ui-display-light.otf',
-    },
+    localPaths: { woff: sfUiLightWoff, otf: sfUiLightOtf },
   },
   {
     family: 'SF UI Display',
     weight: 400,
     style: 'normal',
     display: 'swap',
-    localPaths: {
-      woff2: '/fonts/sf-ui/sf-ui-display-medium.woff2',
-      woff: '/fonts/sf-ui/sf-ui-display-medium.woff',
-      otf: '/fonts/sf-ui/sf-ui-display-medium.otf',
-    },
+    localPaths: { woff: sfUiMediumWoff, otf: sfUiMediumOtf },
   },
   {
     family: 'SF UI Display',
     weight: 500,
     style: 'normal',
     display: 'swap',
-    localPaths: {
-      woff2: '/fonts/sf-ui/sf-ui-display-semibold.woff2',
-      woff: '/fonts/sf-ui/sf-ui-display-semibold.woff',
-      otf: '/fonts/sf-ui/sf-ui-display-semibold.otf',
-    },
+    localPaths: { woff: sfUiMediumWoff, otf: sfUiMediumOtf },
   },
   {
     family: 'SF UI Display',
     weight: 600,
     style: 'normal',
     display: 'swap',
-    localPaths: {
-      woff2: '/fonts/sf-ui/sf-ui-display-bold.woff2',
-      woff: '/fonts/sf-ui/sf-ui-display-bold.woff',
-      otf: '/fonts/sf-ui/sf-ui-display-bold.otf',
-    },
+    localPaths: { woff: sfUiSemiboldWoff, otf: sfUiSemiboldOtf },
   },
   {
     family: 'SF UI Display',
     weight: 700,
     style: 'normal',
     display: 'swap',
-    localPaths: {
-      woff2: '/fonts/sf-ui/sf-ui-display-heavy.woff2',
-      woff: '/fonts/sf-ui/sf-ui-display-heavy.woff',
-      otf: '/fonts/sf-ui/sf-ui-display-heavy.otf',
-    },
+    localPaths: { woff: sfUiBoldWoff, otf: sfUiBoldOtf },
   },
   {
     family: 'SF UI Display',
     weight: 800,
     style: 'normal',
     display: 'swap',
-    localPaths: {
-      woff2: '/fonts/sf-ui/sf-ui-display-black.woff2',
-      woff: '/fonts/sf-ui/sf-ui-display-black.woff',
-      otf: '/fonts/sf-ui/sf-ui-display-black.otf',
-    },
+    localPaths: { woff: sfUiHeavyWoff, otf: sfUiHeavyOtf },
+  },
+  {
+    family: 'SF UI Display',
+    weight: 900,
+    style: 'normal',
+    display: 'swap',
+    localPaths: { woff: sfUiBlackWoff, otf: sfUiBlackOtf },
   },
 ];
 
-/**
- * Font families by direction
- * RTL locales use Estedad, LTR locales use SF UI Display
- */
 export const fontFamilies = {
   rtl: {
-    sans: 'Estedad Variable, system-ui, sans-serif',
-    heading: 'Estedad Variable, system-ui, sans-serif',
+    sans: "'Estedad Variable', system-ui, sans-serif",
+    heading: "'Estedad Variable', system-ui, sans-serif",
     mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
   },
   ltr: {
-    sans: 'SF UI Display, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif',
-    heading: 'SF UI Display, system-ui, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, sans-serif',
+    sans: "'SF UI Display', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
+    heading: "'SF UI Display', system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif",
     mono: 'ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace',
   },
-};
+} as const;
 
-/**
- * Generate CSS @font-face rules for all fonts
- * Used by the FontProvider to inject font declarations
- */
+export function getFontFamilyForLocale(locale: SupportedLocale): {
+  sans: string;
+  heading: string;
+  mono: string;
+} {
+  const direction = getLocaleDirection(locale);
+  return direction === 'rtl' ? fontFamilies.rtl : fontFamilies.ltr;
+}
+
 export function generateFontFaceCSS(): string {
   const fonts = [estedadFont, ...sfUiFonts];
 
   return fonts
     .map((font) => {
-      const sources = [];
+      const sources: string[] = [];
 
       if (font.localPaths?.woff2) {
-        sources.push(`url(${font.localPaths.woff2}) format('woff2')`);
+        sources.push(`url('${font.localPaths.woff2}') format('woff2')`);
       }
       if (font.localPaths?.woff) {
-        sources.push(`url(${font.localPaths.woff}) format('woff')`);
+        sources.push(`url('${font.localPaths.woff}') format('woff')`);
       }
       if (font.localPaths?.otf) {
-        sources.push(`url(${font.localPaths.otf}) format('opentype')`);
+        sources.push(`url('${font.localPaths.otf}') format('opentype')`);
       }
       if (font.localPaths?.ttf) {
-        sources.push(`url(${font.localPaths.ttf}) format('truetype')`);
+        sources.push(`url('${font.localPaths.ttf}') format('truetype')`);
       }
 
       if (sources.length === 0) return '';
 
-      const weight = font.variable ? '100 800' : font.weight.toString();
+      const weight = font.variable ? '100 900' : font.weight.toString();
 
-      return `
-@font-face {
+      return `@font-face {
   font-family: '${font.family}';
-  src: ${sources.join(',\n       ')} font-display: ${font.display};
+  src: ${sources.join(',\n       ')};
   font-weight: ${weight};
   font-style: ${font.style};
   font-display: ${font.display};
-}
-`;
+}`;
     })
-    .join('\n');
+    .filter(Boolean)
+    .join('\n\n');
 }
 
-/**
- * Generate CSS custom properties for font families by direction
- * These are injected into :root and [dir="rtl"] selectors
- */
 export function generateFontCSSVariables(): string {
-  return `
-  /* LTR (default) font families */
+  return `:root {
   --font-sans-ltr: ${fontFamilies.ltr.sans};
   --font-heading-ltr: ${fontFamilies.ltr.heading};
   --font-mono-ltr: ${fontFamilies.ltr.mono};
-
-  /* RTL font families */
   --font-sans-rtl: ${fontFamilies.rtl.sans};
   --font-heading-rtl: ${fontFamilies.rtl.heading};
   --font-mono-rtl: ${fontFamilies.rtl.mono};
-`;
+}`;
 }
 
-/**
- * Generate direction-aware font CSS
- * Applied via [dir="ltr"] and [dir="rtl"] attribute selectors
- */
 export function generateDirectionalFontCSS(): string {
-  return `
-  /* Default LTR fonts */
-  :root {
-    --font-sans: var(--font-sans-ltr);
-    --font-heading: var(--font-heading-ltr);
-    --font-mono: var(--font-mono-ltr);
-  }
+  return `:root,
+[dir="ltr"] {
+  --font-sans: var(--font-sans-ltr);
+  --font-heading: var(--font-heading-ltr);
+  --font-mono: var(--font-mono-ltr);
+}
 
-  /* RTL fonts - applied when html[dir="rtl"] */
-  [dir="rtl"] {
-    --font-sans: var(--font-sans-rtl);
-    --font-heading: var(--font-heading-rtl);
-    --font-mono: var(--font-mono-rtl);
-  }
-`;
+[dir="rtl"] {
+  --font-sans: var(--font-sans-rtl);
+  --font-heading: var(--font-heading-rtl);
+  --font-mono: var(--font-mono-rtl);
+}`;
 }

@@ -1,5 +1,5 @@
 import * as React from "react"
-import { cn } from "cn"
+import { cn } from "@/core/utils/cn"
 import { AltArrowDownIcon } from "@/core/icons"
 
 type NativeSelectProps = Omit<React.ComponentProps<"select">, "size"> & {

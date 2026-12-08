@@ -54,7 +54,7 @@ export async function performRequest<T>(options: RequestOptions): Promise<T> {
     ...headers,
   };
 
-  if (payload !== undefined) {
+  if (payload !== undefined && !(typeof FormData !== 'undefined' && payload instanceof FormData)) {
     finalHeaders['Content-Type'] = 'application/json';
   }
 

@@ -1,8 +1,8 @@
 import * as React from "react"
 import { Dialog as SheetPrimitive } from "@base-ui/react/dialog"
-import { cn } from "cn"
+import { cn } from "@/core/utils/cn"
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/core/ui/button"
 import { XIcon } from "@/core/icons"
 
 function Sheet({ ...props }: SheetPrimitive.Root.Props) {

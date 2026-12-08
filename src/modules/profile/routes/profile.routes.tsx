@@ -1,17 +1,13 @@
 'use client';
 
-import { Profile } from '../Profile';
-import type { RouteConfig } from '@/routes/types';
-import { UserIcon } from '@solar-icons/react/line-duotone/user';
+import type { RouteConfig, RouteGroup } from '@/routes/types';
+import { UserIcon } from '@/core/icons';
+import { ProfileView } from '../views/ProfileView';
 
-/**
- * Profile module routes
- * Profile routes require authentication and use the main layout
- */
 export const profileRoutes: RouteConfig[] = [
   {
     path: '/profile',
-    element: <Profile />,
+    element: <ProfileView />,
     id: 'profile.index',
     label: 'navigation.profile',
     icon: UserIcon,
@@ -19,17 +15,15 @@ export const profileRoutes: RouteConfig[] = [
     requiresAuth: true,
     meta: {
       title: 'navigation.profile',
-      description: 'profile.description',
+      description: 'profile.profileDescription',
     },
   },
 ];
 
-/**
- * Profile route group
- */
-export const profileRouteGroup = {
+export const profileRouteGroup: RouteGroup = {
   id: 'profile',
   title: 'navigation.profile',
+  icon: UserIcon,
   routes: profileRoutes,
   order: 2,
 };

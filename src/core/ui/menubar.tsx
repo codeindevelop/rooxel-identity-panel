@@ -3,7 +3,7 @@
 import * as React from "react"
 import { Menu as MenuPrimitive } from "@base-ui/react/menu"
 import { Menubar as MenubarPrimitive } from "@base-ui/react/menubar"
-import { cn } from "cn"
+import { cn } from "@/core/utils/cn"
 
 import {
   DropdownMenu,
@@ -19,7 +19,7 @@ import {
   DropdownMenuSubContent,
   DropdownMenuSubTrigger,
   DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu"
+} from "@/core/ui/dropdown-menu"
 import { CheckIcon } from "@/core/icons"
 
 function Menubar({ className, ...props }: MenubarPrimitive.Props) {

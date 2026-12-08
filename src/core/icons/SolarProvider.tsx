@@ -1,30 +1,7 @@
 'use client';
 
 import * as React from 'react';
-
-/**
- * SolarProvider configuration and context
- * Provides Solar Icons V2 Line Duotone configuration across the application
- */
-export interface SolarConfig {
-  /** Default icon size */
-  size?: number | string;
-  /** Default stroke width */
-  strokeWidth?: number | string;
-  /** Default color */
-  color?: string;
-  /** Default style (line, bold, duotone, broken, bulk, linear) */
-  style?: 'line' | 'bold' | 'duotone' | 'broken' | 'bulk' | 'linear';
-}
-
-const defaultSolarConfig: SolarConfig = {
-  size: 24,
-  strokeWidth: 1.5,
-  style: 'line', // Line Duotone is the required default
-  color: 'currentColor',
-};
-
-const SolarContext = React.createContext<SolarConfig>(defaultSolarConfig);
+import { SolarContext, defaultSolarConfig, type SolarConfig } from './solar-context';
 
 interface SolarProviderProps {
   children: React.ReactNode;
@@ -32,10 +9,11 @@ interface SolarProviderProps {
 }
 
 export function SolarProvider({ children, config = {} }: SolarProviderProps) {
-  const mergedConfig = React.useMemo(
+  const mergedConfig = React.useMemo<SolarConfig>(
     () => ({
       ...defaultSolarConfig,
       ...config,
+      style: 'line-duotone',
     }),
     [config]
   );
@@ -45,11 +23,4 @@ export function SolarProvider({ children, config = {} }: SolarProviderProps) {
       {children}
     </SolarContext.Provider>
   );
-}
-
-/**
- * Hook to consume Solar configuration
- */
-export function useSolarConfig() {
-  return React.useContext(SolarContext);
 }

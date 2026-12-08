@@ -1,35 +1,29 @@
 'use client';
 
-import { Dashboard } from '../Dashboard';
-import type { RouteConfig } from '@/routes/types';
-import { LayoutListIcon } from '@solar-icons/react/line-duotone/layout-list';
+import type { RouteConfig, RouteGroup } from '@/routes/types';
+import { HomeIcon } from '@/core/icons';
+import { DashboardView } from '../views/DashboardView';
 
-/**
- * Dashboard module routes
- * Dashboard routes require authentication and use the main layout
- */
 export const dashboardRoutes: RouteConfig[] = [
   {
     path: '/dashboard',
-    element: <Dashboard />,
+    element: <DashboardView />,
     id: 'dashboard.index',
     label: 'navigation.dashboard',
-    icon: LayoutListIcon,
+    icon: HomeIcon,
     layout: 'main',
     requiresAuth: true,
     meta: {
       title: 'navigation.dashboard',
-      description: 'dashboard.description',
+      description: 'dashboard.welcomeDescription',
     },
   },
 ];
 
-/**
- * Dashboard route group
- */
-export const dashboardRouteGroup = {
+export const dashboardRouteGroup: RouteGroup = {
   id: 'dashboard',
   title: 'navigation.dashboard',
+  icon: HomeIcon,
   routes: dashboardRoutes,
   order: 1,
 };

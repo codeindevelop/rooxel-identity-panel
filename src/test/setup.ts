@@ -5,9 +5,9 @@ import { afterEach } from 'vitest';
 /**
  * Global Vitest setup.
  *
- * - Mounts the jest-dom matchers (`toHaveTextContent`, `toBeInTheDocument`, …).
- * - Unmounts components between tests so React effects never leak across cases.
- * - Patches jsdom's missing `matchMedia` used by theme/light-dark handling.
+ * - Mounts jest-dom matchers (`toHaveTextContent`, `toBeInTheDocument`, ...).
+ * - Unmounts React trees between tests so effects never leak across cases.
+ * - Polyfills jsdom globals needed by ThemeProvider, FontProvider, and Radix UI primitives.
  */
 
 afterEach(() => {
@@ -28,4 +28,27 @@ if (typeof window !== 'undefined' && !window.matchMedia) {
       dispatchEvent: () => false,
     }),
   });
+}
+
+if (typeof globalThis.ResizeObserver === 'undefined') {
+  globalThis.ResizeObserver = class ResizeObserver {
+    observe() {}
+    unobserve() {}
+    disconnect() {}
+  };
+}
+
+if (typeof Element !== 'undefined') {
+  if (!Element.prototype.scrollIntoView) {
+    Element.prototype.scrollIntoView = () => undefined;
+  }
+  if (!Element.prototype.hasPointerCapture) {
+    Element.prototype.hasPointerCapture = () => false;
+  }
+  if (!Element.prototype.setPointerCapture) {
+    Element.prototype.setPointerCapture = () => undefined;
+  }
+  if (!Element.prototype.releasePointerCapture) {
+    Element.prototype.releasePointerCapture = () => undefined;
+  }
 }

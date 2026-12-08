@@ -1,7 +1,7 @@
 import * as React from "react"
-import { cn } from "cn"
+import { cn } from "@/core/utils/cn"
 
-import { Button } from "@/components/ui/button"
+import { Button } from "@/core/ui/button"
 import { AltArrowLeftIcon as ChevronLeftIcon, AltArrowRightIcon as ChevronRightIcon, MoreHorizontalIcon } from "@/core/icons"
 
 function Pagination({ className, ...props }: React.ComponentProps<"nav">) {

@@ -1,6 +1,6 @@
 import * as React from "react"
 import { Command as CommandPrimitive } from "cmdk"
-import { cn } from "cn"
+import { cn } from "@/core/utils/cn"
 
 import {
   Dialog,
@@ -36,7 +36,7 @@ function CommandDialog({
   description = "Search for a command to run...",
   children,
   className,
-  showCloseButton = false,
+  showCloseButton = true,
   ...props
 }: Omit<React.ComponentProps<typeof Dialog>, "children"> & {
   title?: string
@@ -52,8 +52,10 @@ function CommandDialog({
         <DialogDescription>{description}</DialogDescription>
       </DialogHeader>
       <DialogContent
+        data-show-close={showCloseButton ? "true" : "false"}
         className={cn(
           "top-1/3 translate-y-0 overflow-hidden rounded-xl! p-0",
+          !showCloseButton && "[&>button]:hidden",
           className
         )}
       >
